@@ -6,3 +6,15 @@ It mainly stores ongoing work, preliminary results, and notes for discussion. Th
 
 > Currently, this repository is in the private stage.  
 > Welcome to raise issues or contact me directly via DM. Always happy to discuss.
+
+## Project Progress & Logs
+
+You can check the detailed project progress and task records here:
+
+👉 [project_log/project_log.md](./project_log/project_log.md) — Overall project progress  
+👉 [project_log/todo.md](./project_log/todo.md) — Task list / TODO tracking
+
+## Contact
+
+Maintainer: Long Yang
+Supervisor: Prof. Atsushi Ishikawa
