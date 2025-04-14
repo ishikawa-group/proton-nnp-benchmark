@@ -29,8 +29,7 @@
 
 ### 🔜 Planned
 
-- [ ] Prepare and finalize poster for SCCJ 2025
-- [ ] Give presentation in internal workshop (early June)
+- [ ] Prepare poster for workshop and conference
 - [ ] Complete manuscript for journal
 - [ ] Submit final manuscript draft to sensei for review
 
