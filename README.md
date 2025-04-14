@@ -1,4 +1,4 @@
-# proton_diffusion_nnp
+# Proton Diffusion using NNPs
 
 This repository records the current progress of the _Proton Diffusion using Neural Network Potentials (NNP)_ project.
 
