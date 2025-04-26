@@ -1,7 +1,5 @@
 # Project Log
 
----
-
 ## 2025-04-21 to 2025-04-27
 
 ### Progress
