@@ -10,6 +10,7 @@ from chgnet.trainer import Trainer
 from chgnet.data.dataset import StructureData, get_train_val_test_loader
 from pymatgen.core import Structure
 
+
 def setup_logging(log_dir):
     Path(log_dir).mkdir(exist_ok=True)
     logging.basicConfig(
@@ -93,7 +94,7 @@ def freeze_layers(model):
     ]:
         for param in layer.parameters():
             param.requires_grad = False
- 
+
     return model
 
 
@@ -102,14 +103,14 @@ def save_predictions(dft_e, nnp_e, dft_f, nnp_f, output_dir):
     output_dir = Path(output_dir)
     np.save(output_dir / 'dft_energies.npy', dft_e)
     np.save(output_dir / 'nnp_energies.npy', nnp_e)
-    
+
     # Ensure data is saved in a format that can be correctly loaded
     dft_f_array = np.array(dft_f, dtype=object)
     nnp_f_array = np.array(nnp_f, dtype=object)
-    
+
     np.save(output_dir / 'dft_forces.npy', dft_f_array)
     np.save(output_dir / 'nnp_forces.npy', nnp_f_array)
-    
+
     logger = logging.getLogger(__name__)
     logger.info("Successfully saved prediction arrays for later plotting")
 
@@ -123,18 +124,18 @@ def safe_predict_structure(model, struct):
         logger = logging.getLogger(__name__)
         logger.warning(f"Error using standard prediction method: {e}")
         logger.info("Trying alternative prediction method...")
-        
+
         # Create graph from structure
         from chgnet.graph import CrystalGraphConverter
         converter = CrystalGraphConverter(cutoff=8.0)
         graph = converter.get_graph(struct)
-        
+
         # Predict energy (without calculating forces)
         model.eval()
         with torch.no_grad():
             pred = model(graph)
             energy = pred['e'].item()
-        
+
         # Return prediction result with only energy
         logger.info("Successfully predicted energy using alternative method")
         return {'e': energy, 'f': np.zeros((len(struct), 3))}
@@ -204,7 +205,7 @@ def main():
     # Create checkpoint directory
     ckpt_dir = output_dir / 'checkpoints'
     ckpt_dir.mkdir(parents=True, exist_ok=True)
-    
+
     # Load best model for evaluation and save prediction data
     best_model_path = ckpt_dir / 'best_model.pth'
     if best_model_path.exists():
@@ -219,7 +220,7 @@ def main():
     dft_e = np.array(data['labels']['energies'])
     dft_f = data['labels']['forces']
     nnp_e, nnp_f = [], []
-    
+
     for i, struct in enumerate(structures):
         try:
             pred = safe_predict_structure(model, struct)
@@ -232,7 +233,7 @@ def main():
             # Use DFT value as fallback
             nnp_e.append(dft_e[i])
             nnp_f.append(dft_f[i])
-    
+
     nnp_e = np.array(nnp_e)
     logger.info("Prediction data generation complete")
 
@@ -242,6 +243,7 @@ def main():
     # Save final model weights
     torch.save(model.state_dict(), ckpt_dir / 'final_model.pth')
     logger.info("Training and evaluation complete, model weights and prediction data saved")
+
 
 if __name__ == '__main__':
     main()
