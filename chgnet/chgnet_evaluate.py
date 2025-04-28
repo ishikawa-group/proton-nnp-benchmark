@@ -111,9 +111,9 @@ def plot_comparison(x_data, y_data, mae, r2, xlabel, ylabel, title, output_path,
     """Unified scatter plotting function for both energy and force comparisons"""
     plt.figure(figsize=(8, 6))
     
-    # Use scatter plot with circular markers instead of hexbin
-    plt.scatter(x_data, y_data, s=10, alpha=0.6, c='blue')
-    
+    hb = plt.hexbin(x_data, y_data, gridsize=100, cmap='viridis', bins='log')
+    plt.colorbar(hb, label='Count')
+
     # Add ideal line (y=x)
     min_val = min(np.min(x_data), np.min(y_data))
     max_val = max(np.max(x_data), np.max(y_data))
