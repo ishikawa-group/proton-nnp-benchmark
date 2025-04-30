@@ -1,5 +1,4 @@
 import numpy as np
-import logging
 import argparse
 from pathlib import Path
 import torch
@@ -10,19 +9,8 @@ from chgnet.trainer import Trainer
 from chgnet.data.dataset import StructureData, get_train_val_test_loader
 from pymatgen.core import Structure
 
-
-def setup_logging(log_dir):
-    Path(log_dir).mkdir(exist_ok=True)
-    logging.basicConfig(
-        level=logging.INFO,
-        format='%(asctime)s - %(levelname)s - %(message)s',
-        handlers=[
-            logging.FileHandler(f"{log_dir}/training.log"),
-            logging.StreamHandler()
-        ]
-    )
-    return logging.getLogger(__name__)
-
+# Import logging utilities
+from utils import setup_logging
 
 def parse_args():
     parser = argparse.ArgumentParser(description='CHGNet Fine-tuning Script')
@@ -57,31 +45,21 @@ def parse_args():
     return parser.parse_args()
 
 
-def load_dataset(json_path):
-    logger = logging.getLogger(__name__)
+def load_dataset(json_path, logger):
+    """Load dataset, return data dictionary"""
     logger.info(f"Loading dataset: {json_path}")
     with open(json_path, 'r') as f:
         data = json.load(f)
-    if not isinstance(data, dict):
-        raise ValueError("Incorrect dataset format: top level should be dict")
-    for key in ['structures', 'labels']:
-        if key not in data:
-            raise ValueError(f"Dataset missing required key: {key}")
-    labels = data['labels']
-    if not isinstance(labels, dict):
-        raise ValueError("'labels' must be a dictionary")
-    for label_key in ['energies', 'forces']:
-        if label_key not in labels:
-            raise ValueError(f"'labels' missing {label_key}")
+    
+    # evaluate the dataset
     n = len(data['structures'])
-    if len(labels['energies']) != n or len(labels['forces']) != n:
-        raise ValueError("Number of labels does not match number of structures")
     logger.info(f"Successfully loaded {n} structures")
     return data
 
 
-def freeze_layers(model):
+def freeze_layers(model, logger):
     """Freeze part of the model, keeping only the last atom convolution layer trainable"""
+    logger.info("Freezing model layers except the last atom convolution layer")
     for layer in [
         model.atom_embedding,
         model.bond_embedding,
@@ -94,71 +72,57 @@ def freeze_layers(model):
     ]:
         for param in layer.parameters():
             param.requires_grad = False
-
+ 
     return model
 
 
-def save_predictions(dft_e, nnp_e, dft_f, nnp_f, output_dir):
+def save_predictions(dft_e, nnp_e, dft_f, nnp_f, output_dir, logger):
     """Save predictions for later plotting"""
-    output_dir = Path(output_dir)
-    np.save(output_dir / 'dft_energies.npy', dft_e)
-    np.save(output_dir / 'nnp_energies.npy', nnp_e)
-
+    # Create predictions directory
+    pred_dir = Path(output_dir) / 'predictions'
+    pred_dir.mkdir(parents=True, exist_ok=True)
+    
+    # Save arrays
+    np.save(pred_dir / 'dft_energies.npy', dft_e)
+    np.save(pred_dir / 'nnp_energies.npy', nnp_e)
+    
     # Ensure data is saved in a format that can be correctly loaded
     dft_f_array = np.array(dft_f, dtype=object)
     nnp_f_array = np.array(nnp_f, dtype=object)
+    
+    np.save(pred_dir / 'dft_forces.npy', dft_f_array)
+    np.save(pred_dir / 'nnp_forces.npy', nnp_f_array)
+    
+    logger.info(f"Successfully saved prediction arrays to {pred_dir}")
 
-    np.save(output_dir / 'dft_forces.npy', dft_f_array)
-    np.save(output_dir / 'nnp_forces.npy', nnp_f_array)
 
-    logger = logging.getLogger(__name__)
-    logger.info("Successfully saved prediction arrays for later plotting")
-
-
-def safe_predict_structure(model, struct):
-    """Safely predict structure, handling potential gradient computation issues"""
-    try:
-        # First try using the model's predict_structure method directly
-        return model.predict_structure(struct)
-    except RuntimeError as e:
-        logger = logging.getLogger(__name__)
-        logger.warning(f"Error using standard prediction method: {e}")
-        logger.info("Trying alternative prediction method...")
-
-        # Create graph from structure
-        from chgnet.graph import CrystalGraphConverter
-        converter = CrystalGraphConverter(cutoff=8.0)
-        graph = converter.get_graph(struct)
-
-        # Predict energy (without calculating forces)
-        model.eval()
-        with torch.no_grad():
-            pred = model(graph)
-            energy = pred['e'].item()
-
-        # Return prediction result with only energy
-        logger.info("Successfully predicted energy using alternative method")
-        return {'e': energy, 'f': np.zeros((len(struct), 3))}
+def predict_structure(model, struct):
+    """Predict structure properties"""
+    return model.predict_structure(struct)
 
 
 def main():
     args = parse_args()
-    device = torch.device(args.device)
+    
+    # Prepare output directory structure
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    logger = setup_logging(str(output_dir))
+    
+    # Set up logging
+    logger = setup_logging(output_dir, 'finetune')
     logger.info(f"Configuration: {args}")
+    
+    # Set computation device
+    device = torch.device(args.device if torch.cuda.is_available() and args.device == 'cuda' else 'cpu')
+    logger.info(f"Using device: {device}")
 
     # Load and construct structure list
-    data = load_dataset(args.json_path)
+    data = load_dataset(args.json_path, logger)
     structures = []
     for s in data['structures']:
-        try:
-            structures.append(
-                Structure(s['lattice'], s['species'], s['coords'], coords_are_cartesian=False)
-            )
-        except Exception as e:
-            logger.warning(f"Structure creation failed: {e}")
+        structures.append(
+            Structure(s['lattice'], s['species'], s['coords'], coords_are_cartesian=False)
+        )
 
     # Load dataset and DataLoader
     dataset = StructureData(
@@ -179,7 +143,7 @@ def main():
 
     # Initialize model and Trainer
     model = CHGNet.load()
-    model = freeze_layers(model)
+    model = freeze_layers(model, logger)
     model.to(device)
     trainer = Trainer(
         model=model,
@@ -195,6 +159,7 @@ def main():
     )
 
     # Execute training
+    logger.info("Starting model training...")
     trainer.train(
         train_loader,
         val_loader,
@@ -205,7 +170,7 @@ def main():
     # Create checkpoint directory
     ckpt_dir = output_dir / 'checkpoints'
     ckpt_dir.mkdir(parents=True, exist_ok=True)
-
+    
     # Load best model for evaluation and save prediction data
     best_model_path = ckpt_dir / 'best_model.pth'
     if best_model_path.exists():
@@ -220,25 +185,19 @@ def main():
     dft_e = np.array(data['labels']['energies'])
     dft_f = data['labels']['forces']
     nnp_e, nnp_f = [], []
-
+    
     for i, struct in enumerate(structures):
-        try:
-            pred = safe_predict_structure(model, struct)
-            nnp_e.append(pred['e'])
-            nnp_f.append(pred['f'])
-            if (i+1) % 100 == 0:
-                logger.info(f"Completed prediction for {i+1}/{len(structures)} structures")
-        except Exception as e:
-            logger.error(f"Structure {i} prediction failed: {e}")
-            # Use DFT value as fallback
-            nnp_e.append(dft_e[i])
-            nnp_f.append(dft_f[i])
-
+        pred = predict_structure(model, struct)
+        nnp_e.append(pred['e'])
+        nnp_f.append(pred['f'])
+        if (i+1) % 100 == 0:
+            logger.info(f"Completed prediction for {i+1}/{len(structures)} structures")
+    
     nnp_e = np.array(nnp_e)
     logger.info("Prediction data generation complete")
 
     # Save prediction arrays for later plotting
-    save_predictions(dft_e, nnp_e, dft_f, nnp_f, output_dir)
+    save_predictions(dft_e, nnp_e, dft_f, nnp_f, output_dir, logger)
 
     # Save final model weights
     torch.save(model.state_dict(), ckpt_dir / 'final_model.pth')

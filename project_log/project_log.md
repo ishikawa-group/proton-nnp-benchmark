@@ -1,5 +1,13 @@
 # Project Log
 
+## 2025-04-28 to 2025-05-04
+
+### Progress
+
+**Resolved the MACE_FT MD Structure Disintegration Issue**.Now MD simulations run stably and support further model fine-tuning and energy comparison.
+
+_To be continued..._
+
 ## 2025-04-21 to 2025-04-27
 
 ### Progress
