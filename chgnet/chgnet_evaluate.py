@@ -165,7 +165,7 @@ def main():
         
         # 3. Generate predictions
         nnp_e, nnp_f = predict_with_model(model, structures, device, logger)
-        
+
         # Save predictions for future use
         pred_dir = output_dir / 'predictions'
         pred_dir.mkdir(parents=True, exist_ok=True)
