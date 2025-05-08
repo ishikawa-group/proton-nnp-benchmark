@@ -103,7 +103,6 @@ def parse_args():
     parser.add_argument('--valid-fraction', type=float, default=0.1,
                         help='Fraction of training data to use for validation')
     parser.add_argument('--foundation-model', type=str, default="medium",
-                        # parser.add_argument('--foundation-model', type=str, default="mace_pretrain_model/mace-mpa-0-medium.model",
                         help='Path to foundation model or predefined size (small, medium, large)')
     parser.add_argument('--batch-size', type=int, default=32,
                         help='Training batch size')
