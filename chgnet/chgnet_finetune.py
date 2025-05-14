@@ -12,6 +12,7 @@ from pymatgen.core import Structure
 # Import logging utilities
 from utils import setup_logging
 
+
 def parse_args():
     parser = argparse.ArgumentParser(description='CHGNet Fine-tuning Script')
     parser.add_argument('--json-path', type=str, required=True,
@@ -50,7 +51,7 @@ def load_dataset(json_path, logger):
     logger.info(f"Loading dataset: {json_path}")
     with open(json_path, 'r') as f:
         data = json.load(f)
-    
+
     # evaluate the dataset
     n = len(data['structures'])
     logger.info(f"Successfully loaded {n} structures")
@@ -72,7 +73,7 @@ def freeze_layers(model, logger):
     ]:
         for param in layer.parameters():
             param.requires_grad = False
- 
+
     return model
 
 
@@ -81,18 +82,18 @@ def save_predictions(dft_e, nnp_e, dft_f, nnp_f, output_dir, logger):
     # Create predictions directory
     pred_dir = Path(output_dir) / 'predictions'
     pred_dir.mkdir(parents=True, exist_ok=True)
-    
+
     # Save arrays
     np.save(pred_dir / 'dft_energies.npy', dft_e)
     np.save(pred_dir / 'nnp_energies.npy', nnp_e)
-    
+
     # Ensure data is saved in a format that can be correctly loaded
     dft_f_array = np.array(dft_f, dtype=object)
     nnp_f_array = np.array(nnp_f, dtype=object)
-    
+
     np.save(pred_dir / 'dft_forces.npy', dft_f_array)
     np.save(pred_dir / 'nnp_forces.npy', nnp_f_array)
-    
+
     logger.info(f"Successfully saved prediction arrays to {pred_dir}")
 
 
@@ -103,15 +104,15 @@ def predict_structure(model, struct):
 
 def main():
     args = parse_args()
-    
+
     # Prepare output directory structure
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    
+
     # Set up logging
     logger = setup_logging(output_dir, 'finetune')
     logger.info(f"Configuration: {args}")
-    
+
     # Set computation device
     device = torch.device(args.device if torch.cuda.is_available() and args.device == 'cuda' else 'cpu')
     logger.info(f"Using device: {device}")
@@ -170,7 +171,7 @@ def main():
     # Create checkpoint directory
     ckpt_dir = output_dir / 'checkpoints'
     ckpt_dir.mkdir(parents=True, exist_ok=True)
-    
+
     # Load best model for evaluation and save prediction data
     best_model_path = ckpt_dir / 'best_model.pth'
     if best_model_path.exists():
@@ -185,14 +186,14 @@ def main():
     dft_e = np.array(data['labels']['energies'])
     dft_f = data['labels']['forces']
     nnp_e, nnp_f = [], []
-    
+
     for i, struct in enumerate(structures):
         pred = predict_structure(model, struct)
         nnp_e.append(pred['e'])
         nnp_f.append(pred['f'])
         if (i+1) % 100 == 0:
             logger.info(f"Completed prediction for {i+1}/{len(structures)} structures")
-    
+
     nnp_e = np.array(nnp_e)
     logger.info("Prediction data generation complete")
 

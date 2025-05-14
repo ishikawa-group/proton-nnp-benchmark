@@ -11,6 +11,7 @@ from ase.optimize import FIRE, BFGS
 from ase.md.langevin import Langevin
 from ase.md.velocitydistribution import MaxwellBoltzmannDistribution, Stationary, ZeroRotation
 from ase.constraints import FixAtoms
+from ase.io.trajectory import Trajectory
 
 # Import the MACE calculator
 from mace.calculators import MACECalculator
@@ -299,7 +300,14 @@ def optimize_structure(atoms, potential, device, output_dir, fmax=0.1, steps=300
     return atoms
 
 
-def run_md_simulation(atoms, potential, device, output_file, temp, time_step=1.0,
+def get_trajectory_paths(output_dir, temp):
+    """Return trajectory file paths for a given temperature."""
+    xyz_path = os.path.join(output_dir, "trajectories", f"md_{int(temp)}K.xyz")
+    traj_path = os.path.join(output_dir, "trajectories", f"md_{int(temp)}K.traj")
+    return xyz_path, traj_path
+
+
+def run_md_simulation(atoms, potential, device, output_files, temp, time_step=1.0,
                       save_interval=10, total_steps=10000, friction=0.01,
                       initial_temp_factor=0.8, logger=None):
     """
@@ -309,7 +317,7 @@ def run_md_simulation(atoms, potential, device, output_file, temp, time_step=1.0
         atoms: ASE Atoms object
         potential: Path to the model file
         device: Computation device ('cuda' or 'cpu')
-        output_file: Path to save the trajectory
+        output_files: Tuple of (xyz_file, traj_file) paths
         temp: Simulation temperature (K)
         time_step: MD time step (fs)
         save_interval: Steps between trajectory saves
@@ -319,8 +327,10 @@ def run_md_simulation(atoms, potential, device, output_file, temp, time_step=1.0
         logger: Logger instance
 
     Returns:
-        output_file: Path to the saved trajectory or None if simulation fails
+        output_files: Tuple of paths to the saved trajectories or None if simulation fails
     """
+    xyz_file, traj_file = output_files
+
     if temp <= 0 or time_step <= 0 or save_interval <= 0:
         if logger:
             logger.error(f"Invalid MD parameters: temp={temp}K, time_step={time_step}fs, save_interval={save_interval}")
@@ -343,20 +353,28 @@ def run_md_simulation(atoms, potential, device, output_file, temp, time_step=1.0
     if logger:
         logger.info(f"MD setup: Temperature = {temp} K, Time Step = {time_step} fs, Friction = {friction}")
 
-    # Prepare output file
-    os.makedirs(os.path.dirname(output_file), exist_ok=True)
-    if os.path.exists(output_file):
-        os.remove(output_file)
-        if logger:
-            logger.info(f"Existing trajectory file removed: {output_file}")
+    # Prepare output files
+    os.makedirs(os.path.dirname(xyz_file), exist_ok=True)
+    for file_path in [xyz_file, traj_file]:
+        if os.path.exists(file_path):
+            os.remove(file_path)
+            if logger:
+                logger.info(f"Existing trajectory file removed: {file_path}")
 
     # Data collection
     time_fs = []
     energies = []
     temperatures = []
 
+    # Setup trajectory writer for TRAJ format
+    trajectory = Trajectory(traj_file, 'w', atoms)
+
     def save_frame():
-        dyn.atoms.write(output_file, append=True, format='xyz')
+        # Save XYZ format
+        dyn.atoms.write(xyz_file, append=True, format='xyz')
+        # Save TRAJ format
+        trajectory.write(dyn.atoms)
+
         t_current = dyn.get_time() / units.fs
         time_fs.append(t_current)
         energies.append(dyn.atoms.get_potential_energy() / len(dyn.atoms))
@@ -374,12 +392,15 @@ def run_md_simulation(atoms, potential, device, output_file, temp, time_step=1.0
 
     dyn.run(total_steps)
 
+    # Close the trajectory file
+    trajectory.close()
+
     t_elapsed = (time.time() - t0) / 60
     if logger:
         logger.info(f"MD simulation finished in {t_elapsed:.2f} minutes")
 
     # Save simulation info
-    base_filename, ext = os.path.splitext(output_file)
+    base_filename, ext = os.path.splitext(xyz_file)
     info_file = f"{base_filename}_info.txt"
     with open(info_file, 'w', encoding='utf-8') as f:
         f.write("# MD Simulation Information\n")
@@ -389,16 +410,15 @@ def run_md_simulation(atoms, potential, device, output_file, temp, time_step=1.0
         f.write(f"Total steps: {total_steps}\n")
         f.write(f"Run time (min): {t_elapsed:.2f}\n")
         f.write(f"Number of atoms: {len(dyn.atoms)}\n")
+        f.write(f"XYZ trajectory: {xyz_file}\n")
+        f.write(f"TRAJ trajectory: {traj_file}\n")
 
     if logger:
         logger.info(f"MD simulation info saved to {info_file}")
+        logger.info(f"XYZ trajectory saved to {xyz_file}")
+        logger.info(f"TRAJ trajectory saved to {traj_file}")
 
-    return output_file
-
-
-def get_trajectory_path(output_dir, temp):
-    """Return trajectory file path for a given temperature."""
-    return os.path.join(output_dir, "trajectories", f"md_{int(temp)}K.xyz")
+    return (xyz_file, traj_file)
 
 
 def run_single_md(args, logger):
@@ -410,7 +430,7 @@ def run_single_md(args, logger):
         logger: Logger instance
 
     Returns:
-        md_result: Path to the trajectory file or None if simulation fails
+        md_result: Tuple of paths to the trajectory files or None if simulation fails
     """
     create_directories(args.output_dir)
 
@@ -438,16 +458,17 @@ def run_single_md(args, logger):
         logger.info("Skipping structure optimization as requested")
 
     # Run MD simulation
-    traj_file = get_trajectory_path(args.output_dir, args.temperature)
-    logger.info(f"MD trajectory will be saved to: {traj_file}")
+    xyz_file, traj_file = get_trajectory_paths(args.output_dir, args.temperature)
+    logger.info(f"MD trajectories will be saved to: {xyz_file} and {traj_file}")
 
-    md_result = run_md_simulation(atoms, args.model, args.device, traj_file, args.temperature,
+    md_result = run_md_simulation(atoms, args.model, args.device, (xyz_file, traj_file), args.temperature,
                                   time_step=args.time_step, save_interval=args.save_interval,
                                   total_steps=args.time, friction=0.01,
                                   initial_temp_factor=0.8, logger=logger)
 
     if md_result:
-        logger.info(f"MD simulation complete; trajectory saved at: {md_result}")
+        xyz_path, traj_path = md_result
+        logger.info(f"MD simulation complete; trajectories saved at: {xyz_path} and {traj_path}")
     else:
         logger.error("MD simulation failed")
 
@@ -463,7 +484,7 @@ def run_temperature_scan(args, logger):
         logger: Logger instance
 
     Returns:
-        traj_files: List of paths to trajectory files
+        traj_files: List of tuples of paths to trajectory files
     """
     temperatures = [int(t) for t in args.temp_range.split(',')]
     logger.info(f"Running temperature scan over: {temperatures}")
@@ -493,21 +514,22 @@ def run_temperature_scan(args, logger):
         logger.info("Skipping structure optimization")
 
     # Run MD at each temperature
-    traj_files = []
+    result_files = []
     for temp in temperatures:
         logger.info(f"\nRunning MD simulation at {temp} K")
-        traj_file = get_trajectory_path(args.output_dir, temp)
+        xyz_file, traj_file = get_trajectory_paths(args.output_dir, temp)
 
-        md_result = run_md_simulation(atoms.copy(), args.model, args.device, traj_file, temp,
+        md_result = run_md_simulation(atoms.copy(), args.model, args.device, (xyz_file, traj_file), temp,
                                       time_step=args.time_step, save_interval=args.save_interval,
                                       total_steps=args.time, friction=0.01,
                                       initial_temp_factor=0.8, logger=logger)
 
         if md_result:
-            traj_files.append(md_result)
-            logger.info(f"MD at {temp} K complete; trajectory saved at: {traj_file}")
+            result_files.append(md_result)
+            xyz_path, traj_path = md_result
+            logger.info(f"MD at {temp} K complete; trajectories saved at: {xyz_path} and {traj_path}")
 
-    return traj_files
+    return result_files
 
 
 def parse_args():

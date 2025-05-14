@@ -1,10 +1,21 @@
 # Project Log
 
-## 2025-05-05 to 2025-05-11
+## 2025-05-12 to 2025-05-18
 
 ### Progress
 
-_to be continue..._
+- Organized the fine-tuning and MD script components
+  The majority of the code, excluding the analysis section, has been cleaned up and modularized.
+
+### Next Steps
+
+- Finalize and organize the analysis section of the code to support post-MD evaluations and model comparison.
+
+- Investigate the impact of different random seeds on fine-tuning performance to assess robustness and variance.
+
+## 2025-05-05 to 2025-05-11
+
+### Progress
 
 - **Resolved the MACE_FT MD Structure Disintegration Issue**.Now MD simulations run stably and support further model fine-tuning and energy comparison.
 
