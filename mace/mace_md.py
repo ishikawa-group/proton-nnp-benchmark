@@ -330,7 +330,7 @@ def run_md_simulation(atoms, potential, device, output_files, temp, time_step=1.
         output_files: Tuple of paths to the saved trajectories or None if simulation fails
     """
     xyz_file, traj_file = output_files
-    
+
     if temp <= 0 or time_step <= 0 or save_interval <= 0:
         if logger:
             logger.error(f"Invalid MD parameters: temp={temp}K, time_step={time_step}fs, save_interval={save_interval}")
@@ -368,13 +368,13 @@ def run_md_simulation(atoms, potential, device, output_files, temp, time_step=1.
 
     # Setup trajectory writer for TRAJ format
     trajectory = Trajectory(traj_file, 'w', atoms)
-    
+
     def save_frame():
         # Save XYZ format
         dyn.atoms.write(xyz_file, append=True, format='xyz')
         # Save TRAJ format
         trajectory.write(dyn.atoms)
-        
+
         t_current = dyn.get_time() / units.fs
         time_fs.append(t_current)
         energies.append(dyn.atoms.get_potential_energy() / len(dyn.atoms))
@@ -391,7 +391,7 @@ def run_md_simulation(atoms, potential, device, output_files, temp, time_step=1.
         logger.info(f"Starting MD at {temp}K for {total_steps} steps...")
 
     dyn.run(total_steps)
-    
+
     # Close the trajectory file
     trajectory.close()
 
