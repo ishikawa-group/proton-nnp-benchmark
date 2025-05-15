@@ -6,17 +6,17 @@
 
 ## 📅 April 2025 — Model Preparation & Stability Check
 
-### 🔄 Ongoing
+### ✅ Completed
 
-- [ ] Fine-tuned MACE (`mace_ft`)
-- [ ] Fine-tuned Mattersim (`mattersim_ft`)
-- [ ] Ran short-time MD simulations using both models to test stability
+- [x] Fine-tuned MACE (`mace_ft`)
+- [x] Fine-tuned Mattersim (`mattersim_ft`)
+- [x] Ran short-time MD simulations using both models to test stability
 
 ---
 
 ## 📅 May 2025 — Large-scale MD Simulations & Analysis
 
-### 🔜 Planned
+### 🔄 Ongoing
 
 - [ ] Launch long-time NNP-MD simulations
 - [ ] Analyze proton diffusion from long trajectories
