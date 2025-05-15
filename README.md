@@ -16,6 +16,9 @@ Please check the following files for detailed records:
 - [project_log.md — Project Logs](./project_log/project_log.md)
 - [todo.md — Task List](./project_log/todo.md)
 
+- [zemi.md — Zemi Discussions ](./project_log/zemi.md)
+- [paper_review.md — Paper Reviews ](./project_log/zemi.md)
+
 ## Contact
 
 Maintainer: Long Yang  
