@@ -1,4 +1,4 @@
-## ✦ Notes from May 15 Zemi Discussion
+## ✦ Notes from May 15, 2025, Zemi Discussion
 
 ### Y-Doping Strategy for BaZrO₃: Experimental Insight and Literature Survey Plan
 
@@ -13,3 +13,5 @@
 #### Literature Survey Task
 
 - Look for studies related to “how to implement Y-doping in BaZrO₃”
+
+---
