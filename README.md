@@ -1,6 +1,6 @@
-# Proton Diffusion using NNPs
+# proton-nnp-benchmark
 
-This repository records the current progress of the _Proton Diffusion using Neural Network Potentials (NNP)_ project.
+This repository records the current progress of the _Proton Neural Network Potential Benchmarking_ project, focusing on evaluating and comparing NNP models for proton-related properties.
 
 It mainly stores ongoing work, preliminary results, and notes for discussion. The contents will be updated step by step...
 
@@ -16,8 +16,8 @@ Please check the following files for detailed records:
 - [project_log.md — Project Logs](./project_log/project_log.md)
 - [todo.md — Task List](./project_log/todo.md)
 
-- [zemi.md — Zemi Discussions ](./paper_review/zemi.md)
-- [paper_review.md — Paper Reviews ](./paper_review/paper_review.md)
+- [zemi.md — Zemi Discussions](./paper_review/zemi.md)
+- [paper_review.md — Paper Reviews](./paper_review/paper_review.md)
 
 ## Contact
 
