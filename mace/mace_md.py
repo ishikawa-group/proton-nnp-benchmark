@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 import os
 import time
 import argparse
@@ -73,6 +72,9 @@ def add_protons(atoms, n_protons, output_dir, logger):
     OH_BOND_LENGTH = 0.95  # Å
     MAX_NEIGHBOR_DIST = 3.0  # Å
 
+    # Store initial atom count to calculate proton indices
+    initial_atom_count = len(atoms)
+
     o_indices = [i for i, sym in enumerate(atoms.get_chemical_symbols()) if sym == 'O']
     if len(o_indices) < n_protons:
         logger.warning(
@@ -110,6 +112,7 @@ def add_protons(atoms, n_protons, output_dir, logger):
     cell = atoms.get_cell()
     pbc = atoms.get_pbc()
     proton_indices = []
+
     for i in range(n_protons):
         if i < len(selected_o_indices):
             o_idx = selected_o_indices[i]
@@ -170,11 +173,24 @@ def add_protons(atoms, n_protons, output_dir, logger):
         logger.info(f"Added proton {i+1}/{n_protons}: near O atom {o_idx}, position {h_pos}, OH distance {oh_d:.3f} Å")
 
     logger.info(f"Successfully added {len(proton_indices)} protons; final formula: {atoms.get_chemical_formula()}")
+    logger.info(f"Proton indices: {proton_indices}")
+
+    # Save structure with protons
     proton_file = os.path.join(output_dir, "structure_with_protons.cif")
     write(proton_file, atoms)
     logger.info(f"Structure with protons saved to {proton_file}")
 
     return atoms, proton_indices
+
+
+def save_proton_indices(proton_indices, output_dir, logger):
+    """Save proton indices to file for later analysis"""
+    if proton_indices:
+        indices_file = os.path.join(output_dir, "proton_indices.txt")
+        indices_str = " ".join(map(str, proton_indices))
+        with open(indices_file, 'w') as f:
+            f.write(indices_str)
+        logger.info(f"Proton indices saved to {indices_file}: {indices_str}")
 
 
 def setup_calculator(potential, device='cuda', logger=None):
@@ -441,10 +457,15 @@ def run_single_md(args, logger):
         return None
 
     # Add protons if requested
+    proton_indices = []
     if args.n_protons > 0:
         logger.info(f"Adding {args.n_protons} protons to the structure")
-        atoms, p_idx = add_protons(atoms, args.n_protons, args.output_dir, logger)
-        logger.info(f"Proton indices: {p_idx}")
+        atoms, proton_indices = add_protons(atoms, args.n_protons, args.output_dir, logger)
+        logger.info(f"Proton indices: {proton_indices}")
+
+        # Save proton indices for analysis
+        save_proton_indices(proton_indices, args.output_dir, logger)
+
         logger.info("Performing full-system pre-relaxation...")
         atoms = pre_relax_structure(atoms, args.model, args.device, args.output_dir, pre_opt_steps=50, logger=logger)
 
@@ -498,9 +519,15 @@ def run_temperature_scan(args, logger):
         return None
 
     # Add protons if requested
+    proton_indices = []
     if args.n_protons > 0:
         logger.info(f"Adding {args.n_protons} protons to the structure")
-        atoms, _ = add_protons(atoms, args.n_protons, args.output_dir, logger)
+        atoms, proton_indices = add_protons(atoms, args.n_protons, args.output_dir, logger)
+        logger.info(f"Proton indices: {proton_indices}")
+
+        # Save proton indices for analysis
+        save_proton_indices(proton_indices, args.output_dir, logger)
+
         logger.info("Performing full-system pre-relaxation after proton addition...")
         atoms = pre_relax_structure(atoms, args.model, args.device, args.output_dir, pre_opt_steps=50, logger=logger)
 

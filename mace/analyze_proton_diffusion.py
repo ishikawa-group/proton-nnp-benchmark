@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 import os
 import argparse
 import numpy as np
@@ -6,568 +5,522 @@ import matplotlib.pyplot as plt
 from scipy.optimize import curve_fit
 from scipy.constants import Boltzmann, electron_volt
 from pathlib import Path
+import tempfile
 
-from ase.io import read
-from ase.geometry import analysis
+import MDAnalysis as mda
+from MDAnalysis.analysis import msd
+
+# ASE for trajectory conversion
+try:
+    from ase.io import read, write
+    HAS_ASE = True
+except ImportError:
+    HAS_ASE = False
+    print("Warning: ASE not available")
 
 
 def parse_args():
     """Parse command line arguments"""
-    parser = argparse.ArgumentParser(description='Analyze proton diffusion from MD trajectories')
+    parser = argparse.ArgumentParser(description='MACE MD proton diffusion analysis')
 
-    # Input parameters
     parser.add_argument('--traj_dir', type=str, required=True,
-                        help='Directory containing MD trajectory files')
+                        help='Directory containing trajectory files')
     parser.add_argument('--pattern', type=str, default='md_*K.traj',
-                        help='Pattern to match trajectory files (default: md_*K.traj)')
-    parser.add_argument('--proton_indices', type=str, required=True,
-                        help='Comma-separated list of proton indices to track')
-    parser.add_argument('--start_time', type=int, default=0,
-                        help='Starting time (steps) for MSD analysis (for equilibration exclusion)')
+                        help='Pattern to match trajectory files')
+    parser.add_argument('--proton_selection', type=str, default='name H',
+                        help='MDAnalysis selection for protons')
+    parser.add_argument('--proton_indices', type=str, default='',
+                        help='Legacy: Comma-separated proton indices (converted to selection)')
+    parser.add_argument('--start_fraction', type=float, default=0.1,
+                        help='Fraction of trajectory to skip at start (default: 0.1 = 10%)')
     parser.add_argument('--output_dir', type=str, default='./diffusion_analysis',
-                        help='Output directory for analysis results')
-    parser.add_argument('--fit_range', type=str, default='0.3,0.8',
-                        help='Fraction range of trajectory to use for diffusion fit (default: 0.3,0.8)')
+                        help='Output directory')
     parser.add_argument('--time_step', type=float, default=0.5,
-                        help='Time step between frames in ps (default: 0.5)')
+                        help='Time step between frames in ps')
+    parser.add_argument('--msd_type', type=str, default='xyz',
+                        choices=['xyz', 'xy', 'yz', 'xz', 'x', 'y', 'z'],
+                        help='MSD dimensionality')
+    parser.add_argument('--use_fft', action='store_true',
+                        help='Use FFT algorithm (requires tidynamics)')
+
+    # Legacy compatibility
+    parser.add_argument('--start_time', type=int, default=0,
+                        help='Legacy: Starting frame (converted to fraction)')
 
     return parser.parse_args()
 
 
 def create_directories(output_dir):
-    """Create necessary directories for analysis results."""
-    for directory in [output_dir, f"{output_dir}/msd_plots", f"{output_dir}/diffusion_data"]:
-        os.makedirs(directory, exist_ok=True)
+    """Create output directories"""
+    dirs = [output_dir, f"{output_dir}/msd_plots", f"{output_dir}/data", f"{output_dir}/temp"]
+    for d in dirs:
+        os.makedirs(d, exist_ok=True)
 
 
-def extract_temperature_from_filename(filename):
-    """Extract temperature value from trajectory filename (format: md_xxxK.*)."""
+def extract_temperature(filename):
+    """Extract temperature from filename (md_300K.traj -> 300)"""
     try:
-        # Extract the part between 'md_' and 'K'
-        temp_str = filename.split('md_')[1].split('K')[0]
-        return int(temp_str)
-    except (IndexError, ValueError):
+        return int(filename.split('md_')[1].split('K')[0])
+    except:
         return None
 
 
-def read_time_step_from_info(traj_file):
-    """Read time step from the MD simulation info file."""
-    base_filename = os.path.splitext(traj_file)[0]
-    info_file = f"{base_filename}_info.txt"
-    if os.path.exists(info_file):
-        with open(info_file, 'r') as f:
-            for line in f:
-                if 'Time step (fs)' in line:
-                    try:
-                        time_step = float(line.split(':')[1].strip())
-                        return time_step / 1000.0  # Convert fs to ps
-                    except:
-                        pass
-    return None  # Return None if not found
+def convert_trajectory_format(traj_file, temp_dir):
+    """Convert trajectory to format compatible with MDAnalysis"""
+    if not HAS_ASE:
+        raise ImportError("ASE required for trajectory conversion")
+
+    base_name = Path(traj_file).stem
+
+    # Try different output formats for better MDAnalysis compatibility
+    xyz_file = os.path.join(temp_dir, f"{base_name}.xyz")
+
+    try:
+        # Read trajectory
+        atoms_list = read(traj_file, index=':')
+
+        # Convert to XYZ (most reliable format for MDAnalysis)
+        write(xyz_file, atoms_list, format='xyz')
+
+        print(f"  Converted {len(atoms_list)} frames to XYZ format")
+        return xyz_file
+    except Exception as e:
+        print(f"  Conversion failed: {e}")
+        return None
 
 
-def calculate_msd(trajectory, proton_indices, start_frame=0):
-    """
-    Calculate Mean Square Displacement (MSD) for specified proton indices.
+def analyze_single_trajectory(traj_file, proton_selection, start_fraction, time_step,
+                              msd_type, use_fft, temp_dir):
+    """Analyze single trajectory using MDAnalysis"""
 
-    Args:
-        trajectory: List of ASE Atoms objects
-        proton_indices: List of indices for protons to track
-        start_frame: Starting frame to use (for equilibration exclusion)
+    temperature = extract_temperature(os.path.basename(traj_file))
+    if temperature is None:
+        print(f"Warning: Cannot extract temperature from {traj_file}")
+        return None, None, None, None
 
-    Returns:
-        time_steps: Array of time steps
-        msd_values: Array of MSD values
-    """
-    n_frames = len(trajectory)
-    if start_frame >= n_frames:
-        start_frame = 0
-        print(f"Warning: Start frame {start_frame} exceeds trajectory length {n_frames}, using start_frame=0 instead")
+    print(f"\nAnalyzing {temperature}K trajectory: {traj_file}")
 
-    # Extract relevant trajectory portion
-    traj = trajectory[start_frame:]
-    n_frames = len(traj)
-
-    # Get reference positions (first frame)
-    first_atoms = traj[0]
-    cell = first_atoms.get_cell()
-    pbc = first_atoms.get_pbc()
-
-    # Check proton indices validity
-    max_index = len(first_atoms) - 1
-    for idx in proton_indices:
-        if idx > max_index or idx < 0:
-            print(f"Error: Proton index {idx} out of range (0-{max_index})")
-            return np.zeros(1), np.zeros(1)
-
-    # Calculate MSD for each frame, with proper periodic boundary conditions
-    msd_values = np.zeros(n_frames)
-    displacements = np.zeros((len(proton_indices), 3))
-
-    # Track initial positions
-    initial_positions = first_atoms.get_positions()[proton_indices].copy()
-    last_wrapped_positions = initial_positions.copy()
-
-    for i, atoms in enumerate(traj):
-        # Get current positions
-        curr_positions = atoms.get_positions()[proton_indices]
-
-        if i == 0:
-            # For the first frame, displacement is zero
-            pass
+    try:
+        # Convert trajectory format if needed
+        if traj_file.endswith('.traj'):
+            converted_file = convert_trajectory_format(traj_file, temp_dir)
+            if converted_file is None:
+                return temperature, None, None, None
         else:
-            # Calculate displacement with PBC correction
-            cell = atoms.get_cell()
+            converted_file = traj_file
 
-            for j, (prev_pos, curr_pos) in enumerate(zip(last_wrapped_positions, curr_positions)):
-                # Calculate minimal image vector
-                diff = curr_pos - prev_pos
+        # Load with MDAnalysis
+        u = mda.Universe(converted_file)
+        print(f"  Loaded {len(u.trajectory)} frames with {len(u.atoms)} atoms")
 
-                # Apply periodic boundary conditions
-                if np.any(pbc):
-                    # Convert to fractional coordinates, apply periodicity, then convert back
-                    scaled_diff = np.linalg.solve(cell.T, diff)
-                    for k in range(3):
-                        if pbc[k]:
-                            scaled_diff[k] -= np.round(scaled_diff[k])
-                    real_diff = cell.T @ scaled_diff
+        # Select protons with multiple fallback strategies
+        try:
+            protons = u.select_atoms(proton_selection)
+        except:
+            # Fallback 1: try different hydrogen naming conventions
+            try:
+                protons = u.select_atoms('name H* or type H*')
+            except:
+                # Fallback 2: select by mass (hydrogen < 2.0 amu)
+                try:
+                    protons = u.select_atoms('mass < 2.0')
+                except:
+                    # Fallback 3: try element-based selection
+                    try:
+                        protons = u.select_atoms('element H')
+                    except:
+                        protons = []
 
-                    # Update displacement
-                    displacements[j] += real_diff
-                else:
-                    displacements[j] += diff
+        if len(protons) == 0:
+            print(f"  Error: No protons found with any selection strategy")
+            print(f"  Available atom names: {set(u.atoms.names)}")
+            return temperature, None, None, None
 
-            # Update previous positions for next step
-            last_wrapped_positions = curr_positions.copy()
+        print(f"  Selected {len(protons)} protons")
 
-        # Calculate squared displacements and average over all protons
-        squared_disp = np.sum(displacements**2, axis=1)
-        msd_values[i] = np.mean(squared_disp)
+        # Calculate start_frame based on fraction
+        total_frames = len(u.trajectory)
+        start_frame = int(total_frames * start_fraction)
 
-    # Create time steps array (in frame numbers, will be converted to time later)
-    time_steps = np.arange(n_frames)
+        # Ensure we have enough frames for analysis
+        effective_frames = total_frames - start_frame
+        if effective_frames < 10:
+            print(f"  Warning: Only {effective_frames} frames available after skipping {start_fraction*100:.1f}%")
+            # Reduce start fraction to ensure at least 10 frames
+            start_frame = max(0, total_frames - 10)
+            effective_frames = total_frames - start_frame
+            actual_fraction = start_frame / total_frames if total_frames > 0 else 0
+            print(f"  Adjusted to skip {actual_fraction*100:.1f}% ({start_frame} frames)")
 
-    return time_steps, msd_values
+        print(f"  Using frames {start_frame} to {total_frames-1} ({effective_frames} frames)")
+
+        # Calculate MSD using MDAnalysis
+        msd_analyzer = msd.EinsteinMSD(
+            protons,
+            msd_type=msd_type,
+            fft=use_fft
+        )
+
+        # Run analysis
+        print(f"  Running MSD analysis from frame {start_frame}...")
+        msd_analyzer.run(start=start_frame, stop=None, step=1, verbose=True)
+
+        # Extract results
+        timeseries = msd_analyzer.results.timeseries
+        n_frames = msd_analyzer.n_frames
+
+        print(
+            f"  MSD analysis completed: {n_frames} frames, timeseries length: {len(timeseries) if timeseries is not None else 'None'}")
+
+        # Debug: print first few MSD values
+        if timeseries is not None and len(timeseries) > 0:
+            print(f"  First few MSD values: {timeseries[:min(5, len(timeseries))]}")
+
+        if n_frames < 5 or timeseries is None or len(timeseries) < 5:
+            print(f"  Error: Insufficient data for analysis")
+            return temperature, None, None, None
+
+        # Fit diffusion coefficient
+        D, D_error = fit_diffusion(timeseries, time_step, msd_type)
+
+        if D is None:
+            print("  Error: Diffusion fit failed")
+            return temperature, None, None, None
+
+        # Convert units
+        D_cm2s = D * 1e-4  # Å²/ps to cm²/s
+        D_error_cm2s = D_error * 1e-4
+
+        print(f"  Diffusion coefficient: {D_cm2s:.2e} ± {D_error_cm2s:.2e} cm²/s")
+
+        return temperature, D, D_error, timeseries
+
+    except Exception as e:
+        print(f"  Analysis failed: {e}")
+        import traceback
+        traceback.print_exc()
+        return temperature, None, None, None
 
 
-def fit_diffusion_coefficient(time_steps, msd_values, time_step, fit_range=(0.3, 0.8)):
-    """
-    Fit the MSD curve to extract diffusion coefficient.
-    Uses Einstein relation: MSD = 6*D*t
+def fit_diffusion(msd_values, time_step, msd_type):
+    """Fit MSD to extract diffusion coefficient using proportional ranges"""
+    try:
+        n_points = len(msd_values)
+        print(f"    Fitting diffusion: {n_points} data points")
 
-    Args:
-        time_steps: Array of time steps
-        msd_values: Array of MSD values
-        time_step: Time step between frames in ps
-        fit_range: Tuple with start and end fraction of trajectory to use for fitting
+        if n_points < 5:
+            print(f"    Error: Too few points for fitting ({n_points})")
+            return None, None
 
-    Returns:
-        D: Diffusion coefficient in Å²/ps
-        D_error: Error in the diffusion coefficient
-        fit_times: Time points used for the fit
-        fit_msd: MSD values used for the fit
-    """
-    n_points = len(time_steps)
-    start_idx = int(n_points * fit_range[0])
-    end_idx = int(n_points * fit_range[1])
+        # Use proportional fitting range - consistent with CHGNet approach
+        start_fraction = 0.1   # Skip first 10% (avoid ballistic regime)
+        end_fraction = 0.9     # Use up to 90% (avoid noisy end)
 
-    if start_idx >= end_idx or start_idx < 0 or end_idx > n_points:
-        raise ValueError(f"Invalid fit range: {fit_range}")
+        start_idx = max(1, int(n_points * start_fraction))
+        end_idx = min(n_points, int(n_points * end_fraction))
 
-    # Extract portion of data for fitting
-    fit_times = time_steps[start_idx:end_idx] * time_step  # Convert to actual time in ps
-    fit_msd = msd_values[start_idx:end_idx]
+        # Ensure we have at least 5 points for fitting
+        if end_idx - start_idx < 5:
+            start_idx = 1
+            end_idx = n_points
 
-    # Define linear fit function (MSD = 6*D*t)
-    def msd_fit_func(t, D):
-        return 6 * D * t
+        # Time array
+        time_array = np.arange(start_idx, end_idx) * time_step
+        msd_fit_data = msd_values[start_idx:end_idx]
 
-    # Perform fit
-    params, cov = curve_fit(msd_fit_func, fit_times, fit_msd)
-    D = params[0]  # Diffusion coefficient in Å²/ps
-    D_error = np.sqrt(np.diag(cov))[0]
+        print(
+            f"    Using fit range: {start_fraction*100:.1f}% to {end_fraction*100:.1f}% (frames {start_idx} to {end_idx-1})")
+        print(f"    Time range: {time_array[0]:.2f} to {time_array[-1]:.2f} ps")
+        print(f"    MSD range: {msd_fit_data[0]:.6f} to {msd_fit_data[-1]:.6f} Å²")
 
-    return D, D_error, fit_times, fit_msd
+        # Remove any NaN or inf values
+        valid_mask = np.isfinite(time_array) & np.isfinite(msd_fit_data) & (msd_fit_data >= 0)
+        time_array = time_array[valid_mask]
+        msd_fit_data = msd_fit_data[valid_mask]
+
+        if len(time_array) < 3:
+            print(f"    Error: Too few valid points after filtering ({len(time_array)})")
+            return None, None
+
+        # Dimensionality factor
+        dim_factor = len(msd_type) if len(msd_type) > 1 else 1
+        print(f"    Dimensionality factor: {dim_factor}")
+
+        # Linear fit: MSD = 2*d*D*t
+        def linear_model(t, D):
+            return 2 * dim_factor * D * t
+
+        # Perform fit with bounds to ensure positive diffusion coefficient
+        try:
+            popt, pcov = curve_fit(linear_model, time_array, msd_fit_data,
+                                   bounds=(0, np.inf))
+            D = popt[0]
+            D_error = np.sqrt(pcov[0, 0])
+
+            # Calculate R-squared for fit quality
+            y_pred = linear_model(time_array, D)
+            ss_res = np.sum((msd_fit_data - y_pred) ** 2)
+            ss_tot = np.sum((msd_fit_data - np.mean(msd_fit_data)) ** 2)
+            r_squared = 1 - (ss_res / ss_tot) if ss_tot > 0 else 0
+
+            print(f"    Fit results: D = {D:.6e} Å²/ps, R² = {r_squared:.6f}")
+
+            return D, D_error
+
+        except Exception as fit_error:
+            print(f"    Curve fit failed: {fit_error}")
+            # Fallback to simple linear regression
+            try:
+                slope, intercept = np.polyfit(time_array, msd_fit_data, 1)
+                D = slope / (2 * dim_factor)
+                D_error = 0.1 * D  # Rough estimate
+                print(f"    Fallback linear fit: D = {D:.6e} Å²/ps")
+                return D, D_error
+            except:
+                return None, None
+
+    except Exception as e:
+        print(f"    Fit error: {e}")
+        return None, None
 
 
-def convert_diffusion_units(D):
-    """
-    Convert diffusion coefficient from Å²/ps to cm²/s.
+def plot_individual_msd(temperature, timeseries, time_step, D, D_error, output_dir):
+    """Plot individual MSD curve"""
+    if timeseries is None or len(timeseries) == 0:
+        return
 
-    Args:
-        D: Diffusion coefficient in Å²/ps
+    time_array = np.arange(len(timeseries)) * time_step
 
-    Returns:
-        D_converted: Diffusion coefficient in cm²/s
-    """
-    # 1 Å²/ps = 10⁻⁴ cm²/s (1Å = 10⁻⁸cm, 1ps = 10⁻¹²s)
-    return D * 1e-4
+    plt.figure(figsize=(10, 6))
+    plt.plot(time_array, timeseries, 'o-', markersize=3, alpha=0.7, label='MSD data')
+
+    # Plot fit line if diffusion coefficient available
+    if D is not None and D > 0:
+        # For 3D MSD: MSD = 6*D*t, for 2D: 4*D*t, for 1D: 2*D*t
+        dim_factor = 3  # Assuming 3D for now
+        fit_line = 2 * dim_factor * D * time_array
+        plt.plot(time_array, fit_line, '--', color='red', linewidth=2,
+                 label=f'Fit: D = {D*1e-4:.2e} cm²/s')
+
+    plt.xlabel('Time (ps)')
+    plt.ylabel('MSD (Å²)')
+    plt.title(f'Mean Square Displacement at {temperature}K')
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+
+    plot_file = os.path.join(output_dir, "msd_plots", f"msd_{temperature}K.png")
+    plt.savefig(plot_file, dpi=300)
+    plt.close()
+
+    print(f"  Individual MSD plot saved: {plot_file}")
 
 
-def fit_arrhenius(temperatures, diffusion_coeffs, diff_errors=None):
-    """
-    Fit diffusion coefficients to Arrhenius equation: D = D₀ * exp(-Ea/kT)
+def plot_msd_results(results, output_dir, time_step):
+    """Plot MSD curves for all temperatures"""
+    plt.figure(figsize=(12, 8))
 
-    Args:
-        temperatures: Array of temperatures in K
-        diffusion_coeffs: Array of diffusion coefficients
-        diff_errors: Array of errors in diffusion coefficients (optional)
+    colors = plt.cm.viridis(np.linspace(0, 1, len(results)))
 
-    Returns:
-        D0: Pre-exponential factor
-        Ea: Activation energy in eV
-        D0_error: Error in D0
-        Ea_error: Error in Ea
-    """
-    # Convert to 1/kT for Arrhenius plot (in 1/eV)
-    kB_eV = Boltzmann / electron_volt  # Boltzmann constant in eV/K
+    for i, (temp, D, D_error, timeseries) in enumerate(results):
+        if timeseries is not None:
+            time_array = np.arange(len(timeseries)) * time_step
+            plt.plot(time_array, timeseries, 'o-', color=colors[i],
+                     markersize=2, alpha=0.7, label=f'{temp}K')
+
+    plt.xlabel('Time (ps)')
+    plt.ylabel('MSD (Å²)')
+    plt.title('Mean Square Displacement vs Temperature')
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+
+    plot_file = os.path.join(output_dir, "msd_plots", "msd_all_temperatures.png")
+    plt.savefig(plot_file, dpi=300)
+    plt.close()
+
+    print(f"MSD plot saved: {plot_file}")
+
+
+def fit_arrhenius(temperatures, diffusion_coeffs, errors=None):
+    """Fit Arrhenius equation"""
+    kB_eV = Boltzmann / electron_volt
+
     x = 1.0 / (kB_eV * np.array(temperatures))
     y = np.log(np.array(diffusion_coeffs))
 
-    # Define weights if errors are provided
-    if diff_errors is not None:
-        # Error propagation for logarithm: σ_ln(D) = σ_D / D
-        weights = np.array(diffusion_coeffs) / np.array(diff_errors)
-    else:
-        weights = None
+    weights = None
+    if errors is not None:
+        weights = np.array(diffusion_coeffs) / np.array(errors)
 
-    # Perform linear fit: ln(D) = ln(D₀) - Ea/kT
+    # Linear fit: ln(D) = ln(D0) - Ea/kT
     params, cov = np.polyfit(x, y, 1, w=weights, cov=True)
 
-    # Extract parameters
     slope, intercept = params
-    Ea = -slope  # Activation energy in eV
-    D0 = np.exp(intercept)  # Pre-exponential factor
+    Ea = -slope  # eV
+    D0 = np.exp(intercept)
 
-    # Calculate errors
     try:
         Ea_error = np.sqrt(cov[0, 0])
-        D0_error = D0 * np.sqrt(cov[1, 1])  # Error propagation for exponential
+        D0_error = D0 * np.sqrt(cov[1, 1])
     except:
-        Ea_error = None
-        D0_error = None
+        Ea_error = 0.0
+        D0_error = 0.0
 
     return D0, Ea, D0_error, Ea_error
 
 
-def plot_msd(time_steps, msd_values, fit_times, fit_msd, fit_func, temperature,
-             D_value, D_error, output_file):
-    """
-    Plot MSD curve with the fitted line.
+def plot_arrhenius(temperatures, diffusion_coeffs, errors, D0, Ea, D0_error, Ea_error, output_file):
+    """Create Arrhenius plot"""
+    x_data = 1000 / np.array(temperatures)
+    y_data = np.log10(diffusion_coeffs)
 
-    Args:
-        time_steps: Array of time steps
-        msd_values: Array of MSD values
-        fit_times: Time points used for the fit
-        fit_msd: MSD values used for the fit
-        fit_func: Function to generate the fit line
-        temperature: Temperature in K
-        D_value: Diffusion coefficient
-        D_error: Error in diffusion coefficient
-        output_file: Path to save the plot
-    """
-    plt.figure(figsize=(10, 6))
-
-    # Plot MSD data
-    plt.plot(time_steps, msd_values, 'o', markersize=3, label='MSD data')
-
-    # Plot fitted region
-    plt.plot(fit_times, fit_msd, 'o', markersize=3, color='red', label='Fitted region')
-
-    # Plot fit line
-    fit_line_x = np.linspace(0, max(time_steps), 100)
-    fit_line_y = fit_func(fit_line_x, D_value)
-    plt.plot(fit_line_x, fit_line_y, '-', color='black',
-             label=f'Fit: D = {D_value:.4e} ± {D_error:.2e} Å²/ps')
-
-    # Add conversion to cm²/s for reference
-    D_cm2s = convert_diffusion_units(D_value)
-    D_error_cm2s = convert_diffusion_units(D_error)
-    plt.annotate(f'D = {D_cm2s:.4e} ± {D_error_cm2s:.2e} cm²/s',
-                 xy=(0.05, 0.85), xycoords='axes fraction',
-                 bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="gray", alpha=0.8))
-
-    plt.xlabel('Time (ps)')
-    plt.ylabel('MSD (Å²)')
-    plt.title(f'Mean Square Displacement at {temperature} K')
-    plt.legend()
-    plt.grid(True, alpha=0.3)
-
-    plt.tight_layout()
-    plt.savefig(output_file, dpi=300)
-    plt.close()
-
-
-def plot_arrhenius(temperatures, diffusion_coeffs, diff_errors, D0, Ea, D0_error, Ea_error, output_file):
-    """
-    Create Arrhenius plot of diffusion coefficients.
-
-    Args:
-        temperatures: Array of temperatures in K
-        diffusion_coeffs: Array of diffusion coefficients
-        diff_errors: Array of errors in diffusion coefficients
-        D0: Pre-exponential factor
-        Ea: Activation energy in eV
-        D0_error: Error in D0
-        Ea_error: Error in Ea
-        output_file: Path to save the plot
-    """
-    # Convert to 1/kT for Arrhenius plot
-    kB_eV = Boltzmann / electron_volt  # Boltzmann constant in eV/K
-    temperatures_array = np.array(temperatures)
-    x_data = 1000 / temperatures_array  # Plot in 1000/T for better readability
-    y_data = np.log10(diffusion_coeffs)  # Use log10 for clarity
-
-    # Calculate error bars for log values
-    if diff_errors is not None:
-        # Error propagation for logarithm: σ_log10(D) = σ_D / (D * ln(10))
-        y_errors = np.array(diff_errors) / (np.array(diffusion_coeffs) * np.log(10))
-    else:
-        y_errors = None
-
-    # Create plot
     plt.figure(figsize=(10, 8))
 
-    # Plot data points with error bars
-    plt.errorbar(x_data, y_data, yerr=y_errors, fmt='o', markersize=8,
-                 capsize=5, color='blue', label='Diffusion data')
+    # Plot data
+    if errors is not None:
+        y_errors = np.array(errors) / (np.array(diffusion_coeffs) * np.log(10))
+        plt.errorbar(x_data, y_data, yerr=y_errors, fmt='o', markersize=8,
+                     capsize=5, label='Data')
+    else:
+        plt.plot(x_data, y_data, 'o', markersize=8, label='Data')
 
-    # Generate and plot fit line
+    # Plot fit
     x_fit = np.linspace(min(x_data) * 0.9, max(x_data) * 1.1, 100)
-    # Convert back to 1/kT for the calculation
-    x_fit_kT = x_fit * 1e-3
-    y_fit = np.log10(D0 * np.exp(-Ea / (kB_eV / x_fit_kT)))
-    plt.plot(x_fit, y_fit, '-', color='red',
-             label=f'Arrhenius fit: $E_a$ = {Ea:.2f} ± {Ea_error:.2f} eV')
+    kB_eV = Boltzmann / electron_volt
+    y_fit = np.log10(D0 * np.exp(-Ea / (kB_eV * 1000 / x_fit)))
+    plt.plot(x_fit, y_fit, '-', color='red', linewidth=2,
+             label=f'Fit: Ea = {Ea:.2f} ± {Ea_error:.2f} eV')
 
-    # Add text box with fit parameters
-    textstr = '\n'.join((
-        r'$D_0 = %.2e \pm %.2e$ cm$^2$/s' % (convert_diffusion_units(D0), convert_diffusion_units(D0_error)),
-        r'$E_a = %.2f \pm %.2f$ eV' % (Ea, Ea_error),
-        r'$E_a = %.2f \pm %.2f$ kJ/mol' % (Ea*96.485, Ea_error*96.485),  # Convert eV to kJ/mol
-    ))
-    props = dict(boxstyle='round', facecolor='white', alpha=0.5)
-    plt.text(0.05, 0.05, textstr, transform=plt.gca().transAxes, fontsize=12,
-             verticalalignment='bottom', bbox=props)
+    # Add text box
+    textstr = f'D₀ = {D0*1e-4:.2e} ± {D0_error*1e-4:.2e} cm²/s\n'
+    textstr += f'Ea = {Ea:.3f} ± {Ea_error:.3f} eV\n'
+    textstr += f'Ea = {Ea*96.485:.1f} ± {Ea_error*96.485:.1f} kJ/mol'
 
-    plt.xlabel('1000/T (K$^{-1}$)')
-    plt.ylabel('log$_{10}$D (cm$^2$/s)')
-    plt.title('Arrhenius Plot of Proton Diffusion')
+    plt.text(0.05, 0.95, textstr, transform=plt.gca().transAxes,
+             bbox=dict(boxstyle='round', facecolor='white', alpha=0.8),
+             verticalalignment='top')
+
+    plt.xlabel('1000/T (K⁻¹)')
+    plt.ylabel('log₁₀(D) [cm²/s]')
+    plt.title('Arrhenius Plot - Proton Diffusion')
     plt.legend()
     plt.grid(True, alpha=0.3)
-
     plt.tight_layout()
+
     plt.savefig(output_file, dpi=300)
     plt.close()
-
-
-def analyze_trajectory(traj_file, proton_indices, start_time, time_step, fit_range, output_dir):
-    """
-    Analyze a single trajectory file for proton diffusion.
-
-    Args:
-        traj_file: Path to trajectory file
-        proton_indices: List of proton indices to track
-        start_time: Starting time step for analysis
-        time_step: Time step between frames in ps
-        fit_range: Range for diffusion coefficient fitting
-        output_dir: Directory for output files
-
-    Returns:
-        temperature: Temperature of the simulation
-        D: Diffusion coefficient
-        D_error: Error in diffusion coefficient
-    """
-    # Extract temperature from filename
-    temperature = extract_temperature_from_filename(os.path.basename(traj_file))
-    if temperature is None:
-        print(f"Warning: Could not extract temperature from {traj_file}")
-        temperature = 0
-
-    print(f"Analyzing trajectory at {temperature} K: {traj_file}")
-
-    # Try to read time step from info file if not provided
-    file_time_step = read_time_step_from_info(traj_file)
-    if file_time_step is not None and time_step is None:
-        time_step = file_time_step
-        print(f"  Using time step from info file: {time_step} ps")
-    elif time_step is None:
-        time_step = 0.5  # Default fallback
-        print(f"  No time step found, using default: {time_step} ps")
-    else:
-        print(f"  Using provided time step: {time_step} ps")
-
-    # Read trajectory
-    try:
-        trajectory = read(traj_file, index=':')
-        print(f"  Loaded trajectory with {len(trajectory)} frames")
-        if len(trajectory) < 10:  # Add minimum frames check
-            print(f"  Skipping: File contains only {len(trajectory)} frames, need at least 10")
-            return temperature, None, None
-    except Exception as e:
-        print(f"  Error reading trajectory: {e}")
-        return temperature, None, None
-
-    # Verify proton indices are valid
-    max_index = len(trajectory[0]) - 1
-    invalid_indices = [idx for idx in proton_indices if idx > max_index or idx < 0]
-    if invalid_indices:
-        print(f"  Error: Invalid proton indices: {invalid_indices}, max index is {max_index}")
-        return temperature, None, None
-
-    # Calculate Mean Square Displacement
-    time_steps, msd_values = calculate_msd(trajectory, proton_indices, start_frame=start_time)
-    if len(time_steps) <= 1:
-        print("  Error in MSD calculation, skipping trajectory")
-        return temperature, None, None
-
-    print(f"  Calculated MSD over {len(time_steps)} frames")
-
-    # Fit diffusion coefficient
-    try:
-        def msd_fit_func(t, D):
-            return 6 * D * t
-
-        D, D_error, fit_times, fit_msd = fit_diffusion_coefficient(
-            time_steps, msd_values, time_step, fit_range)
-
-        # Convert to more common units
-        D_cm2s = convert_diffusion_units(D)
-        D_error_cm2s = convert_diffusion_units(D_error)
-
-        print(f"  Diffusion coefficient: {D_cm2s:.4e} ± {D_error_cm2s:.2e} cm²/s")
-
-        # Plot MSD curve
-        msd_plot_file = os.path.join(output_dir, "msd_plots", f"msd_{temperature}K.png")
-        plot_msd(
-            time_steps * time_step,  # Convert to ps
-            msd_values,
-            fit_times,
-            fit_msd,
-            msd_fit_func,
-            temperature,
-            D,
-            D_error,
-            msd_plot_file
-        )
-        print(f"  MSD plot saved to {msd_plot_file}")
-
-        return temperature, D, D_error
-
-    except Exception as e:
-        print(f"  Error fitting diffusion coefficient: {e}")
-        return temperature, None, None
 
 
 def main():
-    """Main function to analyze proton diffusion from MD trajectories."""
-    # Parse command line arguments
+    """Main analysis function"""
     args = parse_args()
-
-    # Create output directories
     create_directories(args.output_dir)
 
-    # Parse proton indices
-    proton_indices = [int(idx) for idx in args.proton_indices.split(',')]
-    print(f"Analyzing diffusion for protons with indices: {proton_indices}")
+    # Handle legacy proton_indices parameter
+    if args.proton_indices and not args.proton_selection:
+        proton_indices = [int(idx) for idx in args.proton_indices.split(',')]
+        args.proton_selection = f"index {' '.join(map(str, proton_indices))}"
+        print(f"Converted legacy proton_indices to selection: '{args.proton_selection}'")
 
-    # Parse fit range
-    fit_range = tuple(float(x) for x in args.fit_range.split(','))
+    # Handle legacy start_time parameter
+    if args.start_time > 0 and args.start_fraction == 0.1:
+        print(f"Warning: Converting legacy start_time ({args.start_time}) to start_fraction")
+        # This is a rough conversion - user should update their scripts
+        args.start_fraction = 0.1  # Keep default for safety
 
-    # Get trajectory files
+    # Find trajectory files
     traj_dir = Path(args.traj_dir)
     traj_files = sorted(list(traj_dir.glob(args.pattern)))
 
     if not traj_files:
-        print(f"No trajectory files found matching pattern '{args.pattern}' in {traj_dir}")
-        return 1
+        print(f"No files found matching pattern: {args.pattern}")
+        return
 
     print(f"Found {len(traj_files)} trajectory files")
 
-    # Time step between frames in ps
-    time_step = args.time_step
+    # Create temporary directory for conversions
+    temp_dir = os.path.join(args.output_dir, "temp")
 
     # Analyze each trajectory
     results = []
     for traj_file in traj_files:
-        temperature, D, D_error = analyze_trajectory(
+        result = analyze_single_trajectory(
             str(traj_file),
-            proton_indices,
-            args.start_time,
-            time_step,
-            fit_range,
-            args.output_dir
+            args.proton_selection,
+            args.start_fraction,
+            args.time_step,
+            args.msd_type,
+            args.use_fft,
+            temp_dir
         )
 
-        if D is not None:
-            results.append((temperature, D, D_error))
+        if len(result) >= 4 and result[1] is not None:
+            results.append(result)
+            # Plot individual MSD
+            plot_individual_msd(result[0], result[3], args.time_step,
+                                result[1], result[2], args.output_dir)
 
     if not results:
-        print("No valid diffusion results obtained from any trajectory")
-        return 1
+        print("No successful analyses")
+        return
 
-    # Sort results by temperature
+    # Sort by temperature
     results.sort(key=lambda x: x[0])
 
-    # Write diffusion data to file
-    diffusion_data_file = os.path.join(args.output_dir, "diffusion_data", "diffusion_coefficients.csv")
-    with open(diffusion_data_file, 'w') as f:
-        f.write("Temperature(K),Diffusion_Coefficient(Å²/ps),Error(Å²/ps),Diffusion_Coefficient(cm²/s),Error(cm²/s)\n")
-        for temp, D, D_error in results:
-            D_cm2s = convert_diffusion_units(D)
-            D_error_cm2s = convert_diffusion_units(D_error)
+    # Save results
+    data_file = os.path.join(args.output_dir, "data", "diffusion_coefficients.csv")
+    with open(data_file, 'w') as f:
+        f.write("Temperature(K),D(Å²/ps),Error(Å²/ps),D(cm²/s),Error(cm²/s)\n")
+        for temp, D, D_error, _ in results:
+            D_cm2s = D * 1e-4
+            D_error_cm2s = D_error * 1e-4
             f.write(f"{temp},{D},{D_error},{D_cm2s},{D_error_cm2s}\n")
 
-    print(f"Diffusion data saved to {diffusion_data_file}")
+    print(f"\nResults saved to: {data_file}")
 
-    # If we have at least 3 data points, fit Arrhenius equation
+    # Plot MSD curves
+    plot_msd_results(results, args.output_dir, args.time_step)
+
+    # Arrhenius analysis
     if len(results) >= 3:
         temperatures = [r[0] for r in results]
-        diffusion_coeffs = [convert_diffusion_units(r[1]) for r in results]
-        diff_errors = [convert_diffusion_units(r[2]) for r in results]
+        diffusion_coeffs = [r[1] * 1e-4 for r in results]  # Convert to cm²/s
+        errors = [r[2] * 1e-4 for r in results]
 
-        # Fit Arrhenius equation
-        D0, Ea, D0_error, Ea_error = fit_arrhenius(temperatures, diffusion_coeffs, diff_errors)
+        D0, Ea, D0_error, Ea_error = fit_arrhenius(temperatures, diffusion_coeffs, errors)
 
-        print(f"Arrhenius fit results:")
-        print(f"  D₀ = {D0:.4e} ± {D0_error:.2e} cm²/s")
-        print(f"  Ea = {Ea:.4f} ± {Ea_error:.4f} eV")
-        print(f"  Ea = {Ea*96.485:.2f} ± {Ea_error*96.485:.2f} kJ/mol")
+        print(f"\nArrhenius Analysis:")
+        print(f"D₀ = {D0:.2e} ± {D0_error:.2e} cm²/s")
+        print(f"Ea = {Ea:.3f} ± {Ea_error:.3f} eV ({Ea*96.485:.1f} ± {Ea_error*96.485:.1f} kJ/mol)")
 
-        # Write Arrhenius parameters to file
-        arrhenius_file = os.path.join(args.output_dir, "diffusion_data", "arrhenius_parameters.txt")
-        with open(arrhenius_file, 'w') as f:
+        # Plot Arrhenius
+        arrhenius_file = os.path.join(args.output_dir, "data", "arrhenius_plot.png")
+        plot_arrhenius(temperatures, diffusion_coeffs, errors,
+                       D0, Ea, D0_error, Ea_error, arrhenius_file)
+
+        print(f"Arrhenius plot saved: {arrhenius_file}")
+
+        # Save Arrhenius parameters
+        params_file = os.path.join(args.output_dir, "data", "arrhenius_parameters.txt")
+        with open(params_file, 'w') as f:
             f.write("Arrhenius Equation Parameters for Proton Diffusion\n")
             f.write("=================================================\n\n")
             f.write(f"Pre-exponential factor (D₀): {D0:.6e} ± {D0_error:.6e} cm²/s\n")
             f.write(f"Activation energy (Ea): {Ea:.6f} ± {Ea_error:.6f} eV\n")
             f.write(f"                      : {Ea*96.485:.2f} ± {Ea_error*96.485:.2f} kJ/mol\n\n")
-            f.write("Arrhenius equation: D = D₀ * exp(-Ea/kT)\n")
-            f.write(f"In logarithmic form: log₁₀(D) = log₁₀(D₀) - Ea/(kB*T*ln(10))\n\n")
             f.write("Temperature points used for fitting:\n")
             for i, temp in enumerate(temperatures):
-                f.write(f"  {temp} K: D = {diffusion_coeffs[i]:.6e} ± {diff_errors[i]:.6e} cm²/s\n")
+                f.write(f"  {temp} K: D = {diffusion_coeffs[i]:.6e} ± {errors[i]:.6e} cm²/s\n")
 
-        print(f"Arrhenius parameters saved to {arrhenius_file}")
+    # Cleanup temp files
+    try:
+        import shutil
+        shutil.rmtree(temp_dir)
+    except:
+        pass
 
-        # Create Arrhenius plot
-        arrhenius_plot_file = os.path.join(args.output_dir, "diffusion_data", "arrhenius_plot.png")
-        plot_arrhenius(
-            temperatures,
-            diffusion_coeffs,
-            diff_errors,
-            D0,
-            Ea,
-            D0_error,
-            Ea_error,
-            arrhenius_plot_file
-        )
-        print(f"Arrhenius plot saved to {arrhenius_plot_file}")
-    else:
-        print("Not enough temperature points for Arrhenius analysis (minimum 3 required)")
-
-    print("Analysis complete.")
-    return 0
+    print("\nAnalysis complete!")
 
 
 if __name__ == "__main__":

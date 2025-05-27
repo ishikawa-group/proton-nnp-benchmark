@@ -32,3 +32,45 @@ _K. D. Kreuer — *Solid State Ionics* 125 (1-4), 1999, pp. 285-302_
   In Y-doped BaZrO₃, strong Zr–O covalency combined with the H-bond softening yields >10⁻² S cm⁻¹ proton conductivity between 330–470 °C while maintaining excellent resistance to CO₂ and moisture—rarely achieved simultaneously in perovskite proton conductors.
 
 ---
+
+#### 3. Quantum Molecular Dynamics Simulations of Proton Transfer in Perovskite-Type Oxides
+
+_K. D. Kreuer — *Solid State Ionics* 125 (1–4), 1999, pp. 285–302_
+**DOI:** [10.1016/S0167-2738(99)00188-5](https://doi.org/10.1016/S0167-2738%2899%2900188-5)
+
+##### Summary & Key Points
+
+- **Proton transfer requires OH–O orientation and dynamic H-bonding**
+  Quantum MD simulations at T > 2000 K revealed that successful proton hops only occur when OH is correctly oriented toward a neighboring oxygen. A transient, strongly bent hydrogen bond forms, shortening the OH–O distance by \~30 pm and enabling the transfer.
+
+- **Hydration entropy is critical for defect stability**
+  Despite BaZrO₃ having a less negative hydration enthalpy than BaCeO₃, its low hydration entropy stabilizes protonic defects up to high temperatures—indicating entropy plays a distinct and crucial role in defect thermodynamics.
+
+- **Proton mobility follows universal trends in cubic perovskites**
+  In cubic systems, mobility data align along "universal curves" with activation energies \~0.4–0.6 eV. Deviations (e.g., from symmetry breaking or dopant trapping) lead to reduced mobility but don't shift pre-exponential factors significantly.
+
+- **Hydrogen bonding enables local lattice softening**
+  Proton transfer is facilitated by softening the proton’s environment through dynamic H-bond compression. This lowers activation barriers and explains high conductivity in systems like Y\:BaZrO₃ without the need for free protons or structural rearrangements.
+
+---
+
+#### 4. Proton Diffusion in Perovskites: Comparison between BaCeO₃, BaZrO₃, SrTiO₃, and CaTiO₃ Using Quantum Molecular Dynamics
+
+_W. Münch et al. — *Solid State Ionics* 136–137 (2000) 183–189_
+**DOI:** [10.1016/S0167-2738(00)00304-0](https://doi.org/10.1016/S0167-2738%2800%2900304-0)
+
+##### Summary & Key Points
+
+- **Direct calculation of diffusion coefficients and activation energies via quantum MD**
+  Quantum molecular dynamics (QMD) simulations were performed on BaCeO₃, BaZrO₃, SrTiO₃, and CaTiO₃. Unlike earlier studies, no model assumptions were made to estimate activation energies—values were derived directly from temperature-dependent diffusion coefficients. For BaCeO₃ and BaZrO₃, simulation and experiment agree within uncertainty.
+
+- **Proton transfer mechanisms differ across systems**
+  In BaCeO₃ and BaZrO₃, proton transfer occurs intra-octahedrally (within the same BO₆ unit), whereas SrTiO₃ and CaTiO₃ show both intra- and inter-octahedral transfer. In the latter case, \~69% of transfer in CaTiO₃ occurs between different octahedra, influenced by local distortions.
+
+- **Activation energy governed by O–O, B–O, and B–H interactions**
+  Transition-state analysis shows that the activation barrier is primarily influenced by the elongation of the B–H bond and the shortening of the O–O distance in hydrogen-bonded complexes. This explains isotope effects (H/D substitution) and composition-dependent trends in mobility.
+
+- **Bent hydrogen bonds and softening explain IR spectra features**
+  Hydrogen-bonded complexes are found to be bent, with O–O distances as low as 240–250 pm—this matches the broad absorption features observed in IR experiments. For BaCeO₃ and BaZrO₃, the transition state features linear, symmetric H-bonds, shortened Ce–H (or Zr–H) bonds, and elongated Ce–O (or Zr–O) distances.
+
+---
