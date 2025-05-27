@@ -24,7 +24,14 @@ from utils import setup_logging
 
 
 def create_directories(output_dir):
-    """Create necessary directories for the MD simulation process."""
+    """
+    Create necessary directories for the MD simulation process.
+
+    Args:
+        output_dir: Path to the output directory
+
+    Returns:
+        None"""
     for directory in [output_dir, f"{output_dir}/trajectories"]:
         os.makedirs(directory, exist_ok=True)
 
@@ -393,7 +400,16 @@ def run_md_simulation(atoms, potential, device, output_file, temp, time_step=1.0
 
 
 def get_trajectory_path(output_dir, temp):
-    """Return trajectory file path for a given temperature."""
+    """
+    Return trajectory file path for a given temperature.
+
+    Args:
+        output_dir: Output directory path
+        temp: Simulation temperature (K)
+
+    Returns:
+        str: Path to the trajectory file
+    """
     return os.path.join(output_dir, "trajectories", f"md_{int(temp)}K.xyz")
 
 
@@ -542,7 +558,15 @@ def run_temperature_scan(args, potential, logger):
 
 
 def parse_args():
-    """Parse command line arguments"""
+    """
+    Parse command line arguments
+
+    Args:
+        None
+
+    Returns:
+        args: Parsed command line arguments
+    """
     parser = argparse.ArgumentParser(description='MD Simulation using MattersimCalculator')
 
     # Path parameters
