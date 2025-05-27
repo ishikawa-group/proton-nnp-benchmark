@@ -9,23 +9,10 @@ import tempfile
 import glob
 import re
 
-# ASE for trajectory reading
-try:
-    from ase.io import read, write
-    HAS_ASE = True
-except ImportError:
-    HAS_ASE = False
-    print("Warning: ASE not available")
+from ase.io import read, write
 
-# Try importing MDAnalysis, fallback to ASE-only analysis if not available
-try:
-    import MDAnalysis as mda
-    from MDAnalysis.analysis import msd
-    HAS_MDA = True
-except ImportError:
-    HAS_MDA = False
-    print("Warning: MDAnalysis not available, using ASE-based analysis")
-
+import MDAnalysis as mda
+from MDAnalysis.analysis import msd
 
 def parse_args():
     """Parse command line arguments"""
