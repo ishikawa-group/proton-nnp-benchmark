@@ -71,7 +71,7 @@ def add_protons(atoms, n_protons, output_dir, logger):
     """
     OH_BOND_LENGTH = 0.95  # Å
     MAX_NEIGHBOR_DIST = 3.0  # Å
-    
+
     # Store initial atom count to calculate proton indices
     initial_atom_count = len(atoms)
 
@@ -112,7 +112,7 @@ def add_protons(atoms, n_protons, output_dir, logger):
     cell = atoms.get_cell()
     pbc = atoms.get_pbc()
     proton_indices = []
-    
+
     for i in range(n_protons):
         if i < len(selected_o_indices):
             o_idx = selected_o_indices[i]
@@ -174,7 +174,7 @@ def add_protons(atoms, n_protons, output_dir, logger):
 
     logger.info(f"Successfully added {len(proton_indices)} protons; final formula: {atoms.get_chemical_formula()}")
     logger.info(f"Proton indices: {proton_indices}")
-    
+
     # Save structure with protons
     proton_file = os.path.join(output_dir, "structure_with_protons.cif")
     write(proton_file, atoms)
@@ -346,7 +346,7 @@ def run_md_simulation(atoms, potential, device, output_files, temp, time_step=1.
         output_files: Tuple of paths to the saved trajectories or None if simulation fails
     """
     xyz_file, traj_file = output_files
-    
+
     if temp <= 0 or time_step <= 0 or save_interval <= 0:
         if logger:
             logger.error(f"Invalid MD parameters: temp={temp}K, time_step={time_step}fs, save_interval={save_interval}")
@@ -384,13 +384,13 @@ def run_md_simulation(atoms, potential, device, output_files, temp, time_step=1.
 
     # Setup trajectory writer for TRAJ format
     trajectory = Trajectory(traj_file, 'w', atoms)
-    
+
     def save_frame():
         # Save XYZ format
         dyn.atoms.write(xyz_file, append=True, format='xyz')
         # Save TRAJ format
         trajectory.write(dyn.atoms)
-        
+
         t_current = dyn.get_time() / units.fs
         time_fs.append(t_current)
         energies.append(dyn.atoms.get_potential_energy() / len(dyn.atoms))
@@ -407,7 +407,7 @@ def run_md_simulation(atoms, potential, device, output_files, temp, time_step=1.
         logger.info(f"Starting MD at {temp}K for {total_steps} steps...")
 
     dyn.run(total_steps)
-    
+
     # Close the trajectory file
     trajectory.close()
 
@@ -462,10 +462,10 @@ def run_single_md(args, logger):
         logger.info(f"Adding {args.n_protons} protons to the structure")
         atoms, proton_indices = add_protons(atoms, args.n_protons, args.output_dir, logger)
         logger.info(f"Proton indices: {proton_indices}")
-        
+
         # Save proton indices for analysis
         save_proton_indices(proton_indices, args.output_dir, logger)
-        
+
         logger.info("Performing full-system pre-relaxation...")
         atoms = pre_relax_structure(atoms, args.model, args.device, args.output_dir, pre_opt_steps=50, logger=logger)
 
@@ -524,10 +524,10 @@ def run_temperature_scan(args, logger):
         logger.info(f"Adding {args.n_protons} protons to the structure")
         atoms, proton_indices = add_protons(atoms, args.n_protons, args.output_dir, logger)
         logger.info(f"Proton indices: {proton_indices}")
-        
+
         # Save proton indices for analysis
         save_proton_indices(proton_indices, args.output_dir, logger)
-        
+
         logger.info("Performing full-system pre-relaxation after proton addition...")
         atoms = pre_relax_structure(atoms, args.model, args.device, args.output_dir, pre_opt_steps=50, logger=logger)
 
