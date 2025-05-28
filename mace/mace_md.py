@@ -20,7 +20,16 @@ from utils import setup_logging
 
 
 def create_directories(output_dir):
-    """Create necessary directories for the MD simulation process."""
+    """
+    Create necessary directories for the MD simulation process.
+
+    Args:
+        output_dir: Path to the output directory
+
+    Returns:
+        None
+    """
+
     for directory in [output_dir, f"{output_dir}/trajectories"]:
         os.makedirs(directory, exist_ok=True)
 
@@ -69,6 +78,7 @@ def add_protons(atoms, n_protons, output_dir, logger):
         atoms: Modified ASE Atoms object
         proton_indices: List of indices of added protons
     """
+
     OH_BOND_LENGTH = 0.95  # Å
     MAX_NEIGHBOR_DIST = 3.0  # Å
 
@@ -184,7 +194,18 @@ def add_protons(atoms, n_protons, output_dir, logger):
 
 
 def save_proton_indices(proton_indices, output_dir, logger):
-    """Save proton indices to file for later analysis"""
+    """
+    Save proton indices to file for later analysis
+
+    Args:
+        proton_indices: List of indices of added protons
+        output_dir: Output directory path
+        logger: Logger instance
+
+    Returns:
+        None
+    """
+
     if proton_indices:
         indices_file = os.path.join(output_dir, "proton_indices.txt")
         indices_str = " ".join(map(str, proton_indices))
@@ -206,6 +227,7 @@ def setup_calculator(potential, device='cuda', logger=None):
     Returns:
         calc: Initialized MACE calculator or None if loading fails
     """
+
     if not os.path.exists(potential):
         if logger:
             logger.error(f"Model file does not exist: {potential}")
@@ -246,6 +268,7 @@ def pre_relax_structure(atoms, potential, device, output_dir, pre_opt_steps=50, 
     Returns:
         atoms_copy: Relaxed ASE Atoms object
     """
+
     if logger:
         logger.info("Performing full system pre-relaxation to smooth high stress regions...")
 
@@ -281,6 +304,7 @@ def optimize_structure(atoms, potential, device, output_dir, fmax=0.1, steps=300
     Returns:
         atoms: Optimized ASE Atoms object
     """
+
     if logger:
         logger.info("Starting structure optimization...")
 
@@ -345,6 +369,7 @@ def run_md_simulation(atoms, potential, device, output_files, temp, time_step=1.
     Returns:
         output_files: Tuple of paths to the saved trajectories or None if simulation fails
     """
+
     xyz_file, traj_file = output_files
 
     if temp <= 0 or time_step <= 0 or save_interval <= 0:
@@ -507,6 +532,7 @@ def run_temperature_scan(args, logger):
     Returns:
         traj_files: List of tuples of paths to trajectory files
     """
+
     temperatures = [int(t) for t in args.temp_range.split(',')]
     logger.info(f"Running temperature scan over: {temperatures}")
 
@@ -560,7 +586,16 @@ def run_temperature_scan(args, logger):
 
 
 def parse_args():
-    """Parse command line arguments"""
+    """
+    Parse command line arguments
+
+    Args:
+        None
+
+    Returns:
+        args: Parsed command line arguments
+    """
+
     parser = argparse.ArgumentParser(description='MD Simulation for Y-doped BaZrO3 using MACE')
     parser.add_argument('--structure', type=str, default='structure/bzy.cif',
                         help='Path to CIF structure file')
@@ -599,7 +634,10 @@ def parse_args():
 
 
 def main():
-    """Main function to perform MD simulation."""
+    """
+    Main function to perform MD simulation.
+    """
+
     # Parse arguments
     args = parse_args()
 
