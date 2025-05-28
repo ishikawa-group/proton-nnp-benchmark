@@ -1,7 +1,3 @@
-#!/usr/bin/env python
-"""
-MatterSim model evaluation script focused on per-atom energy and force predictions
-"""
 import argparse
 import os
 import glob
@@ -12,12 +8,27 @@ import json
 from pathlib import Path
 import re
 
-# Import our custom utilities
+from ase.io import read
+from mattersim.forcefield.potential import Potential
+
+# Import the custom utilities
 from utils import setup_logging, create_directories
 
 
 def parse_args():
-    """Parse command line arguments for MatterSim evaluation"""
+    """
+    Parse command line arguments for MatterSim evaluation
+    This function uses argparse to define and parse command line arguments
+    for evaluating a MatterSim model. It includes options for specifying the model path,
+    test file, output directory, device, and whether to use saved predictions or include forces/stresses.
+
+    Args:
+        None
+
+    Returns:
+        argparse.Namespace: Parsed command line arguments.
+    """
+
     parser = argparse.ArgumentParser(description='MatterSim Model Evaluation Script')
 
     parser.add_argument(
@@ -67,14 +78,21 @@ def parse_args():
 def extract_reference_data(file_path, logger):
     """
     Extract reference energies and forces from an XYZ file.
-    The file is expected to contain lines with 'energy=...'.
-    Each atomic line should have the format:
-        element x y z fx fy fz
-    """
-    try:
-        # Import ASE
-        from ase.io import read
+    This function reads an XYZ file and extracts the reference energies and forces
+    for each atomic structure, returning them as lists.
 
+    Args:
+        file_path (str): Path to the XYZ file.
+        logger (Logger): Logger instance for logging messages.
+
+    Returns:
+        tuple: A tuple containing:
+            - atoms_list (list): List of ASE Atoms objects.
+            - energies (list): List of reference energies for each structure.
+            - forces (list): List of reference forces for each structure.
+    """
+
+    try:
         atoms_list = read(file_path, index=":")
         logger.info(f"Successfully read {len(atoms_list)} atomic structures")
 
@@ -133,25 +151,21 @@ def extract_reference_data(file_path, logger):
 def evaluate_model(val_file, model_path, output_dir, device, include_forces, include_stresses, logger):
     """
     Evaluate the finetuned MatterSim model on validation data.
-    """
-    logger.info(f"Evaluating model {model_path} on {val_file}")
 
-    try:
-        # Import required modules
-        from ase.io import read
-        try:
-            # Try the calculator mentioned in the reference code
-            from mattersim.forcefield import MatterSimCalculator
-            calculator_class = MatterSimCalculator
-            logger.info("Using MatterSimCalculator for evaluation")
-        except ImportError:
-            # Fall back to the Potential class if MatterSimCalculator is not available
-            from mattersim.forcefield.potential import Potential
-            calculator_class = Potential
-            logger.info("Using Potential class for evaluation")
-    except ImportError as e:
-        logger.error(f"Failed to import required modules: {e}")
-        return None
+    Args:
+        val_file (str): Path to the validation data file (XYZ format).
+        model_path (str): Path to the trained MatterSim model.
+        output_dir (str): Directory to save evaluation results.
+        device (str): Device to run the evaluation on ('cpu' or 'cuda').
+        include_forces (bool): Whether to include force predictions in evaluation.
+        include_stresses (bool): Whether to include stress predictions in evaluation.
+        logger (Logger): Logger instance for logging messages.
+
+    Returns:
+        dict: A dictionary containing prediction data and evaluation metrics.
+    """
+
+    logger.info(f"Evaluating model {model_path} on {val_file}")
 
     # Extract reference data
     logger.info("Extracting reference data from XYZ file...")
@@ -164,16 +178,10 @@ def evaluate_model(val_file, model_path, output_dir, device, include_forces, inc
     # Load the model
     logger.info(f"Loading model: {model_path}")
     try:
-        if calculator_class == MatterSimCalculator:
-            calculator = MatterSimCalculator.from_checkpoint(
-                load_path=model_path,
-                device=device
-            )
-        else:
-            calculator = Potential.from_checkpoint(
-                load_path=model_path,
-                device=device
-            )
+        calculator = Potential.from_checkpoint(
+            load_path=model_path,
+            device=device
+        )
         logger.info("Model loaded successfully.")
     except Exception as e:
         logger.error(f"Error loading model: {e}")
@@ -340,7 +348,24 @@ def evaluate_model(val_file, model_path, output_dir, device, include_forces, inc
 
 
 def plot_comparison(x_data, y_data, rmse, r2, xlabel, ylabel, title, output_path, logger):
-    """Unified hexbin plotting function following CHGNet format"""
+    """
+    Unified hexbin plotting function following CHGNet format
+
+    Args:
+        x_data (np.ndarray): Data for the x-axis (predicted values).
+        y_data (np.ndarray): Data for the y-axis (reference values).
+        rmse (float): Root Mean Square Error of the predictions.
+        r2 (float): Coefficient of determination (R²) of the predictions.
+        xlabel (str): Label for the x-axis.
+        ylabel (str): Label for the y-axis.
+        title (str): Title of the plot.
+        output_path (str): Path to save the plot image.
+        logger (Logger): Logger instance for logging messages.
+
+    Returns:
+        None
+    """
+
     # Plot with adjusted figure size to match CHGNet style (8×6)
     plt.figure(figsize=(8, 6))
 
@@ -369,7 +394,15 @@ def create_plots(prediction_data, output_dir, logger):
     """
     Create hexbin plots for per-atom energy and forces following CHGNet format.
     Only creates the two focused plots (per-atom energy and forces) without the combined plot.
+
+    Args:
+        prediction_data (dict): Dictionary containing prediction data and metrics.
+        output_dir (str): Directory to save the plots.
+        logger (Logger): Logger instance for logging messages.
+    Returns:
+        None
     """
+
     # Extract data
     energies_per_atom_pred = prediction_data['energies_per_atom_pred']
     energies_per_atom_ref = prediction_data['energies_per_atom_ref']
@@ -422,7 +455,10 @@ def create_plots(prediction_data, output_dir, logger):
 
 
 def main():
-    """Main function to evaluate a MatterSim model."""
+    """
+    Main function to evaluate a MatterSim model.
+    """
+
     # Parse arguments
     args = parse_args()
 
