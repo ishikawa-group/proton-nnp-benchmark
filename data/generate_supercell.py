@@ -12,39 +12,43 @@ import argparse
 import logging
 
 # Setup logging
+
+
 def setup_logging() -> logging.Logger:
     """
     Configure the logging system
-    
+
     Returns:
     --------
     logging.Logger
         Configured logger instance
     """
-    logging.basicConfig(level=logging.INFO, 
-                       format='%(asctime)s - %(levelname)s - %(message)s')
+    logging.basicConfig(level=logging.INFO,
+                        format='%(asctime)s - %(levelname)s - %(message)s')
     return logging.getLogger(__name__)
+
 
 # Initialize logger
 logger = setup_logging()
 
-def create_supercell(structure: Atoms, 
+
+def create_supercell(structure: Atoms,
                      supercell_matrix: Union[List[int], np.ndarray]) -> Atoms:
     """
     Create a supercell using the given matrix
-    
+
     Parameters:
     -----------
     structure : Atoms
         Initial structure
     supercell_matrix : list or np.ndarray
         Supercell transformation matrix (3x3) or diagonal [a, b, c]
-        
+
     Returns:
     --------
     Atoms
         Supercell structure
-        
+
     Raises:
     -------
     ValueError
@@ -60,15 +64,16 @@ def create_supercell(structure: Atoms,
         P = supercell_matrix
     else:
         raise ValueError("Invalid supercell matrix provided.")
-    
+
     supercell = make_supercell(structure, P)
     supercell.wrap()  # Ensure all coordinates are within the cell
     return supercell
 
+
 def sort_atoms(structure: Atoms, host: str = 'Zr', dopant: str = 'Y') -> Atoms:
     """
     Sort atoms by element type and position
-    
+
     Parameters:
     -----------
     structure : Atoms
@@ -77,7 +82,7 @@ def sort_atoms(structure: Atoms, host: str = 'Zr', dopant: str = 'Y') -> Atoms:
         Host element symbol
     dopant : str
         Dopant element symbol
-        
+
     Returns:
     --------
     Atoms
@@ -89,20 +94,21 @@ def sort_atoms(structure: Atoms, host: str = 'Zr', dopant: str = 'Y') -> Atoms:
                 atom.position[2],
                 atom.position[1],
                 atom.position[0])
-                
+
     sorted_indices = sorted(range(len(structure)), key=lambda i: sort_key(structure[i]))
     return structure[sorted_indices]
 
-def add_protons(structure: Atoms, n_protons: int, 
-               dopant: str = 'Y', oh_distance: float = 0.98) -> Atoms:
+
+def add_protons(structure: Atoms, n_protons: int,
+                dopant: str = 'Y', oh_distance: float = 0.98) -> Atoms:
     """
     Add protons near oxygen atoms close to dopant atoms
-    
+
     Algorithm:
     1. Calculate a score for each oxygen atom based on proximity to dopants
     2. Choose the n_protons oxygens with highest scores
     3. Add protons in the direction away from the nearest dopant
-    
+
     Parameters:
     -----------
     structure : Atoms
@@ -113,20 +119,20 @@ def add_protons(structure: Atoms, n_protons: int,
         Dopant element symbol
     oh_distance : float
         O-H bond distance in Å
-        
+
     Returns:
     --------
     Atoms
         Structure with added protons
     """
     new_structure = structure.copy()
-    
+
     # Get indices of all oxygen atoms
     o_indices = [i for i, atom in enumerate(new_structure) if atom.symbol == 'O']
-    
+
     # Get positions of all dopant atoms
     dopant_positions = [atom.position for atom in new_structure if atom.symbol == dopant]
-    
+
     if len(dopant_positions) == 0:
         logger.warning("No dopant atoms found; adding protons randomly to oxygen atoms.")
         selected = random.sample(o_indices, min(n_protons, len(o_indices)))
@@ -139,7 +145,7 @@ def add_protons(structure: Atoms, n_protons: int,
             # Sum of inverse distances (higher for oxygens closer to dopants)
             score = sum(1.0/d for d in distances if d > 0)
             scores.append((o_idx, score))
-            
+
         # Sort by score (descending) and select top n_protons
         scores.sort(key=lambda x: x[1], reverse=True)
         selected = [idx for idx, score in scores[:n_protons]]
@@ -147,17 +153,17 @@ def add_protons(structure: Atoms, n_protons: int,
     # Add protons to selected oxygen atoms
     for o_idx in selected:
         o_pos = new_structure[o_idx].position
-        
+
         if dopant_positions:
             # Find the nearest dopant
             distances = [(np.linalg.norm(o_pos - d_pos), d_pos) for d_pos in dopant_positions]
             distances.sort(key=lambda x: x[0])
             nearest_distance, nearest_dopant_pos = distances[0]
-            
+
             # Calculate vector from oxygen to nearest dopant
             vec = nearest_dopant_pos - o_pos
             norm = np.linalg.norm(vec)
-            
+
             if norm == 0:
                 # If oxygen and dopant are at the same position (shouldn't happen)
                 unit_vec = np.random.randn(3)
@@ -168,26 +174,27 @@ def add_protons(structure: Atoms, n_protons: int,
             # If no dopants, choose random direction
             unit_vec = np.random.randn(3)
             unit_vec /= np.linalg.norm(unit_vec)
-            
+
         # Place proton in the direction away from the dopant
         proton_pos = o_pos - unit_vec * oh_distance
         new_structure.append(Atom("H", position=proton_pos))
-    
+
     # Ensure coordinates are within the cell
     new_structure.wrap()
     return new_structure
 
+
 def generate_doped_structure(input_file: str,
-                            supercell_matrix: List[int],
-                            doping_fraction: float,
-                            dopant: str = 'Y',
-                            host: str = 'Zr',
-                            random_seed: Optional[int] = None,
-                            add_proton_flag: bool = True,
-                            n_protons: int = 0) -> Tuple[Atoms, Dict[str, Any]]:
+                             supercell_matrix: List[int],
+                             doping_fraction: float,
+                             dopant: str = 'Y',
+                             host: str = 'Zr',
+                             random_seed: Optional[int] = None,
+                             add_proton_flag: bool = True,
+                             n_protons: int = 0) -> Tuple[Atoms, Dict[str, Any]]:
     """
     Generate a doped structure by random substitution
-    
+
     Parameters:
     -----------
     input_file : str
@@ -206,7 +213,7 @@ def generate_doped_structure(input_file: str,
         Whether to add protons
     n_protons : int
         Number of protons to add
-        
+
     Returns:
     --------
     tuple
@@ -265,15 +272,16 @@ def generate_doped_structure(input_file: str,
 
     return supercell, metadata
 
+
 def generate_candidates(args: argparse.Namespace) -> List[Dict[str, Any]]:
     """
     Generate multiple candidate structures based on command line arguments
-    
+
     Parameters:
     -----------
     args : argparse.Namespace
         Command line arguments
-        
+
     Returns:
     --------
     list
@@ -291,7 +299,7 @@ def generate_candidates(args: argparse.Namespace) -> List[Dict[str, Any]]:
     for i in range(args.n_candidates):
         # Increment seed for each candidate if provided
         seed = args.seed + i if args.seed is not None else None
-        
+
         # Generate structure
         candidate_structure, metadata = generate_doped_structure(
             input_file=args.input,
@@ -303,7 +311,7 @@ def generate_candidates(args: argparse.Namespace) -> List[Dict[str, Any]]:
             add_proton_flag=not args.no_proton,
             n_protons=args.n_protons
         )
-        
+
         # Create filename and save structure
         output_filename = f"{input_stem}_{args.dopant}{int(args.ratio*100)}_candidate{i+1}.{args.format}"
         output_path = output_dir / output_filename
@@ -314,16 +322,17 @@ def generate_candidates(args: argparse.Namespace) -> List[Dict[str, Any]]:
         metadata_filename = f"{input_stem}_{args.dopant}{int(args.ratio*100)}_candidate{i+1}.json"
         with open(output_dir / metadata_filename, 'w') as f:
             json.dump(metadata, f, indent=2)
-        
+
         candidate_list.append(metadata)
 
     logger.info(f"Generated {len(candidate_list)} candidate structures.")
     return candidate_list
 
+
 def setup_argument_parser() -> argparse.ArgumentParser:
     """
     Set up command line argument parser
-    
+
     Returns:
     --------
     argparse.ArgumentParser
@@ -355,17 +364,19 @@ def setup_argument_parser() -> argparse.ArgumentParser:
                         help='Do not add protons (skip protonation step)')
     parser.add_argument('--n_protons', type=int, default=0,
                         help='Total number of protons to add (if adding protons)')
-    
+
     return parser
+
 
 def main() -> None:
     """Main entry point of the program"""
     # Parse command line arguments
     parser = setup_argument_parser()
     args = parser.parse_args()
-    
+
     # Generate candidate structures
     generate_candidates(args)
+
 
 if __name__ == "__main__":
     main()

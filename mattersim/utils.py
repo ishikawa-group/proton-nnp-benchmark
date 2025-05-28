@@ -4,7 +4,16 @@ from pathlib import Path
 
 
 def setup_logging(output_dir, name='mattersim'):
-    """Setup logging configuration"""
+    """
+    Setup logging configuration
+
+    Args:
+        output_dir (str or Path): Directory where log files will be saved.
+        name (str): Name of the logger. Default is 'mattersim'.
+    Returns:
+        logger (logging.Logger): Configured logger instance.
+    """
+
     log_file = Path(output_dir) / f"{name}.log"
 
     # Create logger
