@@ -1,4 +1,4 @@
-# ✦ Notes from May 28, 2025 – Zemi Discussion
+## ✦ Notes from May 28, 2025 – Zemi Discussion
 
 ## 1. Benchmark Task: Why Is the NNP Model Currently the Best?
 
