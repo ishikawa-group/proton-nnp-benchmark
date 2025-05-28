@@ -1,4 +1,4 @@
-## ✦ Notes from May 28, 2025 – Zemi Discussion
+# ✦ Notes from May 28, 2025 – Zemi Discussion
 
 ## 1. Benchmark Task: Why Is the NNP Model Currently the Best?
 
@@ -41,7 +41,7 @@
 - **Current Status**: After adding M3Gnet, the count of model is already sufficient for the paper.
 - **Follow-Up**: SevenNet will be used as an additional comparison during the paper revision phase to strengthen conclusions.
 
-## ✦ Notes from May 15, 2025, Zemi Discussion
+# ✦ Notes from May 15, 2025, Zemi Discussion
 
 ### Y-Doping Strategy for BaZrO₃: Experimental Insight and Literature Survey Plan
 
