@@ -1,13 +1,11 @@
-import argparse
 import os
 import pickle as pkl
 import random
 import time
 import numpy as np
 import torch
-import wandb
 from pathlib import Path
-
+import argparse
 from ase.units import GPa, fs
 from ase.io import read, write
 from ase.md.langevin import Langevin
@@ -15,9 +13,10 @@ from ase.md.velocitydistribution import MaxwellBoltzmannDistribution, Stationary
 from ase.optimize import FIRE, BFGS
 from ase.constraints import FixAtoms
 from ase import Atom
+from ase.io.trajectory import Trajectory
 
-from mattersim.forcefield.potential import Potential, MatterSimCalculator
-from mattersim.utils.atoms_utils import AtomsAdaptor
+from mattersim.forcefield import MatterSimCalculator
+from mattersim.forcefield.potential import Potential
 
 # Import logging utility
 from utils import setup_logging
@@ -28,25 +27,18 @@ def create_directories(output_dir):
     Create necessary directories for the MD simulation process.
 
     Args:
-        output_dir: Path to the output directory
+        output_dir (str): Directory where output files will be saved.
 
     Returns:
-        None"""
+        None
+    """
+
     for directory in [output_dir, f"{output_dir}/trajectories"]:
         os.makedirs(directory, exist_ok=True)
 
 
 def load_structure(structure_path, logger):
-    """
-    Load structure from file
-
-    Args:
-        structure_path: Path to structure file
-        logger: Logger instance
-
-    Returns:
-        atoms: ASE Atoms object or None if loading fails
-    """
+    """Load structure from file"""
     if not os.path.exists(structure_path):
         logger.error(f"Structure file does not exist: {structure_path}")
         return None
@@ -54,33 +46,18 @@ def load_structure(structure_path, logger):
     logger.info(f"Loading structure file: {structure_path}")
     if structure_path.endswith(".pkl"):
         with open(structure_path, "rb") as f:
-            atoms = pkl.load(f)[0]  # Take the first structure if it's a list
+            atoms = pkl.load(f)[0]
     else:
         atoms = read(structure_path)
 
-    # Simple validation
     logger.info(f"Structure contains {len(atoms)} atoms, formula: {atoms.get_chemical_formula()}")
-
-    # Ensure periodic boundary conditions
     atoms.set_pbc(True)
-
     return atoms
 
 
 def add_protons(atoms, n_protons, output_dir, logger):
-    """
-    Add protons to the structure near oxygen atoms
-
-    Args:
-        atoms: ASE Atoms object
-        n_protons: Number of protons to add
-        output_dir: Output directory path
-        logger: Logger instance
-
-    Returns:
-        tuple: Modified structure and list of proton indices
-    """
-    OH_BOND_LENGTH = 0.95  # Å - Slightly shorter OH bond for stability
+    """Add protons to the structure near oxygen atoms"""
+    OH_BOND_LENGTH = 0.95  # Å
     MAX_NEIGHBOR_DIST = 3.0  # Å
 
     # Find all oxygen atom indices
@@ -90,22 +67,19 @@ def add_protons(atoms, n_protons, output_dir, logger):
         logger.warning(f"Number of protons ({n_protons}) exceeds number of oxygen atoms ({len(o_indices)})")
         n_protons = len(o_indices)
 
-    # Select more dispersed oxygen atoms to lower energy
+    # Select dispersed oxygen atoms
     selected_o_indices = []
     for _ in range(min(n_protons * 3, len(o_indices))):
         idx = np.random.choice([i for i in o_indices if i not in selected_o_indices])
         selected_o_indices.append(idx)
 
-    # Sort by atomic coordinates to select more spatially dispersed oxygen atoms
+    # Cluster selection to pick the most dispersed ones
     if len(selected_o_indices) > n_protons:
         positions = atoms.get_positions()
-
-        # Simple clustering to select dispersed points
         final_indices = [selected_o_indices[0]]
         for _ in range(n_protons - 1):
             if len(final_indices) >= n_protons:
                 break
-
             max_min_dist = 0
             best_idx = None
             for idx in selected_o_indices:
@@ -135,7 +109,7 @@ def add_protons(atoms, n_protons, output_dir, logger):
         else:
             available_oxygens = [idx for idx in o_indices if idx not in used_oxygens]
             if not available_oxygens:
-                logger.warning(f"No more available oxygen atoms for proton doping, only added {i} protons")
+                logger.warning(f"No more available oxygen atoms, only added {i} protons")
                 break
             o_idx = np.random.choice(available_oxygens)
 
@@ -199,8 +173,7 @@ def add_protons(atoms, n_protons, output_dir, logger):
                 attempts += 1
 
             if not is_valid:
-                logger.warning(
-                    f"After multiple attempts, proton position near oxygen atom {o_idx} is still invalid, skipping this proton")
+                logger.warning(f"Proton position near oxygen {o_idx} is still invalid, skipping")
                 continue
 
         # Add the proton
@@ -208,60 +181,47 @@ def add_protons(atoms, n_protons, output_dir, logger):
         added_proton_indices.append(len(atoms) - 1)
         oh_dist = atoms.get_distance(-1, o_idx, mic=True)
 
-        logger.info(
-            f"Added proton {i+1}/{n_protons}: near O atom {o_idx}, position {h_pos}, OH distance {oh_dist:.3f} Å")
+        logger.info(f"Added proton {i+1}/{n_protons}: near O atom {o_idx}, OH distance {oh_dist:.3f} Å")
 
-    logger.info(
-        f"Successfully added {len(added_proton_indices)} protons; final formula: {atoms.get_chemical_formula()}")
+    logger.info(f"Successfully added {len(added_proton_indices)} protons")
+    logger.info(f"Final formula: {atoms.get_chemical_formula()}")
+    logger.info(f"Proton indices: {added_proton_indices}")
 
-    proton_cif = os.path.join(output_dir, "structure_with_protons.cif")
-    write(proton_cif, atoms)
-    logger.info(f"Structure with protons saved to {proton_cif}")
+    # Save structure with protons
+    proton_file = os.path.join(output_dir, "structure_with_protons.cif")
+    write(proton_file, atoms)
+    logger.info(f"Structure with protons saved to {proton_file}")
 
     return atoms, added_proton_indices
 
 
+def save_proton_indices(proton_indices, output_dir, logger):
+    """Save proton indices to file for later analysis"""
+    if proton_indices:
+        indices_file = os.path.join(output_dir, "proton_indices.txt")
+        indices_str = ",".join(map(str, proton_indices))
+        with open(indices_file, 'w') as f:
+            f.write(indices_str)
+        logger.info(f"Proton indices saved to {indices_file}: {indices_str}")
+        return indices_file
+    return None
+
+
 def setup_calculator(potential, device="cuda", logger=None):
-    """
-    Set up MattersimCalculator for interatomic potential
-
-    Args:
-        potential: Mattersim potential
-        device: Device for calculation
-        logger: Logger instance
-
-    Returns:
-        calculator: MattersimCalculator object
-    """
+    """Set up MattersimCalculator for interatomic potential"""
     if logger:
         logger.info(f"Setting up MattersimCalculator on {device}")
 
-    # Create calculator from potential without passing cutoff parameters
     calculator = MatterSimCalculator.from_potential(
         potential=potential,
-        args_dict={}  # Empty dictionary to avoid duplicate parameters
+        args_dict={}
     )
 
     return calculator
 
 
 def optimize_structure(atoms, potential, device, output_dir, fmax=0.1, steps=300, method='FIRE', logger=None):
-    """
-    Directly optimize atomic structure in a simple, straightforward way.
-
-    Args:
-        atoms: ASE Atoms object
-        potential: Mattersim potential
-        device: Computation device
-        output_dir: Output directory path
-        fmax: Force convergence threshold (eV/Å)
-        steps: Maximum optimization steps
-        method: Optimization method ('FIRE' or 'BFGS')
-        logger: Logger instance
-
-    Returns:
-        atoms: Optimized ASE Atoms object
-    """
+    """Optimize atomic structure"""
     if logger:
         logger.info("Starting structure optimization...")
 
@@ -278,17 +238,14 @@ def optimize_structure(atoms, potential, device, output_dir, fmax=0.1, steps=300
         if logger:
             logger.info(f"Using BFGS optimizer, fmax = {fmax} eV/Å, max steps = {steps}")
 
-    # Run optimization
     dyn.run(fmax=fmax, steps=steps)
 
-    # Log results
     if logger:
         final_energy = atoms.get_potential_energy()
         final_forces = np.linalg.norm(atoms.get_forces(), axis=1)
         max_force = np.max(final_forces)
         logger.info(f"Optimization complete: final energy = {final_energy:.2f} eV, max force = {max_force:.2f} eV/Å")
 
-    # Save optimized structure
     opt_file = os.path.join(output_dir, "optimized_structure.cif")
     write(opt_file, atoms)
     if logger:
@@ -297,28 +254,17 @@ def optimize_structure(atoms, potential, device, output_dir, fmax=0.1, steps=300
     return atoms
 
 
+def get_trajectory_paths(output_dir, temp):
+    """Return trajectory file paths for a given temperature."""
+    xyz_path = os.path.join(output_dir, "trajectories", f"md_{int(temp)}K.xyz")
+    traj_path = os.path.join(output_dir, "trajectories", f"md_{int(temp)}K.traj")
+    return xyz_path, traj_path
+
+
 def run_md_simulation(atoms, potential, device, output_file, temp, time_step=1.0,
                       save_interval=10, total_steps=10000, friction=0.01,
                       initial_temp_factor=0.8, logger=None):
-    """
-    Run an MD simulation using Langevin dynamics.
-
-    Args:
-        atoms: ASE Atoms object
-        potential: Mattersim potential
-        device: Computation device
-        output_file: Path to save the trajectory
-        temp: Simulation temperature (K)
-        time_step: MD time step (fs)
-        save_interval: Steps between trajectory saves
-        total_steps: Total number of MD steps
-        friction: Langevin friction coefficient
-        initial_temp_factor: Initial temperature scaling factor
-        logger: Logger instance
-
-    Returns:
-        output_file: Path to the saved trajectory or None if simulation fails
-    """
+    """Run an MD simulation using Langevin dynamics."""
     if temp <= 0 or time_step <= 0 or save_interval <= 0:
         if logger:
             logger.error(f"Invalid MD parameters: temp={temp}K, time_step={time_step}fs, save_interval={save_interval}")
@@ -327,34 +273,44 @@ def run_md_simulation(atoms, potential, device, output_file, temp, time_step=1.0
     atoms = atoms.copy()
     atoms.calc = setup_calculator(potential, device, logger)
 
+    # Create output paths for XYZ and TRAJ formats
+    base_filename, ext = os.path.splitext(output_file)
+    xyz_file = output_file
+    traj_file = f"{base_filename}.traj"
+
     # Initialize velocities
     np.random.seed(42)
     MaxwellBoltzmannDistribution(atoms, temperature_K=temp * initial_temp_factor)
     Stationary(atoms)
     ZeroRotation(atoms)
     if logger:
-        logger.info(
-            f"Initialized temperature to {temp * initial_temp_factor:.1f} K (i.e. {initial_temp_factor * 100:.0f}%)")
+        logger.info(f"Initialized temperature to {temp * initial_temp_factor:.1f} K")
 
     # Setup MD
     dyn = Langevin(atoms, time_step * fs, temperature_K=temp, friction=friction)
     if logger:
         logger.info(f"MD setup: Temperature = {temp} K, Time Step = {time_step} fs, Friction = {friction}")
 
-    # Prepare output file
+    # Prepare output files
     os.makedirs(os.path.dirname(output_file), exist_ok=True)
-    if os.path.exists(output_file):
-        os.remove(output_file)
-        if logger:
-            logger.info(f"Existing trajectory file removed: {output_file}")
+    for file_path in [xyz_file, traj_file]:
+        if os.path.exists(file_path):
+            os.remove(file_path)
 
     # Data collection
     time_fs = []
     energies = []
     temperatures = []
 
+    # Setup trajectory writer for TRAJ format
+    trajectory = Trajectory(traj_file, 'w', atoms)
+
     def save_frame():
-        dyn.atoms.write(output_file, append=True, format='xyz')
+        # Save XYZ format
+        dyn.atoms.write(xyz_file, append=True, format='xyz')
+        # Save TRAJ format
+        trajectory.write(dyn.atoms)
+
         t_current = dyn.get_time() / fs
         time_fs.append(t_current)
         energies.append(dyn.atoms.get_potential_energy() / len(dyn.atoms))
@@ -363,7 +319,7 @@ def run_md_simulation(atoms, potential, device, output_file, temp, time_step=1.0
         current_step = dyn.get_number_of_steps()
         if logger and current_step % (save_interval * 10) == 0:
             progress = current_step / total_steps * 100
-            logger.info(f"Simulation progress: {progress:.1f}% ({current_step}/{total_steps} steps)")
+            logger.info(f"Progress: {progress:.1f}% ({current_step}/{total_steps} steps)")
             logger.info(f"t = {t_current:.1f} fs, E/atom = {energies[-1]:.3f} eV, T = {temperatures[-1]:.1f} K")
 
     dyn.attach(save_frame, interval=save_interval)
@@ -374,13 +330,13 @@ def run_md_simulation(atoms, potential, device, output_file, temp, time_step=1.0
         logger.info(f"Starting MD at {temp}K for {total_steps} steps...")
 
     dyn.run(total_steps)
+    trajectory.close()
 
     t_elapsed = (time.time() - t0) / 60
     if logger:
         logger.info(f"MD simulation finished in {t_elapsed:.2f} minutes")
 
     # Save simulation info
-    base_filename, ext = os.path.splitext(output_file)
     info_file = f"{base_filename}_info.txt"
     with open(info_file, 'w', encoding='utf-8') as f:
         f.write("# MD Simulation Information\n")
@@ -390,41 +346,20 @@ def run_md_simulation(atoms, potential, device, output_file, temp, time_step=1.0
         f.write(f"Total steps: {total_steps}\n")
         f.write(f"Run time (min): {t_elapsed:.2f}\n")
         f.write(f"Number of atoms: {len(dyn.atoms)}\n")
+        f.write(f"XYZ trajectory: {xyz_file}\n")
+        f.write(f"TRAJ trajectory: {traj_file}\n")
         for symbol in set(atoms.get_chemical_symbols()):
             f.write(f"{symbol} atoms: {atoms.get_chemical_symbols().count(symbol)}\n")
 
     if logger:
         logger.info(f"MD simulation info saved to {info_file}")
+        logger.info(f"Trajectories saved: {xyz_file}, {traj_file}")
 
-    return output_file
-
-
-def get_trajectory_path(output_dir, temp):
-    """
-    Return trajectory file path for a given temperature.
-
-    Args:
-        output_dir: Output directory path
-        temp: Simulation temperature (K)
-
-    Returns:
-        str: Path to the trajectory file
-    """
-    return os.path.join(output_dir, "trajectories", f"md_{int(temp)}K.xyz")
+    return (xyz_file, traj_file)
 
 
 def run_single_md(args, potential, logger):
-    """
-    Run a single-temperature MD simulation.
-
-    Args:
-        args: Command-line arguments
-        potential: Mattersim potential
-        logger: Logger instance
-
-    Returns:
-        md_result: Path to the trajectory file or None if simulation fails
-    """
+    """Run a single-temperature MD simulation."""
     create_directories(args.output_dir)
 
     # Load structure
@@ -434,17 +369,19 @@ def run_single_md(args, potential, logger):
         return None
 
     # Add protons if requested
+    proton_indices = []
     if args.n_protons > 0:
         logger.info(f"Adding {args.n_protons} protons to the structure")
-        atoms, p_idx = add_protons(atoms, args.n_protons, args.output_dir, logger)
-        logger.info(f"Proton indices: {p_idx}")
+        atoms, proton_indices = add_protons(atoms, args.n_protons, args.output_dir, logger)
 
-        if len(p_idx) > 0 and not args.skip_opt:
-            logger.info("Pre-optimizing proton positions only...")
-            constraint = FixAtoms(indices=[i for i in range(len(atoms)) if i not in p_idx])
+        # Save proton indices
+        save_proton_indices(proton_indices, args.output_dir, logger)
+
+        if len(proton_indices) > 0 and not args.skip_opt:
+            logger.info("Pre-optimizing proton positions...")
+            constraint = FixAtoms(indices=[i for i in range(len(atoms)) if i not in proton_indices])
             atoms.set_constraint(constraint)
 
-            # Pre-optimize proton positions
             atoms.calc = setup_calculator(potential, args.device, logger)
             dyn = FIRE(atoms, logfile='-')
             dyn.run(fmax=0.5, steps=50)
@@ -458,19 +395,20 @@ def run_single_md(args, potential, logger):
                                    fmax=args.opt_fmax, steps=args.opt_steps,
                                    method=args.opt_method, logger=logger)
     else:
-        logger.info("Skipping structure optimization as requested")
+        logger.info("Skipping structure optimization")
 
     # Run MD simulation
-    traj_file = get_trajectory_path(args.output_dir, args.temperature)
-    logger.info(f"MD trajectory will be saved to: {traj_file}")
+    xyz_file, traj_file = get_trajectory_paths(args.output_dir, args.temperature)
+    logger.info(f"MD trajectories will be saved to: {xyz_file} and {traj_file}")
 
-    md_result = run_md_simulation(atoms, potential, args.device, traj_file, args.temperature,
+    md_result = run_md_simulation(atoms, potential, args.device, xyz_file, args.temperature,
                                   time_step=args.time_step, save_interval=args.save_interval,
                                   total_steps=args.md_steps, friction=0.01,
                                   initial_temp_factor=0.8, logger=logger)
 
     if md_result:
-        logger.info(f"MD simulation complete; trajectory saved at: {md_result}")
+        xyz_path, traj_path = md_result
+        logger.info(f"MD simulation complete; trajectories saved at: {xyz_path} and {traj_path}")
     else:
         logger.error("MD simulation failed")
 
@@ -478,17 +416,7 @@ def run_single_md(args, potential, logger):
 
 
 def run_temperature_scan(args, potential, logger):
-    """
-    Run MD simulations at multiple temperatures.
-
-    Args:
-        args: Command-line arguments
-        potential: Mattersim potential
-        logger: Logger instance
-
-    Returns:
-        traj_files: List of paths to trajectory files
-    """
+    """Run MD simulations at multiple temperatures."""
     temperatures = [int(t) for t in args.temp_range.split(',')]
     logger.info(f"Running temperature scan over: {temperatures}")
 
@@ -501,17 +429,19 @@ def run_temperature_scan(args, potential, logger):
         return None
 
     # Add protons if requested
+    proton_indices = []
     if args.n_protons > 0:
         logger.info(f"Adding {args.n_protons} protons to the structure")
-        atoms, p_idx = add_protons(atoms, args.n_protons, args.output_dir, logger)
-        logger.info(f"Proton indices: {p_idx}")
+        atoms, proton_indices = add_protons(atoms, args.n_protons, args.output_dir, logger)
 
-        if len(p_idx) > 0 and not args.skip_opt:
-            logger.info("Pre-optimizing proton positions only...")
-            constraint = FixAtoms(indices=[i for i in range(len(atoms)) if i not in p_idx])
+        # Save proton indices - 这是关键修复！
+        save_proton_indices(proton_indices, args.output_dir, logger)
+
+        if len(proton_indices) > 0 and not args.skip_opt:
+            logger.info("Pre-optimizing proton positions...")
+            constraint = FixAtoms(indices=[i for i in range(len(atoms)) if i not in proton_indices])
             atoms.set_constraint(constraint)
 
-            # Pre-optimize proton positions
             atoms.calc = setup_calculator(potential, args.device, logger)
             dyn = FIRE(atoms, logfile='-')
             dyn.run(fmax=0.5, steps=50)
@@ -528,19 +458,20 @@ def run_temperature_scan(args, potential, logger):
         logger.info("Skipping structure optimization")
 
     # Run MD at each temperature
-    traj_files = []
+    result_files = []
     for temp in temperatures:
         logger.info(f"\nRunning MD simulation at {temp} K")
-        traj_file = get_trajectory_path(args.output_dir, temp)
+        xyz_file, traj_file = get_trajectory_paths(args.output_dir, temp)
 
-        md_result = run_md_simulation(atoms.copy(), potential, args.device, traj_file, temp,
+        md_result = run_md_simulation(atoms.copy(), potential, args.device, xyz_file, temp,
                                       time_step=args.time_step, save_interval=args.save_interval,
                                       total_steps=args.md_steps, friction=0.01,
                                       initial_temp_factor=0.8, logger=logger)
 
         if md_result:
-            traj_files.append(md_result)
-            logger.info(f"MD at {temp} K complete; trajectory saved at: {traj_file}")
+            result_files.append(md_result)
+            xyz_path, traj_path = md_result
+            logger.info(f"MD at {temp} K complete; trajectories saved at: {xyz_path} and {traj_path}")
 
     # Save temperature scan info
     scan_info_file = os.path.join(args.output_dir, "temperature_scan_info.txt")
@@ -549,24 +480,20 @@ def run_temperature_scan(args, potential, logger):
         f.write(f"Structure file: {args.structure}\n")
         f.write(f"Temperature range (K): {temperatures}\n")
         f.write(f"Steps per temperature: {args.md_steps}\n")
+        if proton_indices:
+            f.write(f"Proton indices: {proton_indices}\n")
         f.write(f"Generated trajectory files:\n")
-        for i, traj in enumerate(traj_files):
-            f.write(f"{temperatures[i]}K: {traj}\n")
+        for i, traj_tuple in enumerate(result_files):
+            if traj_tuple:
+                xyz_path, traj_path = traj_tuple
+                f.write(f"{temperatures[i]}K: XYZ={xyz_path}, TRAJ={traj_path}\n")
     logger.info(f"Temperature scan information saved to {scan_info_file}")
 
-    return traj_files
+    return result_files
 
 
 def parse_args():
-    """
-    Parse command line arguments
-
-    Args:
-        None
-
-    Returns:
-        args: Parsed command line arguments
-    """
+    """Parse command line arguments"""
     parser = argparse.ArgumentParser(description='MD Simulation using MattersimCalculator')
 
     # Path parameters
@@ -604,12 +531,6 @@ def parse_args():
     parser.add_argument('--opt_fmax', type=float, default=0.1,
                         help='Force convergence threshold (eV/Å)')
 
-    # Model parameters
-    parser.add_argument('--cutoff', type=float, default=5.0,
-                        help='Cutoff radius')
-    parser.add_argument('--threebody_cutoff', type=float, default=4.0,
-                        help='Three-body cutoff radius (should be smaller than cutoff)')
-
     # Hardware parameters
     parser.add_argument('--device', type=str, default='cuda',
                         choices=['cpu', 'cuda'],
@@ -620,14 +541,6 @@ def parse_args():
     # Other parameters
     parser.add_argument('--seed', type=int, default=42,
                         help='Random seed for reproducibility')
-    parser.add_argument('--wandb', action='store_true',
-                        help='Enable Weights & Biases logging')
-    parser.add_argument('--wandb_api_key', type=str, default=None,
-                        help='Weights & Biases API key')
-    parser.add_argument('--wandb_project', type=str, default='mattersim_md',
-                        help='Weights & Biases project name')
-    parser.add_argument('--run_name', type=str, default='md_simulation',
-                        help='Run name')
 
     return parser.parse_args()
 
@@ -655,10 +568,9 @@ def main():
     np.random.seed(args.seed)
     torch.manual_seed(args.seed)
 
-    # Load potential model - FIX: Remove extra arguments from the Potential.from_checkpoint call
+    # Load potential model
     logger.info(f"Loading Mattersim potential from: {args.model}")
     try:
-        # Simplified loading to avoid parameter conflict
         potential = Potential.from_checkpoint(
             load_path=args.model,
             load_training_state=False,

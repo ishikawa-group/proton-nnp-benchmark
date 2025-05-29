@@ -372,8 +372,8 @@ def fit_diffusion_coefficient(time_points, msd_values, fit_range='0.3,0.8', dime
         D_err = slope_err / factor
 
         # Convert to cm²/s
-        D_cm2_s = D * 1e-8  # 1 Å²/ps = 1e-8 cm²/s
-        D_err_cm2_s = D_err * 1e-8
+        D_cm2_s = D * 1e-4  # 1 Å²/ps = 1e-4 cm²/s
+        D_err_cm2_s = D_err * 1e-4
 
         print(f"Fitted slope: {slope:.2e} ± {slope_err:.2e} Å²/ps")
         print(f"Diffusion coefficient: {D_cm2_s:.2e} ± {D_err_cm2_s:.2e} cm²/s")
