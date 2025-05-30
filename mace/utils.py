@@ -6,11 +6,11 @@ from pathlib import Path
 def setup_logging(output_dir, name='mace'):
     """
     Setup logging configuration
-    
+
     Args:
         output_dir (str or Path): Directory where log files will be saved.
         name (str): Name of the logger. Default is 'mace'.
-    
+
     Returns:
         logger (logging.Logger): Configured logger instance.
     """
