@@ -14,7 +14,16 @@ warnings.filterwarnings("ignore")
 
 
 def create_directories(output_dir):
-    """Create necessary directories for the MACE finetuning process."""
+    """
+    Create necessary directories for the MACE finetuning process.
+
+    Args:
+        output_dir (str): The base output directory where all subdirectories will be created.
+
+    Returns:
+        None
+    """
+
     for directory in [output_dir, f"{output_dir}/MACE_models", f"{output_dir}/data"]:
         os.makedirs(directory, exist_ok=True)
 
@@ -22,7 +31,14 @@ def create_directories(output_dir):
 def train_mace(args, logger):
     """
     Configure and run MACE training directly using command line arguments
+
+    Args:
+        args (argparse.Namespace): Parsed command line arguments.
+        logger (logging.Logger): Logger instance for logging messages.
+    Returns:
+        None
     """
+
     logger.info("Starting MACE training with provided parameters")
 
     # Clear previous logging handlers to avoid conflicts
@@ -56,7 +72,7 @@ def train_mace(args, logger):
         "--seed", str(args.seed)
     ]
 
-    # Add E0s parameter - make sure to add this as two separate arguments
+    # Add E0s parameter
     sys_args.append("--E0s")
     sys_args.append("average")
 
@@ -81,7 +97,16 @@ def train_mace(args, logger):
 def cleanup_checkpoints(model_dir, keep_final=True, logger=None):
     """
     Remove intermediate checkpoint files to save disk space.
+
+    Args:
+        model_dir (str): Directory containing the model checkpoints.
+        keep_final (bool): Whether to keep the final model checkpoints.
+        logger (logging.Logger, optional): Logger instance for logging messages.
+
+    Returns:
+        None
     """
+
     count = 0
     for file in glob.glob(f"{model_dir}/*.pt"):
         if keep_final and ("ema" in file or "best" in file):
@@ -94,7 +119,16 @@ def cleanup_checkpoints(model_dir, keep_final=True, logger=None):
 
 
 def parse_args():
-    """Parse command line arguments"""
+    """
+    Parse command line arguments
+
+    Args:
+        None
+
+    Returns:
+        argparse.Namespace: Parsed command line arguments.
+    """
+
     parser = argparse.ArgumentParser(description='MACE Fine-tuning Script')
     parser.add_argument('--train-file', type=str, default="data/train.xyz",
                         help='Path to training data XYZ file')
@@ -103,7 +137,7 @@ def parse_args():
     parser.add_argument('--valid-fraction', type=float, default=0.1,
                         help='Fraction of training data to use for validation')
     parser.add_argument('--foundation-model', type=str, default="medium",
-                        help='Path to foundation model or predefined size (small, medium, large)')
+                        help='Path to foundation model or predefined size (small, medium, large, etc.)')
     parser.add_argument('--batch-size', type=int, default=32,
                         help='Training batch size')
     parser.add_argument('--epochs', type=int, default=50,
@@ -129,7 +163,10 @@ def parse_args():
 
 
 def main():
-    """Main function to perform MACE finetuning."""
+    """
+    Main function to perform MACE finetuning.
+    """
+
     # Parse arguments
     args = parse_args()
 

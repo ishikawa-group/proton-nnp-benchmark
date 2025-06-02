@@ -56,7 +56,19 @@ def load_structure(structure_path, logger):
 
 
 def add_protons(atoms, n_protons, output_dir, logger):
-    """Add protons to the structure near oxygen atoms"""
+    """
+    Add protons to the structure near oxygen atoms
+
+    Args:
+        atoms (ase.Atoms): The atomic structure to modify.
+        n_protons (int): Number of protons to add.
+        output_dir (str): Directory to save the modified structure.
+        logger (logging.Logger): Logger for output messages.
+
+    Returns:
+        atoms (ase.Atoms): Modified atomic structure with added protons.
+    """
+
     OH_BOND_LENGTH = 0.95  # Å
     MAX_NEIGHBOR_DIST = 3.0  # Å
 
@@ -196,7 +208,18 @@ def add_protons(atoms, n_protons, output_dir, logger):
 
 
 def save_proton_indices(proton_indices, output_dir, logger):
-    """Save proton indices to file for later analysis"""
+    """
+    Save proton indices to file for later analysis
+
+    Args:
+        proton_indices (list): List of indices where protons were added.
+        output_dir (str): Directory to save the indices file.
+        logger (logging.Logger): Logger for output messages.
+
+    Returns:
+        str: Path to the saved indices file, or None if no protons were added.    
+    """
+
     if proton_indices:
         indices_file = os.path.join(output_dir, "proton_indices.txt")
         indices_str = ",".join(map(str, proton_indices))
@@ -208,7 +231,18 @@ def save_proton_indices(proton_indices, output_dir, logger):
 
 
 def setup_calculator(potential, device="cuda", logger=None):
-    """Set up MattersimCalculator for interatomic potential"""
+    """
+    Set up MattersimCalculator for interatomic potential
+
+    Args:
+        potential (MatterSimCalculator): The potential model to use.
+        device (str): Device to run the calculator on ('cpu' or 'cuda').
+        logger (logging.Logger): Logger for output messages.
+
+    Returns:
+        MatterSimCalculator: Configured calculator instance.
+    """
+
     if logger:
         logger.info(f"Setting up MattersimCalculator on {device}")
 
@@ -221,7 +255,23 @@ def setup_calculator(potential, device="cuda", logger=None):
 
 
 def optimize_structure(atoms, potential, device, output_dir, fmax=0.1, steps=300, method='FIRE', logger=None):
-    """Optimize atomic structure"""
+    """
+    Optimize atomic structure
+
+    Args:
+        atoms (ase.Atoms): The atomic structure to optimize.
+        potential (MatterSimCalculator): The potential model to use.
+        device (str): Device to run the calculator on ('cpu' or 'cuda').
+        output_dir (str): Directory to save the optimized structure.
+        fmax (float): Force convergence threshold (eV/Å).
+        steps (int): Maximum optimization steps.
+        method (str): Optimization method ('FIRE' or 'BFGS').
+        logger (logging.Logger): Logger for output messages.
+
+    Returns:
+        atoms (ase.Atoms): Optimized atomic structure.
+    """
+
     if logger:
         logger.info("Starting structure optimization...")
 
@@ -255,7 +305,17 @@ def optimize_structure(atoms, potential, device, output_dir, fmax=0.1, steps=300
 
 
 def get_trajectory_paths(output_dir, temp):
-    """Return trajectory file paths for a given temperature."""
+    """
+    Return trajectory file paths for a given temperature.
+
+    Args:
+        output_dir (str): Directory where trajectories will be saved.
+        temp (int): Temperature in Kelvin.
+
+    Returns:
+        tuple: Paths for XYZ and TRAJ files.
+    """
+
     xyz_path = os.path.join(output_dir, "trajectories", f"md_{int(temp)}K.xyz")
     traj_path = os.path.join(output_dir, "trajectories", f"md_{int(temp)}K.traj")
     return xyz_path, traj_path
@@ -264,7 +324,26 @@ def get_trajectory_paths(output_dir, temp):
 def run_md_simulation(atoms, potential, device, output_file, temp, time_step=1.0,
                       save_interval=10, total_steps=10000, friction=0.01,
                       initial_temp_factor=0.8, logger=None):
-    """Run an MD simulation using Langevin dynamics."""
+    """
+    Run an MD simulation using Langevin dynamics.
+
+    Args:
+        atoms (ase.Atoms): The atomic structure to simulate.
+        potential (MatterSimCalculator): The potential model to use.
+        device (str): Device to run the calculator on ('cpu' or 'cuda').
+        output_file (str): Base filename for output trajectory files.
+        temp (float): Simulation temperature in Kelvin.
+        time_step (float): Time step for the simulation in femtoseconds.
+        save_interval (int): Interval for saving trajectory frames (in steps).
+        total_steps (int): Total number of MD steps to run.
+        friction (float): Friction coefficient for Langevin dynamics.
+        initial_temp_factor (float): Factor to scale the initial temperature.
+        logger (logging.Logger): Logger for output messages.
+
+    Returns:
+        tuple: Paths to the saved XYZ and TRAJ files, or None if an error occurs.
+    """
+
     if temp <= 0 or time_step <= 0 or save_interval <= 0:
         if logger:
             logger.error(f"Invalid MD parameters: temp={temp}K, time_step={time_step}fs, save_interval={save_interval}")
@@ -416,7 +495,18 @@ def run_single_md(args, potential, logger):
 
 
 def run_temperature_scan(args, potential, logger):
-    """Run MD simulations at multiple temperatures."""
+    """
+    Run MD simulations at multiple temperatures.
+
+    Args:
+        args (argparse.Namespace): Parsed command line arguments.
+        potential (MatterSimCalculator): The potential model to use.
+        logger (logging.Logger): Logger for output messages.
+
+    Returns:
+        list: List of tuples containing paths to the saved XYZ and TRAJ files for each temperature.
+    """
+
     temperatures = [int(t) for t in args.temp_range.split(',')]
     logger.info(f"Running temperature scan over: {temperatures}")
 
@@ -493,7 +583,16 @@ def run_temperature_scan(args, potential, logger):
 
 
 def parse_args():
-    """Parse command line arguments"""
+    """
+    Parse command line arguments
+
+    Args:
+        None
+
+    Returns:
+        argparse.Namespace: Parsed command line arguments.
+    """
+
     parser = argparse.ArgumentParser(description='MD Simulation using MattersimCalculator')
 
     # Path parameters
@@ -546,7 +645,10 @@ def parse_args():
 
 
 def main():
-    """Main function to perform MD simulation."""
+    """
+    Main function to perform MD simulation.
+    """
+
     # Parse arguments
     args = parse_args()
 

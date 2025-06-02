@@ -24,7 +24,7 @@ def create_directories(output_dir):
     Create necessary directories for the MD simulation process.
 
     Args:
-        output_dir: Path to the output directory
+        output_dir: The base output directory where all subdirectories will be created.
 
     Returns:
         None
@@ -46,6 +46,7 @@ def load_structure(structure_file, logger):
     Returns:
         atoms: ASE Atoms object or None if loading fails
     """
+
     if not os.path.exists(structure_file):
         logger.error(f"Structure file does not exist: {structure_file}")
         return None
@@ -341,7 +342,17 @@ def optimize_structure(atoms, potential, device, output_dir, fmax=0.1, steps=300
 
 
 def get_trajectory_paths(output_dir, temp):
-    """Return trajectory file paths for a given temperature."""
+    """
+    Return trajectory file paths for a given temperature.
+
+    Args:
+        output_dir: Output directory path
+        temp: Simulation temperature (K)
+
+    Returns:
+        Tuple of (xyz_path, traj_path) for the MD simulation
+    """
+
     xyz_path = os.path.join(output_dir, "trajectories", f"md_{int(temp)}K.xyz")
     traj_path = os.path.join(output_dir, "trajectories", f"md_{int(temp)}K.traj")
     return xyz_path, traj_path
@@ -473,6 +484,7 @@ def run_single_md(args, logger):
     Returns:
         md_result: Tuple of paths to the trajectory files or None if simulation fails
     """
+
     create_directories(args.output_dir)
 
     # Load structure
@@ -589,14 +601,11 @@ def parse_args():
     """
     Parse command line arguments
 
-    Args:
-        None
-
     Returns:
         args: Parsed command line arguments
     """
 
-    parser = argparse.ArgumentParser(description='MD Simulation for Y-doped BaZrO3 using MACE')
+    parser = argparse.ArgumentParser(description='MD Simulation using MACE')
     parser.add_argument('--structure', type=str, default='structure/bzy.cif',
                         help='Path to CIF structure file')
     parser.add_argument('--model', type=str, default='MACE_models/finetuned_MACE_compiled.model',

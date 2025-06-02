@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 from typing import List, Dict, Union, Optional, Tuple, Any
 import numpy as np
 from ase.io import read, write
@@ -18,10 +17,12 @@ def setup_logging() -> logging.Logger:
     """
     Configure the logging system
 
+    Args:
+        None
+
     Returns:
-    --------
-    logging.Logger
-        Configured logger instance
+        logging.Logger
+            Configured logger instance
     """
     logging.basicConfig(level=logging.INFO,
                         format='%(asctime)s - %(levelname)s - %(message)s')
@@ -37,23 +38,15 @@ def create_supercell(structure: Atoms,
     """
     Create a supercell using the given matrix
 
-    Parameters:
-    -----------
-    structure : Atoms
-        Initial structure
-    supercell_matrix : list or np.ndarray
-        Supercell transformation matrix (3x3) or diagonal [a, b, c]
+    Args:
+        Structure (Atoms): Input structure to create supercell from
+        supercell_matrix (Union[List[int], np.ndarray]): Supercell matrix
+            Can be a list of length 3 for diagonal supercell or a 3x3 numpy array
 
     Returns:
-    --------
-    Atoms
-        Supercell structure
-
-    Raises:
-    -------
-    ValueError
-        If the supercell matrix has invalid format
+        Atoms: Supercell structure
     """
+
     if isinstance(supercell_matrix, list):
         # If input is a length-3 list, construct a diagonal matrix
         if len(supercell_matrix) == 3:
@@ -74,20 +67,15 @@ def sort_atoms(structure: Atoms, host: str = 'Zr', dopant: str = 'Y') -> Atoms:
     """
     Sort atoms by element type and position
 
-    Parameters:
-    -----------
-    structure : Atoms
-        Structure to sort
-    host : str
-        Host element symbol
-    dopant : str
-        Dopant element symbol
+    Args:
+        structure (Atoms): Structure to sort
+        host (str): Host element symbol
+        dopant (str): Dopant element symbol
 
     Returns:
-    --------
-    Atoms
-        Sorted structure
+        Atoms: Sorted structure
     """
+
     def sort_key(atom):
         priority = {'Ba': 0, host: 1, 'O': 2, dopant: 3}
         return (priority.get(atom.symbol, 99),
@@ -104,27 +92,16 @@ def add_protons(structure: Atoms, n_protons: int,
     """
     Add protons near oxygen atoms close to dopant atoms
 
-    Algorithm:
-    1. Calculate a score for each oxygen atom based on proximity to dopants
-    2. Choose the n_protons oxygens with highest scores
-    3. Add protons in the direction away from the nearest dopant
-
-    Parameters:
-    -----------
-    structure : Atoms
-        Structure to add protons to
-    n_protons : int
-        Number of protons to add
-    dopant : str
-        Dopant element symbol
-    oh_distance : float
-        O-H bond distance in Å
+    Args:
+        structure (Atoms): Input structure
+        n_protons (int): Number of protons to add
+        dopant (str): Dopant element symbol
+        oh_distance (float): Distance from oxygen to proton
 
     Returns:
-    --------
-    Atoms
-        Structure with added protons
+        Atoms: Structure with added protons
     """
+
     new_structure = structure.copy()
 
     # Get indices of all oxygen atoms
@@ -195,30 +172,21 @@ def generate_doped_structure(input_file: str,
     """
     Generate a doped structure by random substitution
 
-    Parameters:
-    -----------
-    input_file : str
-        Path to input structure file
-    supercell_matrix : List[int]
-        Supercell dimensions [a, b, c]
-    doping_fraction : float
-        Fraction of host atoms to replace (0-1)
-    dopant : str
-        Dopant element symbol
-    host : str
-        Host element to be replaced
-    random_seed : int, optional
-        Random seed for reproducibility
-    add_proton_flag : bool
-        Whether to add protons
-    n_protons : int
-        Number of protons to add
+    Args:
+        input_file (str): Path to the input structure file (CIF, POSCAR, etc.)
+        supercell_matrix (List[int]): Supercell dimensions as a list of 3 integers
+        doping_fraction (float): Fraction of host sites to be replaced by dopant
+        dopant (str): Element symbol for the dopant
+        host (str): Element symbol for the host to be replaced
+        random_seed (Optional[int]): Random seed for reproducibility
+        add_proton_flag (bool): Whether to add protons to the structure
+        n_protons (int): Number of protons to add if add_proton_flag is True
 
     Returns:
-    --------
-    tuple
-        (doped_structure, metadata_dict)
+        Tuple[Atoms, Dict[str, Any]]
+            Atoms object representing the doped structure and a metadata dictionary
     """
+
     # Set random seed if provided
     if random_seed is not None:
         random.seed(random_seed)
@@ -277,16 +245,14 @@ def generate_candidates(args: argparse.Namespace) -> List[Dict[str, Any]]:
     """
     Generate multiple candidate structures based on command line arguments
 
-    Parameters:
-    -----------
-    args : argparse.Namespace
-        Command line arguments
+    Args:
+        args (argparse.Namespace): Parsed command line arguments
 
     Returns:
-    --------
-    list
-        List of metadata dictionaries for generated structures
+        List[Dict[str, Any]]
+            List of metadata dictionaries for each generated candidate structure
     """
+
     # Create output directory
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -333,11 +299,14 @@ def setup_argument_parser() -> argparse.ArgumentParser:
     """
     Set up command line argument parser
 
+    Args:
+        None
+
     Returns:
-    --------
-    argparse.ArgumentParser
-        Configured argument parser
+        argparse.ArgumentParser
+            Configured argument parser for the script
     """
+
     parser = argparse.ArgumentParser(
         description='Generate doped perovskite candidate structures with optional proton addition'
     )
@@ -369,7 +338,10 @@ def setup_argument_parser() -> argparse.ArgumentParser:
 
 
 def main() -> None:
-    """Main entry point of the program"""
+    """
+    Main entry point of the program
+    """
+
     # Parse command line arguments
     parser = setup_argument_parser()
     args = parser.parse_args()
