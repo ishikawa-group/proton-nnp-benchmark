@@ -5,14 +5,11 @@ import matplotlib.pyplot as plt
 from scipy.optimize import curve_fit
 from scipy.constants import Boltzmann, electron_volt
 from pathlib import Path
-import tempfile
-import glob
+from ase.io import read, write
 import re
 
 import MDAnalysis as mda
 from MDAnalysis.analysis import msd
-
-from ase.io import read, write
 
 
 def parse_args():
