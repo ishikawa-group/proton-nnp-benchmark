@@ -8,27 +8,23 @@ from pathlib import Path
 import tempfile
 import glob
 import re
+from ase.io import read, write
 
-# ASE for trajectory reading
-try:
-    from ase.io import read, write
-    HAS_ASE = True
-except ImportError:
-    HAS_ASE = False
-    print("Warning: ASE not available")
-
-# Try importing MDAnalysis, fallback to ASE-only analysis if not available
-try:
-    import MDAnalysis as mda
-    from MDAnalysis.analysis import msd
-    HAS_MDA = True
-except ImportError:
-    HAS_MDA = False
-    print("Warning: MDAnalysis not available, using ASE-based analysis")
+import MDAnalysis as mda
+from MDAnalysis.analysis import msd
 
 
 def parse_args():
-    """Parse command line arguments"""
+    """
+    Parse command line arguments
+
+    Args:
+        None
+
+    Returns:
+        argparse.Namespace: Parsed arguments
+    """
+
     parser = argparse.ArgumentParser(description='MatterSim MD proton diffusion analysis')
     parser.add_argument('--traj_dir', type=str, required=True,
                         help='Directory containing trajectory files')
@@ -57,7 +53,16 @@ def parse_args():
 
 
 def create_directories(output_dir):
-    """Create output directories"""
+    """
+    Create output directories
+
+    Args:
+        output_dir (str): Base output directory
+
+    Returns:
+        None
+    """
+
     dirs = [output_dir,
             f"{output_dir}/msd_plots",
             f"{output_dir}/diffusion_data",
@@ -67,7 +72,16 @@ def create_directories(output_dir):
 
 
 def extract_temperature(filename):
-    """Extract temperature from filename (md_300K.traj -> 300)"""
+    """
+    Extract temperature from filename (md_300K.traj -> 300)
+
+    Args:
+        filename (str): Trajectory filename
+
+    Returns:    
+        int: Extracted temperature in Kelvin, or None if not found
+    """
+
     match = re.search(r'(\d+)K', filename)
     if match:
         return int(match.group(1))
@@ -77,9 +91,16 @@ def extract_temperature(filename):
 
 
 def get_proton_indices_from_structure(traj_file, n_protons_expected=None):
-    """Extract proton indices from trajectory file"""
-    if not HAS_ASE:
-        return None
+    """
+    Extract proton indices from trajectory file
+
+    Args:
+        traj_file (str): Path to trajectory file
+        n_protons_expected (int, optional): Expected number of protons to return
+
+    Returns:
+        list: List of indices of hydrogen atoms, or None if error occurs
+    """
 
     try:
         # Read first frame to get structure info
@@ -103,10 +124,20 @@ def get_proton_indices_from_structure(traj_file, n_protons_expected=None):
 
 
 def calculate_msd_ase(traj_file, proton_indices, start_fraction=0.1, time_step=0.5):
-    """Calculate MSD using ASE (fallback when MDAnalysis not available)"""
-    if not HAS_ASE:
-        print("Error: ASE not available")
-        return None, None
+    """
+    Calculate MSD using ASE (fallback when MDAnalysis not available)
+
+    Args:
+        traj_file (str): Path to trajectory file
+        proton_indices (list): List of indices of protons to analyze
+        start_fraction (float): Fraction of trajectory to skip at start
+        time_step (float): Time step between frames in ps
+
+    Returns:
+        tuple: (time_points, msd_values) where:
+            time_points (np.ndarray): Time points for MSD calculation
+            msd_values (np.ndarray): Calculated MSD values
+    """
 
     try:
         # Read trajectory
@@ -173,7 +204,20 @@ def calculate_msd_ase(traj_file, proton_indices, start_fraction=0.1, time_step=0
 
 
 def calculate_msd_from_trajectory(traj_file, args, temp_dir):
-    """Calculate MSD from a single trajectory file"""
+    """
+    Calculate MSD from a single trajectory file
+
+    Args:
+        traj_file (str): Path to trajectory file
+        args (argparse.Namespace): Parsed command line arguments
+        temp_dir (str): Temporary directory for intermediate files
+
+    Returns:
+        tuple: (time_points, msd_values) where:
+            time_points (np.ndarray): Time points for MSD calculation
+            msd_values (np.ndarray): Calculated MSD values
+    """
+
     print(f"Processing {traj_file}...")
 
     # Parse proton indices if provided
@@ -197,22 +241,20 @@ def calculate_msd_from_trajectory(traj_file, args, temp_dir):
     if args.start_time is not None and args.start_time > 0:
         # Convert start_time (frame number) to fraction
         try:
-            if HAS_ASE:
-                total_frames = len(read(traj_file, index=':'))
-                start_frac = args.start_time / total_frames
-                print(f"Converted start_time {args.start_time} to start_fraction {start_frac:.3f}")
+            total_frames = len(read(traj_file, index=':'))
+            start_frac = args.start_time / total_frames
+            print(f"Converted start_time {args.start_time} to start_fraction {start_frac:.3f}")
         except:
             print("Could not convert start_time to start_fraction, using default")
 
-    # Try MDAnalysis first, fallback to ASE
-    if HAS_MDA:
-        try:
-            return calculate_msd_mdanalysis(traj_file, proton_indices, start_frac,
-                                            args.time_step, temp_dir, args)
-        except Exception as e:
-            print(f"MDAnalysis failed: {e}, falling back to ASE")
+    # Try MDAnalysis first, fallback to ASE if it fails
+    try:
+        return calculate_msd_mdanalysis(traj_file, proton_indices, start_frac,
+                                        args.time_step, temp_dir, args)
+    except Exception as e:
+        print(f"MDAnalysis failed: {e}, falling back to ASE")
 
-    # Use ASE-based calculation
+    # Use ASE-based calculation as fallback
     if proton_indices:
         return calculate_msd_ase(traj_file, proton_indices, start_frac, args.time_step)
     else:
@@ -220,7 +262,23 @@ def calculate_msd_from_trajectory(traj_file, args, temp_dir):
 
 
 def calculate_msd_mdanalysis(traj_file, proton_indices, start_fraction, time_step, temp_dir, args):
-    """Calculate MSD using MDAnalysis"""
+    """
+    Calculate MSD using MDAnalysis
+
+    Args:
+        traj_file (str): Path to trajectory file
+        proton_indices (list): List of indices of protons to analyze
+        start_fraction (float): Fraction of trajectory to skip at start
+        time_step (float): Time step between frames in ps
+        temp_dir (str): Temporary directory for intermediate files
+        args (argparse.Namespace): Parsed command line arguments
+
+    Returns:
+        tuple: (time_points, msd_values) where:
+            time_points (np.ndarray): Time points for MSD calculation
+            msd_values (np.ndarray): Calculated MSD values
+    """
+
     # Convert ASE trajectory to XYZ if needed
     if traj_file.endswith('.traj'):
         xyz_file = convert_ase_to_mdanalysis(traj_file, temp_dir)
@@ -308,9 +366,16 @@ def calculate_msd_mdanalysis(traj_file, proton_indices, start_fraction, time_ste
 
 
 def convert_ase_to_mdanalysis(traj_file, temp_dir):
-    """Convert ASE trajectory to XYZ format for MDAnalysis"""
-    if not HAS_ASE:
-        raise ImportError("ASE is required for trajectory conversion")
+    """
+    Convert ASE trajectory to XYZ format for MDAnalysis
+
+    Args:
+        traj_file (str): Path to ASE trajectory file
+        temp_dir (str): Temporary directory for intermediate files
+
+    Returns:
+        str: Path to temporary XYZ file
+    """
 
     # Read ASE trajectory
     atoms_list = read(traj_file, index=':')
@@ -330,7 +395,23 @@ def linear_fit(x, a, b):
 
 
 def fit_diffusion_coefficient(time_points, msd_values, fit_range='0.3,0.8', dimensionality='3d'):
-    """Fit MSD data to extract diffusion coefficient"""
+    """
+    Fit MSD data to extract diffusion coefficient
+
+    Args:
+        time_points (np.ndarray): Time points for MSD calculation
+        msd_values (np.ndarray): Calculated MSD values
+        fit_range (str): Fraction range for fitting (start,end)
+        dimensionality (str): Dimensionality of the system ('3d', 'xy', 'yz', 'xz', '1d')
+
+    Returns:
+        tuple: (D_cm2_s, D_err_cm2_s, slope, slope_err) where:
+            D_cm2_s (float): Diffusion coefficient in cm²/s
+            D_err_cm2_s (float): Error in diffusion coefficient
+            slope (float): Fitted slope in Å²/ps
+            slope_err (float): Error in fitted slope
+    """
+
     # Parse fit range
     try:
         start_frac, end_frac = map(float, fit_range.split(','))
@@ -386,7 +467,21 @@ def fit_diffusion_coefficient(time_points, msd_values, fit_range='0.3,0.8', dime
 
 
 def plot_msd(time_points, msd_values, temperature, output_dir, fit_params=None, fit_range='0.3,0.8'):
-    """Plot MSD vs time"""
+    """
+    Plot MSD vs time
+
+    Args:
+        time_points (np.ndarray): Time points for MSD calculation
+        msd_values (np.ndarray): Calculated MSD values
+        temperature (int): Temperature in Kelvin
+        output_dir (str): Output directory for plots
+        fit_params (tuple): Fitting parameters (D, D_err, slope, slope_err)
+        fit_range (str): Fraction range for fitting (start,end)
+
+    Returns:
+        str: Path to saved plot file
+    """
+
     plt.figure(figsize=(10, 8))
     plt.plot(time_points, msd_values, 'b-', linewidth=2, label='MSD data')
 
@@ -426,13 +521,36 @@ def plot_msd(time_points, msd_values, temperature, output_dir, fit_params=None, 
 
 
 def arrhenius_fit(T, D0, Ea):
-    """Arrhenius equation: D = D0 * exp(-Ea / (kB * T))"""
+    """
+    Arrhenius equation: D = D0 * exp(-Ea / (kB * T))
+
+    Args:
+        T (np.ndarray): Temperature in Kelvin
+        D0 (float): Pre-exponential factor (cm²/s)
+        Ea (float): Activation energy in eV
+
+    Returns:
+        np.ndarray: Diffusion coefficient at temperature T
+    """
+
     kB_eV = 8.617e-5  # Boltzmann constant in eV/K
     return D0 * np.exp(-Ea / (kB_eV * T))
 
 
 def plot_arrhenius(temperatures, diffusion_coeffs, errors, output_dir):
-    """Plot Arrhenius plot and fit activation energy"""
+    """
+    Plot Arrhenius plot and fit activation energy
+
+    Args:
+        temperatures (list): List of temperatures in Kelvin
+        diffusion_coeffs (list): List of diffusion coefficients in cm²/s
+        errors (list): List of errors in diffusion coefficients
+        output_dir (str): Output directory for plots
+
+    Returns:
+        dict: Fitting results with keys 'D0', 'D0_err', 'Ea', 'Ea_err'
+    """
+
     # Convert to numpy arrays
     T = np.array(temperatures)
     D = np.array(diffusion_coeffs)
@@ -516,7 +634,18 @@ def plot_arrhenius(temperatures, diffusion_coeffs, errors, output_dir):
 
 
 def save_results(results, output_dir, fit_range):
-    """Save analysis results to files"""
+    """
+    Save analysis results to files
+
+    Args:
+        results (dict): Analysis results containing diffusion data and Arrhenius fit
+        output_dir (str): Output directory for results
+        fit_range (str): Fraction range used for fitting (start,end)
+
+    Returns:
+        None
+    """
+
     data_dir = f"{output_dir}/diffusion_data"
 
     # Save diffusion coefficients
@@ -557,7 +686,10 @@ def save_results(results, output_dir, fit_range):
 
 
 def main():
-    """Main analysis function"""
+    """
+    Main analysis function
+    """
+
     args = parse_args()
 
     print("MatterSim Proton Diffusion Analysis")
