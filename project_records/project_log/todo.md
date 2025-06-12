@@ -16,21 +16,21 @@
 
 ## 📅 May 2025 — Large-scale MD Simulations & Analysis
 
-### 🔄 Ongoing
+### ✅ Completed
 
-- [ ] Launch long-time NNP-MD simulations
-- [ ] Analyze proton diffusion from long trajectories
-- [ ] Compare MACE and Mattersim predictions quantitatively
-- [ ] Organize all simulation logs and model parameters into archive
+- [x] Launch long-time NNP-MD simulations
+- [x] Analyze proton diffusion from long trajectories
+- [x] Compare MACE and Mattersim predictions quantitatively
+- [x] Organize all simulation logs and model parameters into archive
 
 ---
 
 ## 📅 June 2025 — Output & Presentation
 
-### 🔜 Planned
+### 🔄 Ongoing
 
-- [ ] Prepare poster for workshop and conference
+- [x] Prepare poster for workshop and conference
 - [ ] Complete manuscript for journal
-- [ ] Submit final manuscript draft to sensei for review
+- [ ] Submit initial manuscript draft to sensei for review
 
 ---
