@@ -74,3 +74,29 @@ _W. Münch et al. — *Solid State Ionics* 136–137 (2000) 183–189_
   Hydrogen-bonded complexes are found to be bent, with O–O distances as low as 240–250 pm—this matches the broad absorption features observed in IR experiments. For BaCeO₃ and BaZrO₃, the transition state features linear, symmetric H-bonds, shortened Ce–H (or Zr–H) bonds, and elongated Ce–O (or Zr–O) distances.
 
 ---
+
+#### 5. A mini-review on proton conduction of BaZrO₃-based perovskite electrolytes
+
+Clarita Y Regalado Vera¹,², Hanping Ding¹, Dong Ding¹, Meng Zhou², David Peterson³, William T Gibbons³ — _Journal of Physics: Energy_ 3 (2021) 032019
+**DOI:** [10.1088/2515-7655/ac12ab](https://doi.org/10.1088/2515-7655/ac12ab)
+
+##### Summary & Key Points
+
+- **Promising electrolyte for p-SOECs**
+  Doped BaZrO₃ perovskites combine high proton conductivity (10⁻³–10⁻² S cm⁻¹ at 400–600 °C) with excellent chemical stability in CO₂ and steam atmospheres, making them leading candidates for proton-conducting solid oxide electrochemical cells (p-SOECs).
+
+- **Hydration thermodynamics govern proton concentration**
+  The exothermic hydration enthalpy (ΔH_hyd) and moderately negative entropy (ΔS_hyd) dictate the degree of water incorporation into oxygen vacancies, controlling proton defect concentration as a function of temperature and steam partial pressure.
+
+- **Defect creation and associations**
+  Trivalent doping on the Zr site generates oxygen vacancies (V_o••) which hydrate to form protons (O_Ho•). The spatial distribution of vacancies relative to dopants and subsequent proton–dopant associations (“proton trapping”) significantly influence both hydration equilibrium and transport properties.
+
+- **Grotthuss-type transport with low activation energies**
+  Proton diffusion proceeds via a two-step Grotthuss mechanism—reorientation of the O–H bond followed by proton jump—exhibiting activation energies in the 0.4–0.6 eV range. Dynamic O–H···O hydrogen-bond softening locally reduces migration barriers.
+- **Mixed proton–electronic conduction**
+  Under highly oxidizing or dry conditions, hole defects (h•) form via oxygen-vacancy oxidation, leading to undesired electronic leakage in p-SOECs. Understanding and controlling this mixed conduction is essential to maintain high Faradaic efficiency.
+
+- **Outlook for material optimization**
+  Future work should balance dopant type and concentration to maximize proton concentration while minimizing trapping, investigate the role of gas composition on both hydration and transport, and leverage advanced characterization (NMR, neutron scattering) alongside computational modeling to predict device-level performance.
+
+---
