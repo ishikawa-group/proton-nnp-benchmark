@@ -100,3 +100,27 @@ Clarita Y Regalado Vera¹,², Hanping Ding¹, Dong Ding¹, Meng Zhou², David Pe
   Future work should balance dopant type and concentration to maximize proton concentration while minimizing trapping, investigate the role of gas composition on both hydration and transport, and leverage advanced characterization (NMR, neutron scattering) alongside computational modeling to predict device-level performance.
 
 ---
+
+#### 6. Proton Distribution and Dynamics in Y- and Zn-Doped BaZrO₃
+
+*Naoto Kitamura †‡§, Jaakko Akola §∥, Shinji Kohara ⊥#, Kenjiro Fujimoto †‡, Yasushi Idemoto †‡ — *J. Phys. Chem. C* **118** (2014) 18846-18852*
+**DOI:** [10.1021/jp502455v](https://doi.org/10.1021/jp502455v)
+
+##### Summary & Key Points
+
+- **DFT-based molecular dynamics bridges theory and experiment**
+  A 338-atom supercell of BaZr₀․₈Y₀․₁Zn₀․₁O₃·H₀․₁₈ was evolved for 50 ps at 1073 K (800 °C) with forces from first-principles. Infrared spectroscopy and combined neutron + high-energy X-ray total-scattering/RMC fits validate the simulated structure, giving a lattice constant within 1.5 % of experiment.
+
+- **Zn acts as a strong proton trap, Y does not**
+  Proton trajectories separate cleanly into “trapped” (localized near Zn-O polyhedra) and “free” populations. All trapped protons reside in Zn–O–H configurations, lowering their mean-square displacement and reducing the overall diffusion coefficient to 1.3 × 10⁻⁵ cm² s⁻¹ at 800 °C.
+
+- **Grotthuss-type transport for free protons**
+  Free protons hop between adjacent oxygens via a two-step mechanism—O–H rotation followed by H-bond hopping—yielding D ≈ 3.9 × 10⁻⁵ cm² s⁻¹. Infrared bands at 3000-3800 cm⁻¹ (Zr/Y-OH) broaden with temperature, whereas 2000-3200 cm⁻¹ bands (Zn-OH) remain sharp, corroborating selective Zn trapping.
+
+- **Charge analysis rationalises dopant effects**
+  Bader effective charges drop from Zr (+2.39 e) ≈ Y (+2.03 e) ≫ Zn (+1.17 e). The reduced positive charge on Zn lowers electrostatic repulsion with H⁺, stabilising Zn-OH complexes and explaining the observed conductivity penalty versus Y-doped BaZrO₃.
+
+- **Materials implication**
+  While Zn improves ceramic sinterability, its pronounced proton-trapping lowers bulk proton conductivity—highlighting the trade-off between processing ease and transport performance when co-doping BaZrO₃-based electrolytes for intermediate-temperature SOFCs.
+
+---
