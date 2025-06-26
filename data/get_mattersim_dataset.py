@@ -1,12 +1,3 @@
-#!/usr/bin/env python3
-"""VASP AIMD trajectory sampling and processing script.
-
-This module provides functionality to extract, sample, and process VASP AIMD
-trajectories from multiple calculation directories. It can read trajectory data
-from vasprun.xml or OUTCAR files, sample frames at specified intervals, and
-split the data into training, validation, and test sets.
-"""
-
 import os
 import sys
 import glob
