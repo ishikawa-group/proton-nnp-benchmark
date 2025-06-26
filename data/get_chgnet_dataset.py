@@ -15,22 +15,20 @@ from monty.io import zopen
 from monty.os.path import zpath
 from pymatgen.core import Structure
 
-def setup_logging(logger_name="AIMD_Parser"):
-    """
-    Configure the logging system
 
-    Parameters:
-    -----------
-    logger_name : str
-        Name for the logger
+def setup_logging(logger_name: str = "AIMD_Parser") -> logging.Logger:
+    """Configure the logging system.
+
+    Args:
+        logger_name: Name for the logger instance.
 
     Returns:
-    --------
-    logging.Logger
-        Configured logger instance
+        Configured logger instance.
     """
-    logging.basicConfig(level=logging.INFO,
-                        format='%(asctime)s - %(levelname)s - %(message)s')
+    logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)s - %(levelname)s - %(message)s'
+    )
     return logging.getLogger(logger_name)
 
 
@@ -39,22 +37,17 @@ logger = setup_logging()
 
 
 class VaspFileParser:
-    """Class for parsing various VASP output files"""
+    """Parser for various VASP output files."""
 
     @staticmethod
     def parse_oszicar_energy(oszicar_path: str) -> List[float]:
-        """
-        Extract energy information from OSZICAR file
+        """Extract energy information from OSZICAR file.
 
-        Parameters:
-        -----------
-        oszicar_path : str
-            Path to OSZICAR file
+        Args:
+            oszicar_path: Path to OSZICAR file.
 
         Returns:
-        --------
-        list
-            Energy at each step
+            List of energies at each ionic step.
         """
         energies = []
         try:
@@ -78,23 +71,17 @@ class VaspFileParser:
 
     @staticmethod
     def parse_xdatcar(xdatcar_path: str, poscar_path: str) -> Tuple[List[List[List[float]]], List, List]:
-        """
-        Extract atomic position information from XDATCAR file
+        """Extract atomic position information from XDATCAR file.
 
-        Parameters:
-        -----------
-        xdatcar_path : str
-            Path to XDATCAR file
-        poscar_path : str
-            Path to POSCAR or CONTCAR file, used to get atom types and lattice information
+        Args:
+            xdatcar_path: Path to XDATCAR file.
+            poscar_path: Path to POSCAR or CONTCAR file for structure information.
 
         Returns:
-        --------
-        tuple
-            (positions, lattice, species)
-            - positions: List of atomic positions at each step
-            - lattice: Lattice parameters
-            - species: Atom types
+            Tuple containing:
+                - positions: List of atomic positions at each step
+                - lattice: Lattice parameters as matrix
+                - species: Atomic species list
         """
         try:
             # Read POSCAR to get atom types and lattice information
@@ -153,18 +140,13 @@ class VaspFileParser:
 
     @staticmethod
     def parse_outcar_forces(outcar_path: str) -> List[List[List[float]]]:
-        """
-        Extract atomic force information from OUTCAR file
+        """Extract atomic force information from OUTCAR file.
 
-        Parameters:
-        -----------
-        outcar_path : str
-            Path to OUTCAR file
+        Args:
+            outcar_path: Path to OUTCAR file.
 
         Returns:
-        --------
-        list
-            Atomic forces at each step
+            List of atomic forces at each ionic step.
         """
         try:
             all_forces = []
@@ -205,18 +187,13 @@ class VaspFileParser:
 
     @staticmethod
     def read_kblock_from_incar(incar_path: str) -> int:
-        """
-        Read KBLOCK parameter from INCAR file
+        """Read KBLOCK parameter from INCAR file.
 
-        Parameters:
-        -----------
-        incar_path : str
-            Path to INCAR file
+        Args:
+            incar_path: Path to INCAR file.
 
         Returns:
-        --------
-        int
-            KBLOCK value, default is 10
+            KBLOCK value, defaults to 10 if not found.
         """
         try:
             if os.path.exists(incar_path):
@@ -231,28 +208,29 @@ class VaspFileParser:
 
 
 class AimdDataExtractor:
-    """Class for extracting AIMD data from VASP files"""
+    """Extracts AIMD data from VASP calculation files."""
 
     def __init__(self, base_dir: str):
-        """
-        Initialize the AIMD data extractor
+        """Initialize the AIMD data extractor.
 
-        Parameters:
-        -----------
-        base_dir : str
-            VASP calculation directory
+        Args:
+            base_dir: Path to VASP calculation directory.
         """
         self.base_dir = base_dir
         self.parser = VaspFileParser()
 
     def extract_frames_from_files(self) -> Dict[str, Any]:
-        """
-        Extract AIMD frames from VASP output files
+        """Extract AIMD frames from VASP output files.
 
         Returns:
-        --------
-        dict
-            Dataset containing structures, energies, and forces
+            Dictionary containing structures, energies, and forces data.
+            Structure: {
+                "structures": List of structure data,
+                "labels": {
+                    "energies": List of energies,
+                    "forces": List of force arrays
+                }
+            }
         """
         # Check necessary files
         oszicar_path = os.path.join(self.base_dir, "OSZICAR")
@@ -285,7 +263,7 @@ class AimdDataExtractor:
                 species = [str(sp) for sp in structure.species]
                 # Use initial positions as default values
                 positions = [structure.frac_coords.tolist()] * len(energies)
-                logger.info(f"Using initial POSCAR structure as default structure for {len(energies)} frames")
+                logger.info(f"Using initial POSCAR structure as default for {len(energies)} frames")
             except Exception as e:
                 logger.error(f"Failed to read structure from POSCAR: {e}")
 
@@ -308,12 +286,14 @@ class AimdDataExtractor:
         force_count = len(forces)
 
         logger.info(
-            f"Available frame summary: energies={len(energies)}, positions={len(positions)}, forces={force_count}")
+            f"Available frame summary: energies={len(energies)}, "
+            f"positions={len(positions)}, forces={force_count}"
+        )
 
         # Calculate atom count for per-atom energy
         num_atoms = len(species) if species else 0
         if num_atoms == 0:
-            logger.error("Could not get atom count, cannot calculate per-atom energy")
+            logger.error("Could not determine atom count, cannot calculate per-atom energy")
             return {}
 
         logger.info(f"System contains {num_atoms} atoms, will calculate per-atom energy")
@@ -344,22 +324,17 @@ class AimdDataExtractor:
 
 
 class ChgnetDataConverter:
-    """Class for converting parsed VASP data to CHGNet format"""
+    """Converts parsed VASP data to CHGNet training format."""
 
     @staticmethod
     def convert_to_chgnet_format(dataset: Dict[str, Any]) -> Dict[str, Any]:
-        """
-        Convert dataset to format required for CHGNet finetuning
+        """Convert dataset to format required for CHGNet fine-tuning.
 
-        Parameters:
-        -----------
-        dataset : dict
-            Original dataset
+        Args:
+            dataset: Original dataset from VASP parsing.
 
         Returns:
-        --------
-        dict
-            Dataset in CHGNet format
+            Dataset formatted for CHGNet training with structures, energies, and forces.
         """
         if not dataset or not dataset["structures"]:
             logger.error("Dataset is empty, cannot convert")
@@ -387,17 +362,16 @@ class ChgnetDataConverter:
         logger.info(f"Selected {num_valid} valid frames (with complete force information)")
 
         if num_valid == 0:
-            logger.error("No valid frames (frames with complete force information), cannot generate dataset")
+            logger.error("No valid frames with complete force information found")
             return {}
 
-        # Unify array shapes, ensure all force arrays have the same shape
-        # Check if all force arrays have the same length
+        # Ensure all force arrays have consistent shapes
         force_lengths = [len(force) for force in valid_forces]
         if len(set(force_lengths)) > 1:
             logger.error(f"Force array lengths are inconsistent: {set(force_lengths)}")
             # Get the most common force array length
             most_common_length = Counter(force_lengths).most_common(1)[0][0]
-            logger.info(f"Will use the most common force array length: {most_common_length}")
+            logger.info(f"Using most common force array length: {most_common_length}")
 
             # Only keep frames with the most common length
             filtered_frames = []
@@ -415,7 +389,7 @@ class ChgnetDataConverter:
             valid_forces = filtered_forces
 
             num_valid = len(valid_frames)
-            logger.info(f"After filtering, {num_valid} valid frames remain (with consistent force array length)")
+            logger.info(f"After filtering, {num_valid} valid frames remain")
 
         # Create list of pymatgen structure objects
         structures = []
@@ -430,7 +404,9 @@ class ChgnetDataConverter:
                 # Ensure atom count and coordinate count match
                 if len(species) != len(coords):
                     logger.warning(
-                        f"Atom count ({len(species)}) and coordinate count ({len(coords)}) do not match, will truncate to shorter length")
+                        f"Atom count ({len(species)}) and coordinate count ({len(coords)}) "
+                        f"mismatch, truncating to shorter length"
+                    )
                     min_length = min(len(species), len(coords))
                     species = species[:min_length]
                     coords = coords[:min_length]
@@ -463,15 +439,11 @@ class ChgnetDataConverter:
 
     @staticmethod
     def save_chgnet_dataset(dataset: Dict[str, Any], output_path: str) -> None:
-        """
-        Save CHGNet format dataset
+        """Save CHGNet format dataset to JSON file.
 
-        Parameters:
-        -----------
-        dataset : dict
-            Dataset in CHGNet format
-        output_path : str
-            Output file path
+        Args:
+            dataset: Dataset in CHGNet format.
+            output_path: Output file path for JSON dataset.
         """
         if not dataset or not dataset.get("structures"):
             logger.error("Dataset is empty, cannot save")
@@ -497,7 +469,10 @@ class ChgnetDataConverter:
             num_structures = len(structures_data)
 
             # Create an empty stress tensor (3x3 zero matrix) for each structure
-            empty_stresses = [[[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]] for _ in range(num_structures)]
+            empty_stresses = [
+                [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]] 
+                for _ in range(num_structures)
+            ]
 
             serializable_dataset = {
                 "structures": structures_data,
@@ -513,26 +488,21 @@ class ChgnetDataConverter:
                 json.dump(serializable_dataset, f, indent=2)
 
             logger.info(f"Successfully saved CHGNet format dataset to {output_path}")
-            logger.info(f"Note: Empty stress tensors have been added since stress data was not provided")
+            logger.info("Note: Empty stress tensors added since stress data was not provided")
         except Exception as e:
             logger.error(f"Failed to save CHGNet format dataset: {e}")
 
 
 class AimdProcessor:
-    """Main class for processing AIMD directories and generating datasets"""
+    """Main processor for AIMD directories and dataset generation."""
 
     def __init__(self, base_dir: str, output_json_path: str, num_samples: int = 100):
-        """
-        Initialize the AIMD processor
+        """Initialize the AIMD processor.
 
-        Parameters:
-        -----------
-        base_dir : str
-            Base directory containing AIMD candidate folders
-        output_json_path : str
-            Output JSON file path
-        num_samples : int
-            Number of frames to sample
+        Args:
+            base_dir: Base directory containing AIMD candidate folders.
+            output_json_path: Output path for JSON dataset file.
+            num_samples: Number of frames to sample from all trajectories.
         """
         self.base_dir = base_dir
         self.output_json_path = output_json_path
@@ -541,13 +511,10 @@ class AimdProcessor:
         self.converter = ChgnetDataConverter()
 
     def _find_candidate_directories(self) -> List[str]:
-        """
-        Find AIMD candidate directories
+        """Find AIMD candidate directories in base directory.
 
         Returns:
-        --------
-        list
-            List of candidate directory paths
+            List of candidate directory paths matching the pattern.
         """
         candidate_dirs = glob.glob(os.path.join(self.base_dir, "BaZrO3_Y10_candidate*"))
         if not candidate_dirs:
@@ -558,18 +525,13 @@ class AimdProcessor:
         return sorted(candidate_dirs)
 
     def _process_directory(self, dir_path: str) -> List[Dict[str, Any]]:
-        """
-        Process a single AIMD directory
+        """Process a single AIMD directory to extract frames.
 
-        Parameters:
-        -----------
-        dir_path : str
-            Path to AIMD directory
+        Args:
+            dir_path: Path to AIMD calculation directory.
 
         Returns:
-        --------
-        list
-            List of valid frames
+            List of valid frames with structure, energy, and force data.
         """
         dir_name = os.path.basename(dir_path)
         logger.info(f"Processing AIMD directory: {dir_name}...")
@@ -577,7 +539,7 @@ class AimdProcessor:
         # Read KBLOCK parameter
         incar_path = os.path.join(dir_path, "INCAR")
         kblock = self.parser.read_kblock_from_incar(incar_path)
-        logger.info(f"INCAR KBLOCK parameter is {kblock}, will sample every {kblock} steps")
+        logger.info(f"INCAR KBLOCK parameter is {kblock}, sampling every {kblock} steps")
 
         # Extract data
         extractor = AimdDataExtractor(dir_path)
@@ -606,25 +568,23 @@ class AimdProcessor:
                         }
                         valid_frames.append(frame)
 
-            logger.info(f"Sampled {len(sampled_indices)} frames from {dir_name}, valid frames: {len(valid_frames)}")
+            logger.info(
+                f"Sampled {len(sampled_indices)} frames from {dir_name}, "
+                f"valid frames: {len(valid_frames)}"
+            )
         else:
             logger.warning(f"Could not extract valid data from {dir_name}")
 
         return valid_frames
 
     def _sample_frames(self, all_frames: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        """
-        Sample frames from all available frames
+        """Sample frames evenly from all available frames.
 
-        Parameters:
-        -----------
-        all_frames : list
-            List of all available frames
+        Args:
+            all_frames: List of all available frames from all directories.
 
         Returns:
-        --------
-        list
-            List of sampled frames
+            List of sampled frames with even spacing.
         """
         total_frames = len(all_frames)
 
@@ -632,7 +592,9 @@ class AimdProcessor:
         sampled_frames = []
         if total_frames <= self.num_samples:
             logger.warning(
-                f"Available frames ({total_frames}) less than requested sample count ({self.num_samples}), using all available frames")
+                f"Available frames ({total_frames}) less than requested sample count "
+                f"({self.num_samples}), using all available frames"
+            )
             sampled_frames = all_frames
         else:
             # Calculate sampling interval
@@ -640,23 +602,18 @@ class AimdProcessor:
             for i in range(self.num_samples):
                 idx = int(i * stride)
                 sampled_frames.append(all_frames[idx])
-            logger.info(f"Sampled {len(sampled_frames)} frames with an interval of {stride:.2f}")
+            logger.info(f"Sampled {len(sampled_frames)} frames with stride {stride:.2f}")
 
         return sampled_frames
 
     def _filter_consistent_forces(self, frames: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        """
-        Filter frames to ensure consistent force array lengths
+        """Filter frames to ensure consistent force array lengths.
 
-        Parameters:
-        -----------
-        frames : list
-            List of frames
+        Args:
+            frames: List of frames to filter.
 
         Returns:
-        --------
-        list
-            List of filtered frames
+            List of filtered frames with consistent force array dimensions.
         """
         # Collect all force array lengths
         force_lengths = [len(frame["forces"]) for frame in frames]
@@ -664,7 +621,7 @@ class AimdProcessor:
             logger.warning(f"Force array lengths inconsistent across frames: {set(force_lengths)}")
             # Get the most common force array length
             most_common_length = Counter(force_lengths).most_common(1)[0][0]
-            logger.info(f"Will use most common force array length: {most_common_length}")
+            logger.info(f"Using most common force array length: {most_common_length}")
 
             # Filter out frames with non-conforming force array lengths
             filtered_frames = [frame for frame in frames if len(frame["forces"]) == most_common_length]
@@ -674,18 +631,13 @@ class AimdProcessor:
         return frames
 
     def _build_chgnet_dataset(self, frames: List[Dict[str, Any]]) -> Dict[str, Any]:
-        """
-        Build CHGNet format dataset from frames
+        """Build CHGNet format dataset from processed frames.
 
-        Parameters:
-        -----------
-        frames : list
-            List of frames
+        Args:
+            frames: List of validated frames with structure and property data.
 
         Returns:
-        --------
-        dict
-            CHGNet format dataset
+            Dataset formatted for CHGNet training.
         """
         structures = []
         energies = []
@@ -702,7 +654,9 @@ class AimdProcessor:
                 # Ensure atom count and coordinate count match
                 if len(species) != len(coords):
                     logger.warning(
-                        f"Atom count ({len(species)}) and coordinate count ({len(coords)}) do not match, will truncate to shorter length")
+                        f"Atom count ({len(species)}) and coordinate count ({len(coords)}) "
+                        f"mismatch, truncating to shorter length"
+                    )
                     min_length = min(len(species), len(coords))
                     species = species[:min_length]
                     coords = coords[:min_length]
@@ -736,13 +690,10 @@ class AimdProcessor:
         return chgnet_dataset
 
     def process(self) -> bool:
-        """
-        Process AIMD directories and generate dataset
+        """Process AIMD directories and generate training dataset.
 
         Returns:
-        --------
-        bool
-            True if successful, False otherwise
+            True if processing completed successfully, False otherwise.
         """
         # Find candidate directories
         candidate_dirs = self._find_candidate_directories()
@@ -756,7 +707,7 @@ class AimdProcessor:
             all_frames.extend(frames)
 
         total_frames = len(all_frames)
-        logger.info(f"Sampled a total of {total_frames} valid frames from all directories")
+        logger.info(f"Collected {total_frames} valid frames from all directories")
 
         if not total_frames:
             logger.error("Could not extract any valid frames, cannot generate dataset")
@@ -773,14 +724,14 @@ class AimdProcessor:
 
         # Save dataset
         self.converter.save_chgnet_dataset(chgnet_dataset, self.output_json_path)
-        logger.info(f"Generated only JSON format dataset as requested")
+        logger.info("Dataset generation completed successfully")
 
         return True
 
 
 def main():
-    """Main entry point of the program"""
-    # Configuration
+    """Main entry point for AIMD data processing."""
+    # Configuration parameters
     config = {
         'base_directory': "./dataset/aimd_jobs",
         'output_json_path': "./aimd_dataset.json",
@@ -797,7 +748,10 @@ def main():
     success = processor.process()
 
     if not success:
+        logger.error("AIMD processing failed")
         sys.exit(1)
+    else:
+        logger.info("AIMD processing completed successfully")
 
 
 if __name__ == "__main__":

@@ -1,34 +1,33 @@
-#!/usr/bin/env python3
 import os
 import sys
 import glob
 import logging
 from ase.io import read, write
 
-# Set up logging
-
 
 def setup_logging():
-    """Configure the logging system"""
+    """Configure the logging system.
+    
+    Returns:
+        logging.Logger: Configured logger instance for VASP_AIMD_Sampler.
+    """
     logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
     return logging.getLogger("VASP_AIMD_Sampler")
 
 
 def extract_trajectory(vasp_dir, logger):
-    """
-    Extract trajectory frames from VASP output files
+    """Extract trajectory frames from VASP output files.
+    
+    Attempts to read trajectory data first from vasprun.xml, then from OUTCAR
+    if vasprun.xml is not available or fails to read.
 
-    Parameters:
-    -----------
-    vasp_dir : str
-        Path to the VASP calculation directory
-    logger : logging.Logger
-        Logger instance for output messages
+    Args:
+        vasp_dir (str): Path to the VASP calculation directory.
+        logger (logging.Logger): Logger instance for output messages.
 
     Returns:
-    --------
-    list
-        List of ASE Atoms objects representing trajectory frames, or empty list if extraction fails
+        list: List of ASE Atoms objects representing trajectory frames,
+              or empty list if extraction fails.
     """
     # First try vasprun.xml
     vasprun_path = os.path.join(vasp_dir, 'vasprun.xml')
@@ -58,24 +57,16 @@ def extract_trajectory(vasp_dir, logger):
 
 
 def sample_frames(frames, interval, logger, source_name):
-    """
-    Sample frames at specified intervals
+    """Sample frames at specified intervals.
 
-    Parameters:
-    -----------
-    frames : list
-        List of ASE Atoms objects
-    interval : int
-        Sampling interval (every N frames)
-    logger : logging.Logger
-        Logger instance
-    source_name : str
-        Name of the source for logging
+    Args:
+        frames (list): List of ASE Atoms objects.
+        interval (int): Sampling interval (every N frames).
+        logger (logging.Logger): Logger instance.
+        source_name (str): Name of the source for logging.
 
     Returns:
-    --------
-    list
-        Sampled frames
+        list: Sampled frames.
     """
     if not frames:
         logger.warning(f"No frames to sample from {source_name}")
@@ -88,22 +79,15 @@ def sample_frames(frames, interval, logger, source_name):
 
 
 def find_candidate_directories(base_dir, pattern, logger):
-    """
-    Find directories matching a pattern
+    """Find directories matching a pattern.
 
-    Parameters:
-    -----------
-    base_dir : str
-        Base directory to search in
-    pattern : str
-        Glob pattern to match
-    logger : logging.Logger
-        Logger instance
+    Args:
+        base_dir (str): Base directory to search in.
+        pattern (str): Glob pattern to match.
+        logger (logging.Logger): Logger instance.
 
     Returns:
-    --------
-    list
-        List of matching directory paths
+        list: List of matching directory paths, sorted alphabetically.
     """
     # Ensure base directory exists
     os.makedirs(base_dir, exist_ok=True)
@@ -121,24 +105,16 @@ def find_candidate_directories(base_dir, pattern, logger):
 
 
 def save_trajectory(frames, output_path, format_type, logger):
-    """
-    Save trajectory frames to file
+    """Save trajectory frames to file.
 
-    Parameters:
-    -----------
-    frames : list
-        List of ASE Atoms objects
-    output_path : str
-        Path to save the file
-    format_type : str
-        File format (e.g., 'extxyz')
-    logger : logging.Logger
-        Logger instance
+    Args:
+        frames (list): List of ASE Atoms objects.
+        output_path (str): Path to save the file.
+        format_type (str): File format (e.g., 'extxyz').
+        logger (logging.Logger): Logger instance.
 
     Returns:
-    --------
-    bool
-        True if successful, False otherwise
+        bool: True if successful, False otherwise.
     """
     if not frames:
         logger.error("No frames to save")
@@ -154,24 +130,16 @@ def save_trajectory(frames, output_path, format_type, logger):
 
 
 def split_train_test(frames, train_ratio, base_dir, logger):
-    """
-    Split frames into training and test sets
+    """Split frames into training and test sets.
 
-    Parameters:
-    -----------
-    frames : list
-        List of ASE Atoms objects
-    train_ratio : float
-        Ratio of frames to use for training (0.0-1.0)
-    base_dir : str
-        Directory to save files
-    logger : logging.Logger
-        Logger instance
+    Args:
+        frames (list): List of ASE Atoms objects.
+        train_ratio (float): Ratio of frames to use for training (0.0-1.0).
+        base_dir (str): Directory to save files.
+        logger (logging.Logger): Logger instance.
 
     Returns:
-    --------
-    tuple
-        (train_path, test_path) if successful, (None, None) otherwise
+        tuple: (train_path, test_path) if successful, (None, None) otherwise.
     """
     if not frames:
         logger.error("No frames to split")
@@ -198,17 +166,12 @@ def split_train_test(frames, train_ratio, base_dir, logger):
 
 
 def print_trajectory_info(frames, sample_interval, logger):
-    """
-    Print information about the trajectory
+    """Print information about the trajectory.
 
-    Parameters:
-    -----------
-    frames : list
-        List of ASE Atoms objects
-    sample_interval : int
-        Sampling interval used
-    logger : logging.Logger
-        Logger instance
+    Args:
+        frames (list): List of ASE Atoms objects.
+        sample_interval (int): Sampling interval used.
+        logger (logging.Logger): Logger instance.
     """
     if not frames:
         return
@@ -221,18 +184,25 @@ def print_trajectory_info(frames, sample_interval, logger):
 
 
 def process_trajectories(config):
-    """
-    Process VASP AIMD trajectories according to configuration
+    """Process VASP AIMD trajectories according to configuration.
 
-    Parameters:
-    -----------
-    config : dict
-        Configuration dictionary with parameters
+    This function orchestrates the entire trajectory processing workflow:
+    1. Finds candidate directories matching the specified pattern
+    2. Extracts trajectory data from each directory
+    3. Samples frames at specified intervals
+    4. Combines all sampled frames
+    5. Saves the complete trajectory and creates train/test splits
+
+    Args:
+        config (dict): Configuration dictionary containing:
+            - base_directory (str): Base directory containing VASP calculations
+            - directory_pattern (str): Glob pattern to match directories
+            - output_file (str): Name of output trajectory file
+            - sample_interval (int): Frame sampling interval
+            - train_ratio (float): Training set ratio
 
     Returns:
-    --------
-    bool
-        True if successful, False otherwise
+        bool: True if successful, False otherwise.
     """
     logger = setup_logging()
 
@@ -296,7 +266,11 @@ def process_trajectories(config):
 
 
 def main():
-    """Main entry point of the program"""
+    """Main entry point of the program.
+    
+    Sets up configuration parameters and processes VASP AIMD trajectories
+    for BaZrO3_Y10 calculations.
+    """
     # Configuration
     config = {
         'base_directory': './aimd_jobs',
