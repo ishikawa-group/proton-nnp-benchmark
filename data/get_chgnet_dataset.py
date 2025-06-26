@@ -15,6 +15,7 @@ from monty.io import zopen
 from monty.os.path import zpath
 from pymatgen.core import Structure
 
+
 def setup_logging(logger_name="AIMD_Parser"):
     """
     Configure the logging system
