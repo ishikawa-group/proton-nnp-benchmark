@@ -124,3 +124,42 @@ Clarita Y Regalado Vera¹,², Hanping Ding¹, Dong Ding¹, Meng Zhou², David Pe
   While Zn improves ceramic sinterability, its pronounced proton-trapping lowers bulk proton conductivity—highlighting the trade-off between processing ease and transport performance when co-doping BaZrO₃-based electrolytes for intermediate-temperature SOFCs.
 
 ---
+
+#### 7. CHGNet — A Charge-Aware Universal Neural-Network Potential
+
+_B. Deng et al., **Nat. Mach. Intell.** 5 (2023) 1015-1031_
+
+**DOI:** 10.1038/s42256-023-00716-3
+
+##### Core Contributions
+
+- **Universal pre-training on 1.5 M DFT snapshots.**
+  Leveraged the Materials-Project Trajectory set (≈146 k compounds, 89 elements, GGA/+U) to learn energies, forces, stresses **and site magnetic moments**—establishing wide chemical coverage with < 0.05 eV atom⁻¹ and < 0.1 eV Å⁻¹ test errors.
+
+- **Graph–Hamiltonian dual-graph design.**
+  Updates atom, bond and angle features in intertwined atom- and bond-graphs, enforcing equivariance and smooth cut-offs (20 Å reach with only four convolutions).
+
+- **Electronic degrees of freedom via magmoms.**
+  Site-moment supervision regularises latent representations so the model implicitly infers oxidation/valence states, enabling charge-dependent chemistry without explicit charge labels at runtime.
+
+##### Show-case Applications
+
+| System                    | Phenomenon captured                                                                                                            | Why previous MLIPs miss it                                                                         |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| **LixMnO₂** cathode       | ns-scale MD shows Mn³⁺ → Mn²⁺ + Mn⁴⁺ disproportionation coupled to layered→spinel transition; simulated XRD matches experiment | Requires valence-dependent migration barriers; classical potentials ignore charge, AIMD too costly |
+| **LixFePO₄** olivine      | Finite-T phase diagram reproduces eutectoid solid-solution dome once Fe²⁺/Fe³⁺ electronic–configurational entropy is included  | Charge-decorated cluster expansion impossible without valence inference                            |
+| **Li₃₊δLa₃Te₂O₁₂** garnet | Stuffing δ = 1/48 Li activates face-sharing diffusion network; CHGNet gives EA ≈ 0.16 eV (AIMD 0.15–0.20 eV)                   | Needs accurate Li–Li repulsion and lattice response over ns trajectories                           |
+
+##### Why It Matters
+
+1. **Charge-coupled transport.** Many battery, fuel-cell and catalytic oxides exhibit redox-assisted ion motion; CHGNet offers DFT-level insight at μs–μm scales.
+2. **Data efficiency & fine-tuning.** Pre-training provides strong priors; task-specific Δ-learning cuts data needs by an order of magnitude.
+3. **Bridging magnetism and mechanics.** Magnetic moments act as a proxy for electron occupancy, letting a single MLIP tackle Jahn-Teller distortions, spin transitions and mixed-valence chemistry.
+
+##### Limitations & Outlook
+
+- **Global charge neutrality not enforced.** Future work could couple site charges to a self-consistent electrostatic field.
+- **Non-magnetic valence states ambiguous.** Extension to Wannier-center or ELF descriptors may generalise to s / p-block redox systems.
+- **Long-range phenomena.** Incorporating explicit screened Coulomb terms or message-passing beyond 20 Å would help model ferroelectrics and polaron migration.
+
+---
