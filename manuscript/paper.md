@@ -185,21 +185,6 @@ We investigate proton diffusion dynamics in Y-doped BaZrO₃ using three fine-tu
 
 #### 3.1 Computational Protocol Validation and Model Performance
 
-**Protocol Validation and Convergence**
-Systematic convergence testing using CHGNet_ft at 700 K revealed that 3×3×3 supercells (140 atoms) underestimate diffusion coefficients by ~12% relative to 4×4×4 cells (320 atoms), while 5×5×5 cells (625 atoms) converge within 4% (Table 3.1). Analysis of proton-site connectivity confirms that 4×4×4 supercells adequately capture percolation pathways without significant finite-size artifacts.
-
-**Table 3.1.** Supercell size convergence analysis for proton diffusion coefficients
-
-| Cell Size | D₇₀₀K (10⁻⁸ cm²/s) | % Difference vs. 4×4×4 |
-| :-------: | :----------------: | :--------------------: |
-|   3×3×3   |    1.65 ± 0.08     |         −12 %          |
-| **4×4×4** |  **1.88 ± 0.10**   |           —            |
-|   5×5×5   |    1.96 ± 0.09     |          +4 %          |
-
-Integration timesteps of 1.0 fs exhibited energy drift (~0.5 eV over 200 ps) and overestimated diffusion coefficients by 8%, while 0.25 fs and 0.5 fs timesteps agreed within 3%. The O-H stretching frequency (~3400 cm⁻¹) requires timesteps well below the ~10 fs vibrational period. We selected 0.5 fs as optimal. Thermostat comparison between Nosé-Hoover (τ = 40 fs) and Langevin dynamics yielded diffusion coefficients within 5%, indicating minimal sensitivity to thermostating method.
-
-Equilibration analysis showed that 10 ps suffices for both lattice thermalization and equilibrium proton distribution, involving initial lattice relaxation (2-3 ps) followed by proton redistribution (5-7 ps). Production runs of 100 ps provided converged diffusion coefficients within 2% uncertainty compared to 300 ps trajectories.
-
 **Temperature-Dependent Diffusion Behavior and Model Comparison**
 Table 3.2 presents diffusion coefficients across 400-1000 K for all models compared with experimental benchmarks. Three distinct transport regimes emerge with markedly different model performance characteristics.
 

@@ -524,7 +524,7 @@ def run_temperature_scan(args, potential, logger):
         logger.info(f"Adding {args.n_protons} protons to the structure")
         atoms, proton_indices = add_protons(atoms, args.n_protons, args.output_dir, logger)
 
-        # Save proton indices - 这是关键修复！
+        # Save proton indices
         save_proton_indices(proton_indices, args.output_dir, logger)
 
         if len(proton_indices) > 0 and not args.skip_opt:
