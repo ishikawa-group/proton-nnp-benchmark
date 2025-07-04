@@ -1,12 +1,3 @@
-#!/usr/bin/env python3
-"""VASP AIMD trajectory sampling and processing script.
-
-This module provides functionality to extract, sample, and process VASP AIMD
-trajectories from multiple calculation directories. It can read trajectory data
-from vasprun.xml or OUTCAR files, sample frames at specified intervals, and
-split the data into training, validation, and test sets.
-"""
-
 import os
 import sys
 import glob
@@ -16,7 +7,7 @@ from ase.io import read, write
 
 def setup_logging():
     """Configure the logging system.
-    
+
     Returns:
         logging.Logger: Configured logger instance for VASP_AIMD_Sampler.
     """
@@ -26,7 +17,7 @@ def setup_logging():
 
 def extract_trajectory(vasp_dir, logger):
     """Extract trajectory frames from VASP output files.
-    
+
     Attempts to read trajectory data first from vasprun.xml, then from OUTCAR
     if vasprun.xml is not available or fails to read.
 
@@ -82,8 +73,8 @@ def sample_frames(frames, interval, logger, source_name):
         return []
 
     sampled_frames = frames[::interval]
-    logger.info(f"Extracted {len(sampled_frames)}/{len(frames)} frames (sampling interval: {interval}) "
-                f"from {source_name}")
+    logger.info(f"Extracted {len(sampled_frames)}/{len(frames)} frames from {source_name} "
+                f"(sampling interval: {interval})")
     return sampled_frames
 
 
@@ -108,7 +99,7 @@ def find_candidate_directories(base_dir, pattern, logger):
         logger.error(f"No directories matching '{pattern}' found in {base_dir}")
         return []
 
-    logger.info(f"Found {len(candidate_dirs)} candidate directories: "
+    logger.info(f"Found {len(candidate_dirs)} matching directories: "
                 f"{[os.path.basename(d) for d in candidate_dirs]}")
     return sorted(candidate_dirs)
 
@@ -138,52 +129,40 @@ def save_trajectory(frames, output_path, format_type, logger):
         return False
 
 
-def split_dataset(frames, ratios, base_dir, logger):
-    """Split frames into training, validation, and test sets.
+def split_train_test(frames, train_ratio, base_dir, logger):
+    """Split frames into training and test sets.
 
     Args:
         frames (list): List of ASE Atoms objects.
-        ratios (dict): Dictionary with 'train', 'valid', and 'test' ratios
-                      (should sum to 1.0).
+        train_ratio (float): Ratio of frames to use for training (0.0-1.0).
         base_dir (str): Directory to save files.
         logger (logging.Logger): Logger instance.
 
     Returns:
-        bool: True if successful, False otherwise.
+        tuple: (train_path, test_path) if successful, (None, None) otherwise.
     """
     if not frames:
         logger.error("No frames to split")
-        return False
+        return None, None
 
-    total_frames = len(frames)
-    train_size = int(total_frames * ratios['train'])
-    valid_size = int(total_frames * ratios['valid'])
+    train_size = int(len(frames) * train_ratio)
 
-    # Split the dataset
     train_frames = frames[:train_size]
-    valid_frames = frames[train_size:train_size + valid_size]
-    test_frames = frames[train_size + valid_size:]
+    test_frames = frames[train_size:]
 
-    # Prepare output paths
     train_path = os.path.join(base_dir, 'train.xyz')
-    valid_path = os.path.join(base_dir, 'valid.xyz')
     test_path = os.path.join(base_dir, 'test.xyz')
 
-    # Save the datasets
     try:
         write(train_path, train_frames, format='extxyz')
-        write(valid_path, valid_frames, format='extxyz')
         write(test_path, test_frames, format='extxyz')
 
-        # Log dataset information
-        logger.info(f"Training set ({len(train_frames)} frames, {len(train_frames)/total_frames:.1%}): {train_path}")
-        logger.info(f"Validation set ({len(valid_frames)} frames, {len(valid_frames)/total_frames:.1%}): {valid_path}")
-        logger.info(f"Test set ({len(test_frames)} frames, {len(test_frames)/total_frames:.1%}): {test_path}")
-
-        return True
+        logger.info(f"Created training set ({len(train_frames)} frames): {train_path}")
+        logger.info(f"Created test set ({len(test_frames)} frames): {test_path}")
+        return train_path, test_path
     except Exception as e:
-        logger.error(f"Failed to save dataset splits: {e}")
-        return False
+        logger.error(f"Failed to save train/test sets: {e}")
+        return None, None
 
 
 def print_trajectory_info(frames, sample_interval, logger):
@@ -198,9 +177,9 @@ def print_trajectory_info(frames, sample_interval, logger):
         return
 
     total_atoms = len(frames[0])
-    logger.info("Trajectory information:")
-    logger.info(f"  - Total number of frames: {len(frames)}")
-    logger.info(f"  - Number of atoms per frame: {total_atoms}")
+    logger.info(f"Trajectory information:")
+    logger.info(f"  - Total frames: {len(frames)}")
+    logger.info(f"  - Atoms per frame: {total_atoms}")
     logger.info(f"  - Sampling interval: every {sample_interval} steps")
 
 
@@ -212,7 +191,7 @@ def process_trajectories(config):
     2. Extracts trajectory data from each directory
     3. Samples frames at specified intervals
     4. Combines all sampled frames
-    5. Saves the complete trajectory and creates train/validation/test splits
+    5. Saves the complete trajectory and creates train/test splits
 
     Args:
         config (dict): Configuration dictionary containing:
@@ -221,8 +200,6 @@ def process_trajectories(config):
             - output_file (str): Name of output trajectory file
             - sample_interval (int): Frame sampling interval
             - train_ratio (float): Training set ratio
-            - valid_ratio (float): Validation set ratio
-            - test_ratio (float): Test set ratio
 
     Returns:
         bool: True if successful, False otherwise.
@@ -274,29 +251,25 @@ def process_trajectories(config):
             # Print trajectory information
             print_trajectory_info(all_frames, config['sample_interval'], logger)
 
-            # Create dataset splits
-            split_success = split_dataset(
+            # Create train and test sets
+            train_path, test_path = split_train_test(
                 all_frames,
-                {
-                    'train': config['train_ratio'],
-                    'valid': config['valid_ratio'],
-                    'test': config['test_ratio']
-                },
+                config['train_ratio'],
                 config['base_directory'],
                 logger
             )
 
-            return split_success
+            return train_path is not None and test_path is not None
     else:
-        logger.error("No valid frames extracted; no output file generated")
+        logger.error("Could not extract any valid frames, no output file generated")
         return False
 
 
 def main():
     """Main entry point of the program.
-    
+
     Sets up configuration parameters and processes VASP AIMD trajectories
-    for BaZrO3_Y10 calculations with train/validation/test splits.
+    for BaZrO3_Y10 calculations.
     """
     # Configuration
     config = {
@@ -304,9 +277,7 @@ def main():
         'directory_pattern': 'BaZrO3_Y10_candidate*',
         'output_file': 'BaZrO3_Y10_trajectory.xyz',
         'sample_interval': 50,
-        'train_ratio': 0.8,
-        'valid_ratio': 0.1,
-        'test_ratio': 0.1
+        'train_ratio': 0.9
     }
 
     success = process_trajectories(config)

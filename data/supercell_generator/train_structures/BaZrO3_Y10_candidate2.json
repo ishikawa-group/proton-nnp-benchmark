@@ -4,10 +4,10 @@
   "host": "Zr",
   "doping_fraction": 0.1,
   "composition": {
-    "O": 24,
-    "H": 1,
-    "Zr": 7,
     "Ba": 8,
+    "Zr": 7,
+    "H": 1,
+    "O": 24,
     "Y": 1
   },
   "n_atoms": 41,

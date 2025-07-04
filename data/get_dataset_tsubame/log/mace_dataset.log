@@ -1,0 +1,44 @@
+2025-07-04 13:01:35,820 - INFO - Found 9 matching directories: ['750K_aimd', '1250K_aimd', '1100k_aimd', '500K_aimd', '900k_aimd', '700k_aimd', '800k_aimd', '1000K_aimd', '600k_aimd']
+2025-07-04 13:01:35,820 - INFO - Processing directory: 1000K_aimd
+2025-07-04 13:01:35,820 - INFO - Reading /gs/fs/tga-ishikawalab/yang/aimd_cal/1000K_aimd/vasprun.xml
+2025-07-04 13:02:11,899 - INFO - Read 60000 frames from vasprun.xml
+2025-07-04 13:02:11,899 - INFO - Extracted 600/60000 frames from 1000K_aimd (sampling interval: 100)
+2025-07-04 13:02:11,899 - INFO - Processing directory: 1100k_aimd
+2025-07-04 13:02:11,900 - INFO - Reading /gs/fs/tga-ishikawalab/yang/aimd_cal/1100k_aimd/vasprun.xml
+2025-07-04 13:02:51,915 - INFO - Read 60000 frames from vasprun.xml
+2025-07-04 13:02:52,169 - INFO - Extracted 600/60000 frames from 1100k_aimd (sampling interval: 100)
+2025-07-04 13:02:52,169 - INFO - Processing directory: 1250K_aimd
+2025-07-04 13:02:52,170 - INFO - Reading /gs/fs/tga-ishikawalab/yang/aimd_cal/1250K_aimd/vasprun.xml
+2025-07-04 13:03:29,509 - INFO - Read 60000 frames from vasprun.xml
+2025-07-04 13:03:29,780 - INFO - Extracted 600/60000 frames from 1250K_aimd (sampling interval: 100)
+2025-07-04 13:03:29,780 - INFO - Processing directory: 500K_aimd
+2025-07-04 13:03:29,781 - INFO - Reading /gs/fs/tga-ishikawalab/yang/aimd_cal/500K_aimd/vasprun.xml
+2025-07-04 13:04:13,710 - INFO - Read 60000 frames from vasprun.xml
+2025-07-04 13:04:13,977 - INFO - Extracted 600/60000 frames from 500K_aimd (sampling interval: 100)
+2025-07-04 13:04:13,978 - INFO - Processing directory: 600k_aimd
+2025-07-04 13:04:13,979 - INFO - Reading /gs/fs/tga-ishikawalab/yang/aimd_cal/600k_aimd/vasprun.xml
+2025-07-04 13:04:57,191 - INFO - Read 60000 frames from vasprun.xml
+2025-07-04 13:04:57,459 - INFO - Extracted 600/60000 frames from 600k_aimd (sampling interval: 100)
+2025-07-04 13:04:57,459 - INFO - Processing directory: 700k_aimd
+2025-07-04 13:04:57,459 - INFO - Reading /gs/fs/tga-ishikawalab/yang/aimd_cal/700k_aimd/vasprun.xml
+2025-07-04 13:05:36,234 - INFO - Read 60000 frames from vasprun.xml
+2025-07-04 13:05:36,501 - INFO - Extracted 600/60000 frames from 700k_aimd (sampling interval: 100)
+2025-07-04 13:05:36,502 - INFO - Processing directory: 750K_aimd
+2025-07-04 13:05:36,503 - INFO - Reading /gs/fs/tga-ishikawalab/yang/aimd_cal/750K_aimd/vasprun.xml
+2025-07-04 13:06:22,691 - INFO - Read 60000 frames from vasprun.xml
+2025-07-04 13:06:22,961 - INFO - Extracted 600/60000 frames from 750K_aimd (sampling interval: 100)
+2025-07-04 13:06:22,961 - INFO - Processing directory: 800k_aimd
+2025-07-04 13:06:22,962 - INFO - Reading /gs/fs/tga-ishikawalab/yang/aimd_cal/800k_aimd/vasprun.xml
+2025-07-04 13:07:03,927 - INFO - Read 60000 frames from vasprun.xml
+2025-07-04 13:07:04,200 - INFO - Extracted 600/60000 frames from 800k_aimd (sampling interval: 100)
+2025-07-04 13:07:04,201 - INFO - Processing directory: 900k_aimd
+2025-07-04 13:07:04,202 - INFO - Reading /gs/fs/tga-ishikawalab/yang/aimd_cal/900k_aimd/vasprun.xml
+2025-07-04 13:07:44,684 - INFO - Read 60000 frames from vasprun.xml
+2025-07-04 13:07:44,953 - INFO - Extracted 600/60000 frames from 900k_aimd (sampling interval: 100)
+2025-07-04 13:07:46,424 - INFO - Successfully saved 5400 frames to dataset/mace_BaZrO3_Y10_trajectory.xyz
+2025-07-04 13:07:46,424 - INFO - Trajectory information:
+2025-07-04 13:07:46,424 - INFO -   - Total frames: 5400
+2025-07-04 13:07:46,424 - INFO -   - Atoms per frame: 41
+2025-07-04 13:07:46,424 - INFO -   - Sampling interval: every 100 steps
+2025-07-04 13:07:47,524 - INFO - Created training set (4860 frames): /gs/fs/tga-ishikawalab/yang/aimd_cal/train.xyz
+2025-07-04 13:07:47,524 - INFO - Created test set (540 frames): /gs/fs/tga-ishikawalab/yang/aimd_cal/test.xyz
