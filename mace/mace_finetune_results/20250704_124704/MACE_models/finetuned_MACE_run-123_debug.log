@@ -1,0 +1,492 @@
+2025-07-04 12:47:17.033 INFO: ===========VERIFYING SETTINGS===========
+2025-07-04 12:47:17.033 INFO: MACE version: 0.3.13
+2025-07-04 12:47:17.034 DEBUG: Configuration: Namespace(config=None, name='finetuned_MACE', seed=123, work_dir='.', log_dir='./mace_results/20250704_124704/MACE_models', model_dir='./mace_results/20250704_124704/MACE_models', checkpoints_dir='./mace_results/20250704_124704/MACE_models', results_dir='./mace_results/20250704_124704/MACE_models', downloads_dir='./downloads', device='cuda', default_dtype='float64', distributed=False, log_level='INFO', plot=True, plot_frequency=0, error_table='PerAtomRMSE', model='MACE', r_max=5.0, radial_type='bessel', num_radial_basis=8, num_cutoff_basis=5, pair_repulsion=False, distance_transform='None', interaction='RealAgnosticResidualInteractionBlock', interaction_first='RealAgnosticResidualInteractionBlock', max_ell=3, correlation=3, num_interactions=2, MLP_irreps='16x0e', radial_MLP='[64, 64, 64]', hidden_irreps='128x0e + 128x1o', num_channels=128, max_L=1, gate='silu', scaling='rms_forces_scaling', avg_num_neighbors=1, compute_avg_num_neighbors=True, compute_stress=False, compute_forces=True, train_file='data/train.xyz', valid_file=None, valid_fraction=0.1, test_file='data/test.xyz', test_dir=None, multi_processed_test=False, num_workers=0, pin_memory=True, atomic_numbers=None, mean=None, std=None, statistics_file=None, E0s='average', foundation_filter_elements=True, heads=None, multiheads_finetuning=False, foundation_head=None, weight_pt_head=1.0, num_samples_pt=10000, force_mh_ft_lr=False, subselect_pt='random', filter_type_pt='none', pt_train_file=None, pt_valid_file=None, foundation_model_elements=False, keep_isolated_atoms=False, energy_key='energy', forces_key='forces', virials_key='REF_virials', stress_key='REF_stress', dipole_key='dipole', head_key='head', charges_key='REF_charges', skip_evaluate_heads='pt_head', loss='weighted', forces_weight=1.0, swa_forces_weight=100.0, energy_weight=1.0, swa_energy_weight=1000.0, virials_weight=1.0, swa_virials_weight=10.0, stress_weight=1.0, swa_stress_weight=10.0, dipole_weight=1.0, swa_dipole_weight=1.0, config_type_weights='{"Default":1.0}', huber_delta=0.01, optimizer='adam', beta=0.9, batch_size=32, valid_batch_size=10, lr=0.0001, swa_lr=0.001, weight_decay=5e-07, amsgrad=True, scheduler='ReduceLROnPlateau', lr_factor=0.8, scheduler_patience=50, lr_scheduler_gamma=0.9993, swa=False, start_swa=None, lbfgs=False, ema=True, ema_decay=0.99, max_num_epochs=100, patience=2048, foundation_model='mace_pretrain_model/mace-mpa-0-medium.model', foundation_model_readout=True, eval_interval=1, keep_checkpoints=False, save_all_checkpoints=False, restart_latest=True, save_cpu=False, clip_grad=10.0, dry_run=False, enable_cueq=False, wandb=False, wandb_dir=None, wandb_project='', wandb_entity='', wandb_name='', wandb_log_hypers=['num_channels', 'max_L', 'correlation', 'lr', 'swa_lr', 'weight_decay', 'batch_size', 'max_num_epochs', 'start_swa', 'energy_weight', 'forces_weight'], key_specification=KeySpecification(info_keys={'energy': 'energy', 'stress': 'REF_stress', 'virials': 'REF_virials', 'dipole': 'dipole', 'head': 'head'}, arrays_keys={'forces': 'forces', 'charges': 'REF_charges'}))
+2025-07-04 12:47:18.022 INFO: CUDA version: 12.6, CUDA device: 0
+2025-07-04 12:47:18.119 DEBUG: Popen(['git', 'version'], cwd=/gs/fs/tga-ishikawalab/yang/nnp/mace, stdin=None, shell=False, universal_newlines=False)
+2025-07-04 12:47:18.124 DEBUG: Popen(['git', 'version'], cwd=/gs/fs/tga-ishikawalab/yang/nnp/mace, stdin=None, shell=False, universal_newlines=False)
+2025-07-04 12:47:18.131 DEBUG: Error accessing Git repository: /gs/fs/tga-ishikawalab/yang/nnp/mace
+2025-07-04 12:47:19.317 INFO: Using foundation model mace_pretrain_model/mace-mpa-0-medium.model as initial checkpoint.
+2025-07-04 12:47:19.324 WARNING: Using multiheads finetuning with a foundation model that is not a Materials Project model, need to provied a path to a pretraining file with --pt_train_file.
+2025-07-04 12:47:19.324 INFO: ===========LOADING INPUT DATA===========
+2025-07-04 12:47:19.324 INFO: Using heads: ['Default']
+2025-07-04 12:47:19.324 INFO: Using the key specifications to parse data:
+2025-07-04 12:47:19.324 INFO: Default: KeySpecification(info_keys={'energy': 'energy', 'stress': 'REF_stress', 'virials': 'REF_virials', 'dipole': 'dipole', 'head': 'head'}, arrays_keys={'forces': 'forces', 'charges': 'REF_charges'})
+2025-07-04 12:47:19.324 INFO: =============    Processing head Default     ===========
+2025-07-04 12:47:19.325 DEBUG: Loading training file: data/train.xyz
+2025-07-04 12:47:22.420 WARNING: Since ASE version 3.23.0b1, using energy_key 'energy' is no longer safe when communicating between MACE and ASE. We recommend using a different key, rewriting 'energy' to 'REF_energy'. You need to use --energy_key='REF_energy' to specify the chosen key name.
+2025-07-04 12:47:22.780 WARNING: Since ASE version 3.23.0b1, using forces_key 'forces' is no longer safe when communicating between MACE and ASE. We recommend using a different key, rewriting 'forces' to 'REF_forces'. You need to use --forces_key='REF_forces' to specify the chosen key name.
+2025-07-04 12:47:23.256 INFO: Training set 1/1 [energy: 4860, stress: 0, virials: 0, dipole components: 0, head: 4860, forces: 4860, charges: 0]
+2025-07-04 12:47:23.271 INFO: Total Training set [energy: 4860, stress: 0, virials: 0, dipole components: 0, head: 4860, forces: 4860, charges: 0]
+2025-07-04 12:47:23.271 INFO: No validation set provided, splitting training data instead.
+2025-07-04 12:47:23.273 INFO: Using random 10% of training set for validation with indices saved in: ./valid_indices_123.txt
+2025-07-04 12:47:23.288 INFO: Random Split Training set [energy: 4374, stress: 0, virials: 0, dipole components: 0, head: 4374, forces: 4374, charges: 0]
+2025-07-04 12:47:23.290 INFO: Random Split Validation set [energy: 486, stress: 0, virials: 0, dipole components: 0, head: 486, forces: 486, charges: 0]
+2025-07-04 12:47:23.442 INFO: Test set 1/1 [energy: 0, stress: 0, virials: 0, dipole components: 0, head: 540, forces: 0, charges: 0]
+2025-07-04 12:47:23.444 INFO: Total Test set [energy: 0, stress: 0, virials: 0, dipole components: 0, head: 540, forces: 0, charges: 0]
+2025-07-04 12:47:23.444 INFO: Total number of configurations: train=4374, valid=486, tests=[Default_Default: 540],
+2025-07-04 12:47:23.466 INFO: Atomic Numbers used: [1, 8, 39, 40, 56]
+2025-07-04 12:47:23.466 INFO: Isolated Atomic Energies (E0s) not in training file, using command line argument
+2025-07-04 12:47:23.466 INFO: Computing average Atomic Energies using least squares regression
+2025-07-04 12:47:23.512 INFO: Atomic Energies used (z: eV) for head Default: {1: -0.47182892558281925, 8: -11.323894213987797, 39: -0.47182892558282236, 40: -3.302802479079704, 56: -3.774631404662579}
+2025-07-04 12:47:23.512 INFO: Processing datasets for head 'Default'
+2025-07-04 12:47:29.180 DEBUG: Successfully loaded dataset from ASE files: ['data/train.xyz']
+2025-07-04 12:47:29.180 INFO: Combining 1 list datasets for head 'Default'
+2025-07-04 12:47:29.790 INFO: Head 'Default' training dataset size: 4374
+2025-07-04 12:47:29.791 INFO: Computing average number of neighbors
+2025-07-04 12:47:30.686 INFO: Average number of neighbors: 60.70192566355811
+2025-07-04 12:47:30.686 INFO: During training the following quantities will be reported: energy, forces
+2025-07-04 12:47:30.686 INFO: ===========MODEL DETAILS===========
+2025-07-04 12:47:31.481 INFO: Loading FOUNDATION model
+2025-07-04 12:47:31.481 INFO: Using filtered elements: [1, 8, 39, 40, 56]
+2025-07-04 12:47:31.481 INFO: Model configuration extracted from foundation model
+2025-07-04 12:47:31.482 INFO: Using universal loss function for fine-tuning
+2025-07-04 12:47:31.482 INFO: Message passing with hidden irreps 128x0e+128x1o)
+2025-07-04 12:47:31.482 INFO: 2 layers, each with correlation order: 3 (body order: 4) and spherical harmonics up to: l=3
+2025-07-04 12:47:31.482 INFO: Radial cutoff: 6.0 A (total receptive field for each atom: 12.0 A)
+2025-07-04 12:47:31.482 INFO: Distance transform for radial basis functions: Agnesi
+2025-07-04 12:47:32.537 DEBUG: ScaleShiftMACE(
+  (node_embedding): LinearNodeEmbeddingBlock(
+    (linear): Linear(5x0e -> 128x0e | 640 weights)
+  )
+  (radial_embedding): RadialEmbeddingBlock(
+    (bessel_fn): BesselBasis(r_max=6.0, num_basis=10, trainable=True)
+    (distance_transform): AgnesiTransform(a=1.0805, q=0.9183, p=4.5791)
+    (cutoff_fn): PolynomialCutoff(p=5, r_max=6.0)
+  )
+  (pair_repulsion_fn): ZBLBasis(c=tensor([0.1818, 0.5099, 0.2802, 0.0282], device='cuda:0'))
+  (spherical_harmonics): SphericalHarmonics()
+  (atomic_energies_fn): AtomicEnergiesBlock(energies=[[-0.4718, -11.3239, -0.4718, -3.3028, -3.7746]])
+  (interactions): ModuleList(
+    (0): RealAgnosticDensityInteractionBlock(
+      (linear_up): Linear(128x0e -> 128x0e | 16384 weights)
+      (conv_tp): TensorProduct(128x0e x 1x0e+1x1o+1x2e+1x3o -> 128x0e+128x1o+128x2e+128x3o | 512 paths | 512 weights)
+      (conv_tp_weights): FullyConnectedNet[10, 64, 64, 64, 512]
+      (linear): Linear(128x0e+128x1o+128x2e+128x3o -> 128x0e+128x1o+128x2e+128x3o | 65536 weights)
+      (skip_tp): FullyConnectedTensorProduct(128x0e+128x1o+128x2e+128x3o x 5x0e -> 128x0e+128x1o+128x2e+128x3o | 327680 paths | 327680 weights)
+      (density_fn): FullyConnectedNet[10, 1]
+      (reshape): reshape_irreps()
+    )
+    (1): RealAgnosticDensityResidualInteractionBlock(
+      (linear_up): Linear(128x0e+128x1o -> 128x0e+128x1o | 32768 weights)
+      (conv_tp): TensorProduct(128x0e+128x1o x 1x0e+1x1o+1x2e+1x3o -> 256x0e+384x1o+384x2e+256x3o | 1280 paths | 1280 weights)
+      (conv_tp_weights): FullyConnectedNet[10, 64, 64, 64, 1280]
+      (linear): Linear(128x0e+128x0e+128x1o+128x1o+128x1o+128x2e+128x2e+128x2e+128x3o+128x3o -> 128x0e+128x1o+128x2e+128x3o | 163840 weights)
+      (skip_tp): FullyConnectedTensorProduct(128x0e+128x1o x 5x0e -> 128x0e | 81920 paths | 81920 weights)
+      (density_fn): FullyConnectedNet[10, 1]
+      (reshape): reshape_irreps()
+    )
+  )
+  (products): ModuleList(
+    (0): EquivariantProductBasisBlock(
+      (symmetric_contractions): SymmetricContraction(
+        (contractions): ModuleList(
+          (0): Contraction(
+            (contractions_weighting): ModuleList(
+              (0-1): 2 x GraphModule()
+            )
+            (contractions_features): ModuleList(
+              (0-1): 2 x GraphModule()
+            )
+            (weights): ParameterList(
+                (0): Parameter containing: [torch.float64 of size 5x4x128 (cuda:0)]
+                (1): Parameter containing: [torch.float64 of size 5x1x128 (cuda:0)]
+            )
+            (graph_opt_main): GraphModule()
+          )
+          (1): Contraction(
+            (contractions_weighting): ModuleList(
+              (0-1): 2 x GraphModule()
+            )
+            (contractions_features): ModuleList(
+              (0-1): 2 x GraphModule()
+            )
+            (weights): ParameterList(
+                (0): Parameter containing: [torch.float64 of size 5x6x128 (cuda:0)]
+                (1): Parameter containing: [torch.float64 of size 5x1x128 (cuda:0)]
+            )
+            (graph_opt_main): GraphModule()
+          )
+        )
+      )
+      (linear): Linear(128x0e+128x1o -> 128x0e+128x1o | 32768 weights)
+    )
+    (1): EquivariantProductBasisBlock(
+      (symmetric_contractions): SymmetricContraction(
+        (contractions): ModuleList(
+          (0): Contraction(
+            (contractions_weighting): ModuleList(
+              (0-1): 2 x GraphModule()
+            )
+            (contractions_features): ModuleList(
+              (0-1): 2 x GraphModule()
+            )
+            (weights): ParameterList(
+                (0): Parameter containing: [torch.float64 of size 5x4x128 (cuda:0)]
+                (1): Parameter containing: [torch.float64 of size 5x1x128 (cuda:0)]
+            )
+            (graph_opt_main): GraphModule()
+          )
+        )
+      )
+      (linear): Linear(128x0e -> 128x0e | 16384 weights)
+    )
+  )
+  (readouts): ModuleList(
+    (0): LinearReadoutBlock(
+      (linear): Linear(128x0e+128x1o -> 1x0e | 128 weights)
+    )
+    (1): NonLinearReadoutBlock(
+      (linear_1): Linear(128x0e -> 16x0e | 2048 weights)
+      (non_linearity): Activation [x] (16x0e -> 16x0e)
+      (linear_2): Linear(16x0e -> 1x0e | 16 weights)
+    )
+  )
+  (scale_shift): ScaleShiftBlock(scale=0.7736, shift=0.0000)
+)
+2025-07-04 12:47:32.656 INFO: Total number of parameters: 945454
+2025-07-04 12:47:32.656 INFO: 
+2025-07-04 12:47:32.656 INFO: ===========OPTIMIZER INFORMATION===========
+2025-07-04 12:47:32.656 INFO: Using ADAM as parameter optimizer
+2025-07-04 12:47:32.656 INFO: Batch size: 32
+2025-07-04 12:47:32.656 INFO: Using Exponential Moving Average with decay: 0.99
+2025-07-04 12:47:32.656 INFO: Number of gradient updates: 13668
+2025-07-04 12:47:32.656 INFO: Learning rate: 0.0001, weight decay: 5e-07
+2025-07-04 12:47:32.656 INFO: WeightedEnergyForcesLoss(energy_weight=1.000, forces_weight=1.000)
+2025-07-04 12:47:32.658 WARNING: Cannot find checkpoint with tag 'finetuned_MACE_run-123' in './mace_results/20250704_124704/MACE_models'
+2025-07-04 12:47:32.659 INFO: Using gradient clipping with tolerance=10.000
+2025-07-04 12:47:32.659 INFO: 
+2025-07-04 12:47:32.659 INFO: ===========TRAINING===========
+2025-07-04 12:47:32.659 INFO: Started training, reporting errors on validation set
+2025-07-04 12:47:32.659 INFO: Loss metrics on validation set
+2025-07-04 12:47:37.326 INFO: Initial: head: Default, loss=4.33184795, RMSE_E_per_atom= 6543.53 meV, RMSE_F=  383.44 meV / A
+2025-07-04 12:48:27.080 INFO: Epoch 0: head: Default, loss=0.03113892, RMSE_E_per_atom=  187.66 meV, RMSE_F=  523.22 meV / A
+2025-07-04 12:48:27.082 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-0.pt
+2025-07-04 12:49:14.254 INFO: Epoch 1: head: Default, loss=0.00477836, RMSE_E_per_atom=   10.92 meV, RMSE_F=  217.44 meV / A
+2025-07-04 12:49:14.255 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-0.pt
+2025-07-04 12:49:14.264 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-1.pt
+2025-07-04 12:50:01.270 INFO: Epoch 2: head: Default, loss=0.00282881, RMSE_E_per_atom=    6.61 meV, RMSE_F=  167.39 meV / A
+2025-07-04 12:50:01.272 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-1.pt
+2025-07-04 12:50:01.280 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-2.pt
+2025-07-04 12:50:48.315 INFO: Epoch 3: head: Default, loss=0.00205597, RMSE_E_per_atom=    5.11 meV, RMSE_F=  142.73 meV / A
+2025-07-04 12:50:48.316 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-2.pt
+2025-07-04 12:50:48.324 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-3.pt
+2025-07-04 12:51:35.338 INFO: Epoch 4: head: Default, loss=0.00164407, RMSE_E_per_atom=    4.25 meV, RMSE_F=  127.65 meV / A
+2025-07-04 12:51:35.340 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-3.pt
+2025-07-04 12:51:35.348 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-4.pt
+2025-07-04 12:52:22.351 INFO: Epoch 5: head: Default, loss=0.00139049, RMSE_E_per_atom=    3.67 meV, RMSE_F=  117.40 meV / A
+2025-07-04 12:52:22.353 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-4.pt
+2025-07-04 12:52:22.361 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-5.pt
+2025-07-04 12:53:09.358 INFO: Epoch 6: head: Default, loss=0.00121375, RMSE_E_per_atom=    3.30 meV, RMSE_F=  109.69 meV / A
+2025-07-04 12:53:09.360 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-5.pt
+2025-07-04 12:53:09.368 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-6.pt
+2025-07-04 12:53:56.333 INFO: Epoch 7: head: Default, loss=0.00107852, RMSE_E_per_atom=    3.01 meV, RMSE_F=  103.40 meV / A
+2025-07-04 12:53:56.334 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-6.pt
+2025-07-04 12:53:56.342 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-7.pt
+2025-07-04 12:54:43.319 INFO: Epoch 8: head: Default, loss=0.00097429, RMSE_E_per_atom=    2.72 meV, RMSE_F=   98.28 meV / A
+2025-07-04 12:54:43.320 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-7.pt
+2025-07-04 12:54:43.329 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-8.pt
+2025-07-04 12:55:30.281 INFO: Epoch 9: head: Default, loss=0.00089267, RMSE_E_per_atom=    2.50 meV, RMSE_F=   94.07 meV / A
+2025-07-04 12:55:30.282 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-8.pt
+2025-07-04 12:55:30.290 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-9.pt
+2025-07-04 12:56:17.238 INFO: Epoch 10: head: Default, loss=0.00082705, RMSE_E_per_atom=    2.32 meV, RMSE_F=   90.55 meV / A
+2025-07-04 12:56:17.240 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-9.pt
+2025-07-04 12:56:17.248 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-10.pt
+2025-07-04 12:57:04.211 INFO: Epoch 11: head: Default, loss=0.00077315, RMSE_E_per_atom=    2.18 meV, RMSE_F=   87.55 meV / A
+2025-07-04 12:57:04.212 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-10.pt
+2025-07-04 12:57:04.220 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-11.pt
+2025-07-04 12:57:51.366 INFO: Epoch 12: head: Default, loss=0.00072779, RMSE_E_per_atom=    2.05 meV, RMSE_F=   84.94 meV / A
+2025-07-04 12:57:51.368 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-11.pt
+2025-07-04 12:57:51.376 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-12.pt
+2025-07-04 12:58:38.396 INFO: Epoch 13: head: Default, loss=0.00068912, RMSE_E_per_atom=    1.95 meV, RMSE_F=   82.66 meV / A
+2025-07-04 12:58:38.397 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-12.pt
+2025-07-04 12:58:38.406 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-13.pt
+2025-07-04 12:59:25.491 INFO: Epoch 14: head: Default, loss=0.00065569, RMSE_E_per_atom=    1.87 meV, RMSE_F=   80.63 meV / A
+2025-07-04 12:59:25.492 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-13.pt
+2025-07-04 12:59:25.501 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-14.pt
+2025-07-04 13:00:12.522 INFO: Epoch 15: head: Default, loss=0.00062649, RMSE_E_per_atom=    1.77 meV, RMSE_F=   78.81 meV / A
+2025-07-04 13:00:12.523 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-14.pt
+2025-07-04 13:00:12.532 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-15.pt
+2025-07-04 13:00:59.601 INFO: Epoch 16: head: Default, loss=0.00060064, RMSE_E_per_atom=    1.71 meV, RMSE_F=   77.17 meV / A
+2025-07-04 13:00:59.602 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-15.pt
+2025-07-04 13:00:59.611 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-16.pt
+2025-07-04 13:01:46.627 INFO: Epoch 17: head: Default, loss=0.00057760, RMSE_E_per_atom=    1.64 meV, RMSE_F=   75.68 meV / A
+2025-07-04 13:01:46.629 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-16.pt
+2025-07-04 13:01:46.637 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-17.pt
+2025-07-04 13:02:33.652 INFO: Epoch 18: head: Default, loss=0.00055697, RMSE_E_per_atom=    1.59 meV, RMSE_F=   74.31 meV / A
+2025-07-04 13:02:33.653 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-17.pt
+2025-07-04 13:02:33.662 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-18.pt
+2025-07-04 13:03:20.635 INFO: Epoch 19: head: Default, loss=0.00053839, RMSE_E_per_atom=    1.54 meV, RMSE_F=   73.06 meV / A
+2025-07-04 13:03:20.636 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-18.pt
+2025-07-04 13:03:20.645 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-19.pt
+2025-07-04 13:04:07.628 INFO: Epoch 20: head: Default, loss=0.00052142, RMSE_E_per_atom=    1.49 meV, RMSE_F=   71.90 meV / A
+2025-07-04 13:04:07.629 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-19.pt
+2025-07-04 13:04:07.638 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-20.pt
+2025-07-04 13:04:54.607 INFO: Epoch 21: head: Default, loss=0.00050600, RMSE_E_per_atom=    1.44 meV, RMSE_F=   70.83 meV / A
+2025-07-04 13:04:54.609 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-20.pt
+2025-07-04 13:04:54.617 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-21.pt
+2025-07-04 13:05:41.646 INFO: Epoch 22: head: Default, loss=0.00049186, RMSE_E_per_atom=    1.42 meV, RMSE_F=   69.84 meV / A
+2025-07-04 13:05:41.647 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-21.pt
+2025-07-04 13:05:41.656 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-22.pt
+2025-07-04 13:06:28.620 INFO: Epoch 23: head: Default, loss=0.00047888, RMSE_E_per_atom=    1.38 meV, RMSE_F=   68.91 meV / A
+2025-07-04 13:06:28.621 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-22.pt
+2025-07-04 13:06:28.630 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-23.pt
+2025-07-04 13:07:15.590 INFO: Epoch 24: head: Default, loss=0.00046698, RMSE_E_per_atom=    1.35 meV, RMSE_F=   68.05 meV / A
+2025-07-04 13:07:15.591 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-23.pt
+2025-07-04 13:07:15.600 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-24.pt
+2025-07-04 13:08:02.562 INFO: Epoch 25: head: Default, loss=0.00045585, RMSE_E_per_atom=    1.32 meV, RMSE_F=   67.23 meV / A
+2025-07-04 13:08:02.563 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-24.pt
+2025-07-04 13:08:02.572 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-25.pt
+2025-07-04 13:08:49.536 INFO: Epoch 26: head: Default, loss=0.00044560, RMSE_E_per_atom=    1.30 meV, RMSE_F=   66.47 meV / A
+2025-07-04 13:08:49.538 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-25.pt
+2025-07-04 13:08:49.546 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-26.pt
+2025-07-04 13:09:36.507 INFO: Epoch 27: head: Default, loss=0.00043599, RMSE_E_per_atom=    1.27 meV, RMSE_F=   65.75 meV / A
+2025-07-04 13:09:36.508 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-26.pt
+2025-07-04 13:09:36.517 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-27.pt
+2025-07-04 13:10:23.488 INFO: Epoch 28: head: Default, loss=0.00042701, RMSE_E_per_atom=    1.25 meV, RMSE_F=   65.07 meV / A
+2025-07-04 13:10:23.489 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-27.pt
+2025-07-04 13:10:23.498 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-28.pt
+2025-07-04 13:11:10.480 INFO: Epoch 29: head: Default, loss=0.00041871, RMSE_E_per_atom=    1.23 meV, RMSE_F=   64.44 meV / A
+2025-07-04 13:11:10.481 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-28.pt
+2025-07-04 13:11:10.490 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-29.pt
+2025-07-04 13:11:57.556 INFO: Epoch 30: head: Default, loss=0.00041088, RMSE_E_per_atom=    1.21 meV, RMSE_F=   63.83 meV / A
+2025-07-04 13:11:57.557 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-29.pt
+2025-07-04 13:11:57.566 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-30.pt
+2025-07-04 13:12:44.802 INFO: Epoch 31: head: Default, loss=0.00040351, RMSE_E_per_atom=    1.19 meV, RMSE_F=   63.26 meV / A
+2025-07-04 13:12:44.804 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-30.pt
+2025-07-04 13:12:44.812 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-31.pt
+2025-07-04 13:13:31.924 INFO: Epoch 32: head: Default, loss=0.00039655, RMSE_E_per_atom=    1.17 meV, RMSE_F=   62.71 meV / A
+2025-07-04 13:13:31.925 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-31.pt
+2025-07-04 13:13:31.934 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-32.pt
+2025-07-04 13:14:18.981 INFO: Epoch 33: head: Default, loss=0.00038997, RMSE_E_per_atom=    1.16 meV, RMSE_F=   62.18 meV / A
+2025-07-04 13:14:18.982 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-32.pt
+2025-07-04 13:14:18.991 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-33.pt
+2025-07-04 13:15:06.040 INFO: Epoch 34: head: Default, loss=0.00038377, RMSE_E_per_atom=    1.14 meV, RMSE_F=   61.69 meV / A
+2025-07-04 13:15:06.041 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-33.pt
+2025-07-04 13:15:06.051 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-34.pt
+2025-07-04 13:15:53.103 INFO: Epoch 35: head: Default, loss=0.00037798, RMSE_E_per_atom=    1.13 meV, RMSE_F=   61.22 meV / A
+2025-07-04 13:15:53.105 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-34.pt
+2025-07-04 13:15:53.113 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-35.pt
+2025-07-04 13:16:40.146 INFO: Epoch 36: head: Default, loss=0.00037238, RMSE_E_per_atom=    1.12 meV, RMSE_F=   60.77 meV / A
+2025-07-04 13:16:40.147 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-35.pt
+2025-07-04 13:16:40.156 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-36.pt
+2025-07-04 13:17:27.882 INFO: Epoch 37: head: Default, loss=0.00036714, RMSE_E_per_atom=    1.11 meV, RMSE_F=   60.34 meV / A
+2025-07-04 13:17:27.884 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-36.pt
+2025-07-04 13:17:27.906 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-37.pt
+2025-07-04 13:18:15.030 INFO: Epoch 38: head: Default, loss=0.00036209, RMSE_E_per_atom=    1.10 meV, RMSE_F=   59.92 meV / A
+2025-07-04 13:18:15.032 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-37.pt
+2025-07-04 13:18:15.040 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-38.pt
+2025-07-04 13:19:02.062 INFO: Epoch 39: head: Default, loss=0.00035730, RMSE_E_per_atom=    1.09 meV, RMSE_F=   59.52 meV / A
+2025-07-04 13:19:02.063 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-38.pt
+2025-07-04 13:19:02.073 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-39.pt
+2025-07-04 13:19:49.091 INFO: Epoch 40: head: Default, loss=0.00035276, RMSE_E_per_atom=    1.07 meV, RMSE_F=   59.14 meV / A
+2025-07-04 13:19:49.092 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-39.pt
+2025-07-04 13:19:49.101 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-40.pt
+2025-07-04 13:20:36.176 INFO: Epoch 41: head: Default, loss=0.00034838, RMSE_E_per_atom=    1.07 meV, RMSE_F=   58.77 meV / A
+2025-07-04 13:20:36.178 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-40.pt
+2025-07-04 13:20:36.186 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-41.pt
+2025-07-04 13:21:23.268 INFO: Epoch 42: head: Default, loss=0.00034425, RMSE_E_per_atom=    1.06 meV, RMSE_F=   58.42 meV / A
+2025-07-04 13:21:23.269 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-41.pt
+2025-07-04 13:21:23.278 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-42.pt
+2025-07-04 13:22:10.277 INFO: Epoch 43: head: Default, loss=0.00034028, RMSE_E_per_atom=    1.05 meV, RMSE_F=   58.09 meV / A
+2025-07-04 13:22:10.278 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-42.pt
+2025-07-04 13:22:10.287 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-43.pt
+2025-07-04 13:22:57.293 INFO: Epoch 44: head: Default, loss=0.00033647, RMSE_E_per_atom=    1.04 meV, RMSE_F=   57.76 meV / A
+2025-07-04 13:22:57.294 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-43.pt
+2025-07-04 13:22:57.303 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-44.pt
+2025-07-04 13:23:44.276 INFO: Epoch 45: head: Default, loss=0.00033273, RMSE_E_per_atom=    1.03 meV, RMSE_F=   57.44 meV / A
+2025-07-04 13:23:44.278 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-44.pt
+2025-07-04 13:23:44.287 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-45.pt
+2025-07-04 13:24:31.315 INFO: Epoch 46: head: Default, loss=0.00032924, RMSE_E_per_atom=    1.02 meV, RMSE_F=   57.14 meV / A
+2025-07-04 13:24:31.316 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-45.pt
+2025-07-04 13:24:31.325 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-46.pt
+2025-07-04 13:25:18.406 INFO: Epoch 47: head: Default, loss=0.00032587, RMSE_E_per_atom=    1.02 meV, RMSE_F=   56.84 meV / A
+2025-07-04 13:25:18.407 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-46.pt
+2025-07-04 13:25:18.416 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-47.pt
+2025-07-04 13:26:05.480 INFO: Epoch 48: head: Default, loss=0.00032267, RMSE_E_per_atom=    1.01 meV, RMSE_F=   56.56 meV / A
+2025-07-04 13:26:05.481 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-47.pt
+2025-07-04 13:26:05.490 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-48.pt
+2025-07-04 13:26:52.556 INFO: Epoch 49: head: Default, loss=0.00031954, RMSE_E_per_atom=    1.00 meV, RMSE_F=   56.29 meV / A
+2025-07-04 13:26:52.557 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-48.pt
+2025-07-04 13:26:52.566 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-49.pt
+2025-07-04 13:27:39.646 INFO: Epoch 50: head: Default, loss=0.00031655, RMSE_E_per_atom=    0.99 meV, RMSE_F=   56.02 meV / A
+2025-07-04 13:27:39.647 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-49.pt
+2025-07-04 13:27:39.657 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-50.pt
+2025-07-04 13:28:26.738 INFO: Epoch 51: head: Default, loss=0.00031359, RMSE_E_per_atom=    0.99 meV, RMSE_F=   55.76 meV / A
+2025-07-04 13:28:26.739 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-50.pt
+2025-07-04 13:28:26.748 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-51.pt
+2025-07-04 13:29:13.822 INFO: Epoch 52: head: Default, loss=0.00031084, RMSE_E_per_atom=    0.98 meV, RMSE_F=   55.52 meV / A
+2025-07-04 13:29:13.824 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-51.pt
+2025-07-04 13:29:13.833 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-52.pt
+2025-07-04 13:30:00.897 INFO: Epoch 53: head: Default, loss=0.00030810, RMSE_E_per_atom=    0.98 meV, RMSE_F=   55.27 meV / A
+2025-07-04 13:30:00.899 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-52.pt
+2025-07-04 13:30:00.908 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-53.pt
+2025-07-04 13:30:47.969 INFO: Epoch 54: head: Default, loss=0.00030549, RMSE_E_per_atom=    0.97 meV, RMSE_F=   55.04 meV / A
+2025-07-04 13:30:47.970 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-53.pt
+2025-07-04 13:30:47.980 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-54.pt
+2025-07-04 13:31:35.036 INFO: Epoch 55: head: Default, loss=0.00030296, RMSE_E_per_atom=    0.96 meV, RMSE_F=   54.81 meV / A
+2025-07-04 13:31:35.038 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-54.pt
+2025-07-04 13:31:35.047 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-55.pt
+2025-07-04 13:32:22.179 INFO: Epoch 56: head: Default, loss=0.00030050, RMSE_E_per_atom=    0.96 meV, RMSE_F=   54.58 meV / A
+2025-07-04 13:32:22.180 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-55.pt
+2025-07-04 13:32:22.189 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-56.pt
+2025-07-04 13:33:09.363 INFO: Epoch 57: head: Default, loss=0.00029815, RMSE_E_per_atom=    0.95 meV, RMSE_F=   54.37 meV / A
+2025-07-04 13:33:09.365 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-56.pt
+2025-07-04 13:33:09.374 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-57.pt
+2025-07-04 13:33:56.570 INFO: Epoch 58: head: Default, loss=0.00029584, RMSE_E_per_atom=    0.95 meV, RMSE_F=   54.16 meV / A
+2025-07-04 13:33:56.572 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-57.pt
+2025-07-04 13:33:56.581 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-58.pt
+2025-07-04 13:34:43.705 INFO: Epoch 59: head: Default, loss=0.00029366, RMSE_E_per_atom=    0.95 meV, RMSE_F=   53.96 meV / A
+2025-07-04 13:34:43.707 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-58.pt
+2025-07-04 13:34:43.716 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-59.pt
+2025-07-04 13:35:30.925 INFO: Epoch 60: head: Default, loss=0.00029148, RMSE_E_per_atom=    0.94 meV, RMSE_F=   53.76 meV / A
+2025-07-04 13:35:30.927 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-59.pt
+2025-07-04 13:35:30.936 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-60.pt
+2025-07-04 13:36:18.163 INFO: Epoch 61: head: Default, loss=0.00028936, RMSE_E_per_atom=    0.93 meV, RMSE_F=   53.56 meV / A
+2025-07-04 13:36:18.164 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-60.pt
+2025-07-04 13:36:18.173 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-61.pt
+2025-07-04 13:37:05.411 INFO: Epoch 62: head: Default, loss=0.00028736, RMSE_E_per_atom=    0.93 meV, RMSE_F=   53.38 meV / A
+2025-07-04 13:37:05.412 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-61.pt
+2025-07-04 13:37:05.421 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-62.pt
+2025-07-04 13:37:52.489 INFO: Epoch 63: head: Default, loss=0.00028543, RMSE_E_per_atom=    0.93 meV, RMSE_F=   53.20 meV / A
+2025-07-04 13:37:52.490 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-62.pt
+2025-07-04 13:37:52.499 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-63.pt
+2025-07-04 13:38:39.609 INFO: Epoch 64: head: Default, loss=0.00028348, RMSE_E_per_atom=    0.92 meV, RMSE_F=   53.01 meV / A
+2025-07-04 13:38:39.610 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-63.pt
+2025-07-04 13:38:39.619 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-64.pt
+2025-07-04 13:39:26.785 INFO: Epoch 65: head: Default, loss=0.00028156, RMSE_E_per_atom=    0.92 meV, RMSE_F=   52.83 meV / A
+2025-07-04 13:39:26.787 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-64.pt
+2025-07-04 13:39:26.796 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-65.pt
+2025-07-04 13:40:13.757 INFO: Epoch 66: head: Default, loss=0.00027978, RMSE_E_per_atom=    0.92 meV, RMSE_F=   52.67 meV / A
+2025-07-04 13:40:13.758 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-65.pt
+2025-07-04 13:40:13.768 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-66.pt
+2025-07-04 13:41:00.840 INFO: Epoch 67: head: Default, loss=0.00027803, RMSE_E_per_atom=    0.91 meV, RMSE_F=   52.50 meV / A
+2025-07-04 13:41:00.841 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-66.pt
+2025-07-04 13:41:00.850 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-67.pt
+2025-07-04 13:41:47.894 INFO: Epoch 68: head: Default, loss=0.00027628, RMSE_E_per_atom=    0.91 meV, RMSE_F=   52.34 meV / A
+2025-07-04 13:41:47.896 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-67.pt
+2025-07-04 13:41:47.905 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-68.pt
+2025-07-04 13:42:35.017 INFO: Epoch 69: head: Default, loss=0.00027459, RMSE_E_per_atom=    0.90 meV, RMSE_F=   52.18 meV / A
+2025-07-04 13:42:35.018 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-68.pt
+2025-07-04 13:42:35.027 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-69.pt
+2025-07-04 13:43:22.101 INFO: Epoch 70: head: Default, loss=0.00027296, RMSE_E_per_atom=    0.90 meV, RMSE_F=   52.02 meV / A
+2025-07-04 13:43:22.102 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-69.pt
+2025-07-04 13:43:22.111 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-70.pt
+2025-07-04 13:44:09.365 INFO: Epoch 71: head: Default, loss=0.00027135, RMSE_E_per_atom=    0.90 meV, RMSE_F=   51.87 meV / A
+2025-07-04 13:44:09.367 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-70.pt
+2025-07-04 13:44:09.376 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-71.pt
+2025-07-04 13:44:56.522 INFO: Epoch 72: head: Default, loss=0.00026983, RMSE_E_per_atom=    0.89 meV, RMSE_F=   51.72 meV / A
+2025-07-04 13:44:56.523 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-71.pt
+2025-07-04 13:44:56.533 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-72.pt
+2025-07-04 13:45:43.575 INFO: Epoch 73: head: Default, loss=0.00026832, RMSE_E_per_atom=    0.89 meV, RMSE_F=   51.58 meV / A
+2025-07-04 13:45:43.576 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-72.pt
+2025-07-04 13:45:43.585 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-73.pt
+2025-07-04 13:46:30.784 INFO: Epoch 74: head: Default, loss=0.00026686, RMSE_E_per_atom=    0.89 meV, RMSE_F=   51.44 meV / A
+2025-07-04 13:46:30.785 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-73.pt
+2025-07-04 13:46:30.794 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-74.pt
+2025-07-04 13:47:18.570 INFO: Epoch 75: head: Default, loss=0.00026537, RMSE_E_per_atom=    0.88 meV, RMSE_F=   51.29 meV / A
+2025-07-04 13:47:18.571 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-74.pt
+2025-07-04 13:47:18.581 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-75.pt
+2025-07-04 13:48:06.045 INFO: Epoch 76: head: Default, loss=0.00026397, RMSE_E_per_atom=    0.88 meV, RMSE_F=   51.16 meV / A
+2025-07-04 13:48:06.047 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-75.pt
+2025-07-04 13:48:06.056 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-76.pt
+2025-07-04 13:48:53.146 INFO: Epoch 77: head: Default, loss=0.00026256, RMSE_E_per_atom=    0.88 meV, RMSE_F=   51.02 meV / A
+2025-07-04 13:48:53.147 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-76.pt
+2025-07-04 13:48:53.156 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-77.pt
+2025-07-04 13:49:40.297 INFO: Epoch 78: head: Default, loss=0.00026121, RMSE_E_per_atom=    0.87 meV, RMSE_F=   50.89 meV / A
+2025-07-04 13:49:40.299 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-77.pt
+2025-07-04 13:49:40.308 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-78.pt
+2025-07-04 13:50:27.364 INFO: Epoch 79: head: Default, loss=0.00025987, RMSE_E_per_atom=    0.87 meV, RMSE_F=   50.76 meV / A
+2025-07-04 13:50:27.365 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-78.pt
+2025-07-04 13:50:27.374 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-79.pt
+2025-07-04 13:51:14.511 INFO: Epoch 80: head: Default, loss=0.00025860, RMSE_E_per_atom=    0.87 meV, RMSE_F=   50.63 meV / A
+2025-07-04 13:51:14.512 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-79.pt
+2025-07-04 13:51:14.521 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-80.pt
+2025-07-04 13:52:01.656 INFO: Epoch 81: head: Default, loss=0.00025739, RMSE_E_per_atom=    0.87 meV, RMSE_F=   50.51 meV / A
+2025-07-04 13:52:01.658 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-80.pt
+2025-07-04 13:52:01.667 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-81.pt
+2025-07-04 13:52:49.414 INFO: Epoch 82: head: Default, loss=0.00025612, RMSE_E_per_atom=    0.86 meV, RMSE_F=   50.39 meV / A
+2025-07-04 13:52:49.418 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-81.pt
+2025-07-04 13:52:49.428 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-82.pt
+2025-07-04 13:53:36.632 INFO: Epoch 83: head: Default, loss=0.00025489, RMSE_E_per_atom=    0.86 meV, RMSE_F=   50.27 meV / A
+2025-07-04 13:53:36.633 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-82.pt
+2025-07-04 13:53:36.642 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-83.pt
+2025-07-04 13:54:23.879 INFO: Epoch 84: head: Default, loss=0.00025373, RMSE_E_per_atom=    0.86 meV, RMSE_F=   50.15 meV / A
+2025-07-04 13:54:23.880 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-83.pt
+2025-07-04 13:54:23.889 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-84.pt
+2025-07-04 13:55:11.032 INFO: Epoch 85: head: Default, loss=0.00025256, RMSE_E_per_atom=    0.85 meV, RMSE_F=   50.04 meV / A
+2025-07-04 13:55:11.033 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-84.pt
+2025-07-04 13:55:11.042 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-85.pt
+2025-07-04 13:55:58.092 INFO: Epoch 86: head: Default, loss=0.00025147, RMSE_E_per_atom=    0.85 meV, RMSE_F=   49.93 meV / A
+2025-07-04 13:55:58.093 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-85.pt
+2025-07-04 13:55:58.102 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-86.pt
+2025-07-04 13:56:45.145 INFO: Epoch 87: head: Default, loss=0.00025033, RMSE_E_per_atom=    0.85 meV, RMSE_F=   49.81 meV / A
+2025-07-04 13:56:45.147 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-86.pt
+2025-07-04 13:56:45.156 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-87.pt
+2025-07-04 13:57:32.188 INFO: Epoch 88: head: Default, loss=0.00024925, RMSE_E_per_atom=    0.85 meV, RMSE_F=   49.71 meV / A
+2025-07-04 13:57:32.189 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-87.pt
+2025-07-04 13:57:32.198 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-88.pt
+2025-07-04 13:58:19.232 INFO: Epoch 89: head: Default, loss=0.00024819, RMSE_E_per_atom=    0.84 meV, RMSE_F=   49.60 meV / A
+2025-07-04 13:58:19.233 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-88.pt
+2025-07-04 13:58:19.242 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-89.pt
+2025-07-04 13:59:06.301 INFO: Epoch 90: head: Default, loss=0.00024714, RMSE_E_per_atom=    0.84 meV, RMSE_F=   49.50 meV / A
+2025-07-04 13:59:06.302 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-89.pt
+2025-07-04 13:59:06.311 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-90.pt
+2025-07-04 13:59:53.402 INFO: Epoch 91: head: Default, loss=0.00024605, RMSE_E_per_atom=    0.84 meV, RMSE_F=   49.39 meV / A
+2025-07-04 13:59:53.404 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-90.pt
+2025-07-04 13:59:53.413 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-91.pt
+2025-07-04 14:00:40.447 INFO: Epoch 92: head: Default, loss=0.00024506, RMSE_E_per_atom=    0.84 meV, RMSE_F=   49.29 meV / A
+2025-07-04 14:00:40.448 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-91.pt
+2025-07-04 14:00:40.457 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-92.pt
+2025-07-04 14:01:27.523 INFO: Epoch 93: head: Default, loss=0.00024408, RMSE_E_per_atom=    0.83 meV, RMSE_F=   49.19 meV / A
+2025-07-04 14:01:27.524 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-92.pt
+2025-07-04 14:01:27.533 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-93.pt
+2025-07-04 14:02:14.717 INFO: Epoch 94: head: Default, loss=0.00024310, RMSE_E_per_atom=    0.83 meV, RMSE_F=   49.09 meV / A
+2025-07-04 14:02:14.718 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-93.pt
+2025-07-04 14:02:14.727 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-94.pt
+2025-07-04 14:03:01.888 INFO: Epoch 95: head: Default, loss=0.00024211, RMSE_E_per_atom=    0.83 meV, RMSE_F=   48.99 meV / A
+2025-07-04 14:03:01.889 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-94.pt
+2025-07-04 14:03:01.898 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-95.pt
+2025-07-04 14:03:49.022 INFO: Epoch 96: head: Default, loss=0.00024122, RMSE_E_per_atom=    0.83 meV, RMSE_F=   48.90 meV / A
+2025-07-04 14:03:49.023 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-95.pt
+2025-07-04 14:03:49.032 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-96.pt
+2025-07-04 14:04:36.158 INFO: Epoch 97: head: Default, loss=0.00024028, RMSE_E_per_atom=    0.83 meV, RMSE_F=   48.80 meV / A
+2025-07-04 14:04:36.159 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-96.pt
+2025-07-04 14:04:36.168 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-97.pt
+2025-07-04 14:05:23.243 INFO: Epoch 98: head: Default, loss=0.00023938, RMSE_E_per_atom=    0.82 meV, RMSE_F=   48.71 meV / A
+2025-07-04 14:05:23.244 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-97.pt
+2025-07-04 14:05:23.254 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-98.pt
+2025-07-04 14:06:10.388 INFO: Epoch 99: head: Default, loss=0.00023850, RMSE_E_per_atom=    0.82 meV, RMSE_F=   48.62 meV / A
+2025-07-04 14:06:10.390 DEBUG: Deleting old checkpoint file: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-98.pt
+2025-07-04 14:06:10.399 DEBUG: Saving checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-99.pt
+2025-07-04 14:06:10.455 INFO: Training complete
+2025-07-04 14:06:10.455 INFO: 
+2025-07-04 14:06:10.455 INFO: ===========RESULTS===========
+2025-07-04 14:06:11.149 INFO: Loading checkpoint: ./mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123_epoch-99.pt
+2025-07-04 14:06:11.193 INFO: Loaded Stage one model from epoch 99 for evaluation
+2025-07-04 14:06:11.193 INFO: Saving model to mace_results/20250704_124704/MACE_models/finetuned_MACE_run-123.model
+2025-07-04 14:06:11.652 INFO: Compiling model, saving metadata to mace_results/20250704_124704/MACE_models/finetuned_MACE_compiled.model
+2025-07-04 14:06:12.408 INFO: Computing metrics for training, validation, and test sets
+2025-07-04 14:06:12.408 INFO: Skipping evaluation for heads: ['pt_head']
+2025-07-04 14:06:12.408 INFO: Evaluating train_Default ...
+2025-07-04 14:06:26.709 INFO: Evaluating valid_Default ...
+2025-07-04 14:06:28.607 INFO: Error-table on TRAIN and VALID:
++---------------+---------------------+------------------+-------------------+
+|  config_type  | RMSE E / meV / atom | RMSE F / meV / A | relative F RMSE % |
++---------------+---------------------+------------------+-------------------+
+| train_Default |            0.8      |         48.0     |          5.16     |
+| valid_Default |            0.8      |         48.6     |          5.27     |
++---------------+---------------------+------------------+-------------------+
+2025-07-04 14:06:28.608 INFO: Evaluating Default_Default ...
+2025-07-04 14:06:31.015 INFO: Error-table on TEST:
++-----------------+---------------------+------------------+-------------------+
+|   config_type   | RMSE E / meV / atom | RMSE F / meV / A | relative F RMSE % |
++-----------------+---------------------+------------------+-------------------+
+| Default_Default |         7943.8      |        961.9     |   96187025244.30  |
++-----------------+---------------------+------------------+-------------------+
+2025-07-04 14:06:31.016 DEBUG: Running inference on train_Default dataset
+2025-07-04 14:06:45.304 DEBUG: Running inference on valid_Default dataset
+2025-07-04 14:06:47.086 DEBUG: Running inference on Default_Default dataset
+2025-07-04 14:06:54.317 INFO: Done
+2025-07-04 14:06:54.317 INFO: MACE training completed
+2025-07-04 14:06:54.328 INFO: Deleted 1 intermediate checkpoint files
+2025-07-04 14:06:54.328 INFO: Training complete. Compiled model saved to: mace_results/20250704_124704/MACE_models/finetuned_MACE_compiled.model
