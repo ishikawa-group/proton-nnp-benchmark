@@ -7,7 +7,7 @@ from ase.io import read, write
 
 def setup_logging():
     """Configure the logging system.
-    
+
     Returns:
         logging.Logger: Configured logger instance for VASP_AIMD_Sampler.
     """
@@ -17,7 +17,7 @@ def setup_logging():
 
 def extract_trajectory(vasp_dir, logger):
     """Extract trajectory frames from VASP output files.
-    
+
     Attempts to read trajectory data first from vasprun.xml, then from OUTCAR
     if vasprun.xml is not available or fails to read.
 
@@ -285,7 +285,7 @@ def process_trajectories(config):
 
 def main():
     """Main entry point of the program.
-    
+
     Sets up configuration parameters and processes VASP AIMD trajectories
     for BaZrO3_Y10 calculations with train/validation/test splits.
     """

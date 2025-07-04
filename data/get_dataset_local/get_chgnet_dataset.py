@@ -445,7 +445,7 @@ def save_chgnet_dataset(dataset: Dict[str, Any], output_path: str) -> None:
 
         # Create an empty stress tensor (3x3 zero matrix) for each structure
         empty_stresses = [
-            [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]] 
+            [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]
             for _ in range(num_structures)
         ]
 
@@ -478,24 +478,24 @@ def find_candidate_directories(base_dir: str) -> List[str]:
         List of candidate directory paths matching the pattern.
     """
     candidate_dirs = []
-    
+
     aimd_pattern = os.path.join(base_dir, "*aimd*")
     aimd_dirs = glob.glob(aimd_pattern)
     candidate_dirs.extend(aimd_dirs)
-    
+
     temp_patterns = [
         os.path.join(base_dir, "*K_aimd*"),
         os.path.join(base_dir, "*k_aimd*")
     ]
-    
+
     for pattern in temp_patterns:
         temp_dirs = glob.glob(pattern)
         candidate_dirs.extend(temp_dirs)
-    
+
     candidate_dirs = list(set(candidate_dirs))
-    
+
     candidate_dirs = [d for d in candidate_dirs if os.path.isdir(d)]
-    
+
     if not candidate_dirs:
         logger.error(f"No AIMD directories found in {base_dir}")
         return []
@@ -503,7 +503,7 @@ def find_candidate_directories(base_dir: str) -> List[str]:
     logger.info(f"Found {len(candidate_dirs)} AIMD directories")
     for dir_path in sorted(candidate_dirs):
         logger.info(f"  - {os.path.basename(dir_path)}")
-    
+
     return sorted(candidate_dirs)
 
 
@@ -695,7 +695,7 @@ def main():
     """Main entry point for AIMD data processing."""
     # Configuration parameters
     SAMPLE_INTERVAL = 100  # Fixed sampling interval - frames to skip between samples
-    
+
     config = {
         'base_directory': "./dataset/aimd_jobs",
         'output_json_path': "./aimd_dataset.json",
