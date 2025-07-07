@@ -1,0 +1,66 @@
+2025-07-04 12:52:39,080 - finetune - INFO - Configuration: Namespace(json_path='./data/chgnet_dataset_per_atom.json', batch_size=32, train_ratio=0.8, val_ratio=0.1, epochs=100, learning_rate=0.001, weight_decay=1e-05, early_stop_patience=10, early_stop_delta=1e-05, output_dir='./chgnet_results/20250704_125230', device='cuda', train_atomref=True, targets='ef')
+2025-07-04 12:52:39,490 - finetune - INFO - Using device: cuda
+2025-07-04 12:52:39,490 - finetune - INFO - Loading dataset: ./data/chgnet_dataset_per_atom.json
+2025-07-04 12:52:40,121 - finetune - INFO - Successfully loaded 5400 structures
+2025-07-04 12:52:41,711 - finetune - INFO - Data loading complete, starting training process
+2025-07-04 12:52:42,086 - finetune - INFO - Freezing model layers except the last atom convolution layer
+2025-07-04 12:52:44,655 - finetune - INFO - Starting model training...
+2025-07-04 13:46:08,418 - finetune - WARNING - Best model not found, using current weights for prediction
+2025-07-04 13:46:08,419 - finetune - INFO - Starting model prediction data generation...
+2025-07-04 13:46:11,943 - finetune - INFO - Completed prediction for 100/5400 structures
+2025-07-04 13:46:15,412 - finetune - INFO - Completed prediction for 200/5400 structures
+2025-07-04 13:46:18,892 - finetune - INFO - Completed prediction for 300/5400 structures
+2025-07-04 13:46:22,367 - finetune - INFO - Completed prediction for 400/5400 structures
+2025-07-04 13:46:25,861 - finetune - INFO - Completed prediction for 500/5400 structures
+2025-07-04 13:46:29,353 - finetune - INFO - Completed prediction for 600/5400 structures
+2025-07-04 13:46:32,854 - finetune - INFO - Completed prediction for 700/5400 structures
+2025-07-04 13:46:36,350 - finetune - INFO - Completed prediction for 800/5400 structures
+2025-07-04 13:46:39,850 - finetune - INFO - Completed prediction for 900/5400 structures
+2025-07-04 13:46:43,343 - finetune - INFO - Completed prediction for 1000/5400 structures
+2025-07-04 13:46:46,839 - finetune - INFO - Completed prediction for 1100/5400 structures
+2025-07-04 13:46:50,343 - finetune - INFO - Completed prediction for 1200/5400 structures
+2025-07-04 13:46:53,848 - finetune - INFO - Completed prediction for 1300/5400 structures
+2025-07-04 13:46:57,706 - finetune - INFO - Completed prediction for 1400/5400 structures
+2025-07-04 13:47:01,216 - finetune - INFO - Completed prediction for 1500/5400 structures
+2025-07-04 13:47:04,724 - finetune - INFO - Completed prediction for 1600/5400 structures
+2025-07-04 13:47:08,234 - finetune - INFO - Completed prediction for 1700/5400 structures
+2025-07-04 13:47:11,756 - finetune - INFO - Completed prediction for 1800/5400 structures
+2025-07-04 13:47:15,290 - finetune - INFO - Completed prediction for 1900/5400 structures
+2025-07-04 13:47:18,827 - finetune - INFO - Completed prediction for 2000/5400 structures
+2025-07-04 13:47:22,364 - finetune - INFO - Completed prediction for 2100/5400 structures
+2025-07-04 13:47:25,901 - finetune - INFO - Completed prediction for 2200/5400 structures
+2025-07-04 13:47:29,443 - finetune - INFO - Completed prediction for 2300/5400 structures
+2025-07-04 13:47:32,968 - finetune - INFO - Completed prediction for 2400/5400 structures
+2025-07-04 13:47:36,507 - finetune - INFO - Completed prediction for 2500/5400 structures
+2025-07-04 13:47:40,054 - finetune - INFO - Completed prediction for 2600/5400 structures
+2025-07-04 13:47:43,934 - finetune - INFO - Completed prediction for 2700/5400 structures
+2025-07-04 13:47:47,453 - finetune - INFO - Completed prediction for 2800/5400 structures
+2025-07-04 13:47:51,003 - finetune - INFO - Completed prediction for 2900/5400 structures
+2025-07-04 13:47:54,536 - finetune - INFO - Completed prediction for 3000/5400 structures
+2025-07-04 13:47:58,071 - finetune - INFO - Completed prediction for 3100/5400 structures
+2025-07-04 13:48:01,604 - finetune - INFO - Completed prediction for 3200/5400 structures
+2025-07-04 13:48:05,158 - finetune - INFO - Completed prediction for 3300/5400 structures
+2025-07-04 13:48:08,703 - finetune - INFO - Completed prediction for 3400/5400 structures
+2025-07-04 13:48:12,250 - finetune - INFO - Completed prediction for 3500/5400 structures
+2025-07-04 13:48:15,787 - finetune - INFO - Completed prediction for 3600/5400 structures
+2025-07-04 13:48:19,342 - finetune - INFO - Completed prediction for 3700/5400 structures
+2025-07-04 13:48:22,886 - finetune - INFO - Completed prediction for 3800/5400 structures
+2025-07-04 13:48:26,434 - finetune - INFO - Completed prediction for 3900/5400 structures
+2025-07-04 13:48:30,350 - finetune - INFO - Completed prediction for 4000/5400 structures
+2025-07-04 13:48:33,904 - finetune - INFO - Completed prediction for 4100/5400 structures
+2025-07-04 13:48:37,472 - finetune - INFO - Completed prediction for 4200/5400 structures
+2025-07-04 13:48:41,030 - finetune - INFO - Completed prediction for 4300/5400 structures
+2025-07-04 13:48:44,582 - finetune - INFO - Completed prediction for 4400/5400 structures
+2025-07-04 13:48:48,132 - finetune - INFO - Completed prediction for 4500/5400 structures
+2025-07-04 13:48:51,684 - finetune - INFO - Completed prediction for 4600/5400 structures
+2025-07-04 13:48:55,241 - finetune - INFO - Completed prediction for 4700/5400 structures
+2025-07-04 13:48:58,801 - finetune - INFO - Completed prediction for 4800/5400 structures
+2025-07-04 13:49:02,362 - finetune - INFO - Completed prediction for 4900/5400 structures
+2025-07-04 13:49:05,917 - finetune - INFO - Completed prediction for 5000/5400 structures
+2025-07-04 13:49:09,477 - finetune - INFO - Completed prediction for 5100/5400 structures
+2025-07-04 13:49:13,039 - finetune - INFO - Completed prediction for 5200/5400 structures
+2025-07-04 13:49:16,611 - finetune - INFO - Completed prediction for 5300/5400 structures
+2025-07-04 13:49:20,178 - finetune - INFO - Completed prediction for 5400/5400 structures
+2025-07-04 13:49:20,182 - finetune - INFO - Prediction data generation complete
+2025-07-04 13:49:20,281 - finetune - INFO - Successfully saved prediction arrays to chgnet_results/20250704_125230/predictions
+2025-07-04 13:49:20,301 - finetune - INFO - Training and evaluation complete, model weights and prediction data saved
