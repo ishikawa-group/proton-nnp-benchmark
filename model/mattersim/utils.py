@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 import os
 
+
 def setup_logging(output_dir, name='mattersim'):
     """
     Setup logging configuration
@@ -45,7 +46,7 @@ def setup_logging(output_dir, name='mattersim'):
 def create_directories(*directories):
     """
     Create directories if they don't exist
-    
+
     Args:
         *directories (str): List of directory paths to create.
     """
@@ -55,4 +56,3 @@ def create_directories(*directories):
             print(f"Created directory: {directory}")
         elif directory:
             print(f"Directory already exists: {directory}")
-
