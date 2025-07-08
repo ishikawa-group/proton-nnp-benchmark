@@ -44,7 +44,7 @@ This investigation addresses these challenges through systematic development and
 
 This investigation employs comprehensive AIMD-derived training datasets spanning relevant temperature ranges to capture both low-temperature trapping and high-temperature hopping regimes, with systematic sampling of equilibrium configurations and transition states[31]. This protocol ensures adequate representation of equilibrium fluctuations and rare transition states governing transport kinetics, with particular emphasis on subtle electronic and structural effects introduced by Y³⁺ dopants[32].
 
-We implement rigorous fine-tuning protocols for three state-of-the-art pretrained potentials—CHGNet, MACE, and MatterSim—using our curated dataset designed for proton transport applications. Systematic comparison across architectures enables assessment of model-dependent uncertainties and provides robust confidence intervals for predicted properties. Each architecture employs sophisticated descriptors with optimized cutoff radii and comprehensive angular sets, featuring specialized capabilities: dynamic charge equilibration (CHGNet), SE(3)-equivariant representations (MACE), and MatterSim.
+We implement rigorous fine-tuning protocols for three state-of-the-art pretrained potentials—CHGNet, MACE, and MatterSim—using our curated dataset designed for proton transport applications. Systematic comparison across architectures enables assessment of model-dependent uncertainties and provides robust confidence intervals for predicted properties. Each architecture employs sophisticated descriptors with optimized cutoff radii and comprehensive angular sets, featuring specialized capabilities: CHGNet, MACE, and MatterSim.
 
 To ensure quantitative reliability for transport property prediction, we establish comprehensive validation protocols extending far beyond standard energy and force accuracy metrics[33]. Advanced statistical techniques including percolation network mapping, waiting time analysis, and angular correlation studies provide unprecedented insights into microscopic mechanisms governing macroscopic transport.
 
@@ -75,6 +75,7 @@ To model the defect chemistry associated with 10% yttrium doping in BaZrO₃, we
 Charge neutrality was maintained through direct Y³⁺–H⁺ compensation according to:
 
 $$\ce{Y^{3+} + H_2O → Y'Zr + OH_O^{\bullet} + H⁺}$$
+Y³⁺ → Y'ᵤᵣ + H⁺
 
 where Y³⁺ substitution for Zr⁴⁺ (effective charge -1) is balanced by H⁺ addition (effective charge +1). This approach represents the hydrated state under fuel cell operating conditions, where oxygen vacancies created by Y³⁺ doping are fully hydrated:
 
