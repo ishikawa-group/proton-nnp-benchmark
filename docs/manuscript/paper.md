@@ -238,14 +238,17 @@ The fundamental accuracy of neural network potentials for transport applications
 
 Figure 3.1a. CHGNet energy and force validation against DFT calculations.
 <img src="figures/validation/chgnet/energy_comparison.png" width="400" style="margin-right: 10px;"><img src="figures/validation/chgnet/forces_comparison.png" width="400">
+
 Left panel shows energy predictions vs. DFT references for CHGNet with MAE = 0.0014 eV and R² = 0.9963, demonstrating exceptional accuracy. Right panel displays force component accuracy with MAE = 0.0646 eV/Å and R² = 0.9917. The excellent correlation across both energy and force predictions validates the fine-tuned model's reliability for molecular dynamics simulations.
 
 Figure 3.1b. MACE energy and force validation demonstrating fine-tuning effectiveness.
 <img src="figures/validation/mace/energy_comparison.png" width="400" style="margin-right: 10px;"><img src="figures/validation/mace/forces_comparison.png" width="400">
+
 MACE achieves excellent performance with energy MAE = 0.0227 eV and RMSE = 0.0286 eV (R² = 0.9975), and force MAE = 0.0345 eV/Å with RMSE = 0.0462 eV/Å (R² = 0.9977). The consistently high correlation coefficients across both properties demonstrate the model's robust accuracy for transport property predictions.
 
 Figure 3.1c. MatterSim energy and force validation illustrating systematic improvements.
 <img src="figures/validation/mattersim/forces_comparison.png" width="400" style="margin-right: 10px;"><img src="figures/validation/mattersim/per_atom_energy_comparison.png" width="400">
+
 Left panel shows force validation with RMSE = 0.0391 eV/Å and R² = 0.9975, while right panel displays per-atom energy accuracy with RMSE = 0.0005 eV/atom and R² = 0.9967. MatterSim demonstrates exceptional precision in energy predictions with sub-meV/atom accuracy, confirming systematic enhancement across all neural network architectures.
 
 **Critical Analysis of Force Field Improvements**
