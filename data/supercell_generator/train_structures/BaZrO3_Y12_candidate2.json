@@ -1,0 +1,23 @@
+{
+  "input_file": "inital_structure/BaZrO3.cif",
+  "dopant": "Y",
+  "host": "Zr",
+  "doping_fraction": 0.125,
+  "composition": {
+    "Ba": 8,
+    "Zr": 7,
+    "H": 1,
+    "O": 24,
+    "Y": 1
+  },
+  "n_atoms": 41,
+  "add_proton": true,
+  "n_protons": 1,
+  "use_distance_constraints": true,
+  "distance_parameters": {
+    "y_screening_radius": 4.0,
+    "min_hh_distance": 2.0,
+    "min_yy_distance": 5.0,
+    "oh_distance": 0.98
+  }
+}

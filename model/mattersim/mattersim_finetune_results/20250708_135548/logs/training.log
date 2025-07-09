@@ -1,0 +1,785 @@
+[rank0]:[W708 13:56:11.496652301 ProcessGroupNCCL.cpp:4715] [PG ID 0 PG GUID 0 Rank 0]  using GPU 0 as device used by this process is currently unknown. This can potentially cause a hang if this rank to GPU mapping is incorrect. You can pecify device_id in init_process_group() to force use of a particular device.
+[32m2025-07-08 13:56:14.251[0m | [1mINFO    [0m | [36m__main__[0m:[36mmain[0m:[36m65[0m - [1mProcessing training datasets...[0m
+Current scale:  tensor([0.0000, 1.0776, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.7804,
+        0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+        0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+        0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+        0.0000, 0.0000, 0.0000, 1.3575, 1.5998, 0.0000, 0.0000, 0.0000, 0.0000,
+        0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+        0.0000, 0.0000, 0.5843, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+        0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+        0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+        0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000,
+        0.0000, 0.0000, 0.0000, 0.0000, 0.0000])
+Current shift:  tensor([  0.0000,  -0.4716,   0.0000,   0.0000,   0.0000,   0.0000,   0.0000,
+          0.0000, -11.3181,   0.0000,   0.0000,   0.0000,   0.0000,   0.0000,
+          0.0000,   0.0000,   0.0000,   0.0000,   0.0000,   0.0000,   0.0000,
+          0.0000,   0.0000,   0.0000,   0.0000,   0.0000,   0.0000,   0.0000,
+          0.0000,   0.0000,   0.0000,   0.0000,   0.0000,   0.0000,   0.0000,
+          0.0000,   0.0000,   0.0000,   0.0000,  -0.4716,  -3.3011,   0.0000,
+          0.0000,   0.0000,   0.0000,   0.0000,   0.0000,   0.0000,   0.0000,
+          0.0000,   0.0000,   0.0000,   0.0000,   0.0000,   0.0000,   0.0000,
+         -3.7727,   0.0000,   0.0000,   0.0000,   0.0000,   0.0000,   0.0000,
+          0.0000,   0.0000,   0.0000,   0.0000,   0.0000,   0.0000,   0.0000,
+          0.0000,   0.0000,   0.0000,   0.0000,   0.0000,   0.0000,   0.0000,
+          0.0000,   0.0000,   0.0000,   0.0000,   0.0000,   0.0000,   0.0000,
+          0.0000,   0.0000,   0.0000,   0.0000,   0.0000,   0.0000,   0.0000,
+          0.0000,   0.0000,   0.0000,   0.0000])
+[32m2025-07-08 13:56:25.139[0m | [1mINFO    [0m | [36m__main__[0m:[36mmain[0m:[36m104[0m - [1mProcessing validation datasets...[0m
+[32m2025-07-08 13:56:26.478[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mfrom_checkpoint[0m:[36m891[0m - [1mLoading the pre-trained mattersim-v1.0.0-5M.pth model[0m
+[32m2025-07-08 13:56:27.028[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m237[0m - [1mNumber of trainable parameters: 4,549,120[0m
+[32m2025-07-08 13:56:27.028[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 0 / 150[0m
+/home/2/uf03782/.conda/envs/mattersim_env/lib/python3.10/site-packages/torch/autograd/graph.py:824: UserWarning: Grad strides do not match bucket view strides. This may indicate grad was not created according to the gradient layout contract, or that the param's strides changed since DDP was constructed.  This is not an error, but may impair performance.
+grad.sizes() = [1, 256], strides() = [1, 1]
+bucket_view.sizes() = [1, 256], strides() = [256, 1] (Triggered internally at /pytorch/torch/csrc/distributed/c10d/reducer.cpp:328.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+[32m2025-07-08 13:56:55.411[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0298, MAE(e): 0.1285, MAE(f): 0.2634, MAE(s): 0.5446, Time: 28.38s, lr: 0.00010000
+[0m
+[32m2025-07-08 13:56:56.837[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0119, MAE(e): 0.0695, MAE(f): 0.1094, MAE(s): 0.1711, Time: 1.42s, lr: 0.00010000
+[0m
+[32m2025-07-08 13:56:57.270[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 1 / 150[0m
+[32m2025-07-08 13:57:23.545[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0086, MAE(e): 0.0066, MAE(f): 0.0834, MAE(s): 0.1524, Time: 26.27s, lr: 0.00010000
+[0m
+[32m2025-07-08 13:57:24.668[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0075, MAE(e): 0.0020, MAE(f): 0.0735, MAE(s): 0.1247, Time: 1.12s, lr: 0.00010000
+[0m
+[32m2025-07-08 13:57:25.004[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 2 / 150[0m
+[32m2025-07-08 13:57:51.408[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0070, MAE(e): 0.0046, MAE(f): 0.0676, MAE(s): 0.1360, Time: 26.40s, lr: 0.00010000
+[0m
+[32m2025-07-08 13:57:52.552[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0065, MAE(e): 0.0015, MAE(f): 0.0644, MAE(s): 0.1125, Time: 1.14s, lr: 0.00010000
+[0m
+[32m2025-07-08 13:57:52.876[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 3 / 150[0m
+[32m2025-07-08 13:58:19.118[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0063, MAE(e): 0.0034, MAE(f): 0.0616, MAE(s): 0.1249, Time: 26.24s, lr: 0.00010000
+[0m
+[32m2025-07-08 13:58:20.228[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0060, MAE(e): 0.0013, MAE(f): 0.0597, MAE(s): 0.1056, Time: 1.11s, lr: 0.00010000
+[0m
+[32m2025-07-08 13:58:20.557[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 4 / 150[0m
+[32m2025-07-08 13:58:46.819[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0061, MAE(e): 0.0050, MAE(f): 0.0592, MAE(s): 0.1369, Time: 26.26s, lr: 0.00010000
+[0m
+[32m2025-07-08 13:58:47.951[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0057, MAE(e): 0.0012, MAE(f): 0.0568, MAE(s): 0.1017, Time: 1.13s, lr: 0.00010000
+[0m
+[32m2025-07-08 13:58:48.282[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 5 / 150[0m
+[32m2025-07-08 13:59:14.712[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0057, MAE(e): 0.0038, MAE(f): 0.0560, MAE(s): 0.1136, Time: 26.43s, lr: 0.00010000
+[0m
+[32m2025-07-08 13:59:15.931[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0055, MAE(e): 0.0012, MAE(f): 0.0548, MAE(s): 0.0979, Time: 1.22s, lr: 0.00010000
+[0m
+[32m2025-07-08 13:59:16.275[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 6 / 150[0m
+[32m2025-07-08 13:59:42.491[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0056, MAE(e): 0.0039, MAE(f): 0.0545, MAE(s): 0.1324, Time: 26.22s, lr: 0.00010000
+[0m
+[32m2025-07-08 13:59:43.615[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0053, MAE(e): 0.0011, MAE(f): 0.0532, MAE(s): 0.0949, Time: 1.12s, lr: 0.00010000
+[0m
+[32m2025-07-08 13:59:43.966[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 7 / 150[0m
+[32m2025-07-08 14:00:10.269[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0054, MAE(e): 0.0033, MAE(f): 0.0528, MAE(s): 0.1163, Time: 26.30s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:00:11.420[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0051, MAE(e): 0.0011, MAE(f): 0.0517, MAE(s): 0.0921, Time: 1.15s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:00:11.866[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 8 / 150[0m
+[32m2025-07-08 14:00:37.924[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0054, MAE(e): 0.0038, MAE(f): 0.0522, MAE(s): 0.1433, Time: 26.06s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:00:39.049[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0050, MAE(e): 0.0011, MAE(f): 0.0505, MAE(s): 0.0908, Time: 1.12s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:00:39.390[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 9 / 150[0m
+[32m2025-07-08 14:01:05.491[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0054, MAE(e): 0.0049, MAE(f): 0.0512, MAE(s): 0.1448, Time: 26.10s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:01:06.673[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0049, MAE(e): 0.0010, MAE(f): 0.0496, MAE(s): 0.0900, Time: 1.18s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:01:07.003[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 10 / 150[0m
+[32m2025-07-08 14:01:33.179[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0051, MAE(e): 0.0030, MAE(f): 0.0497, MAE(s): 0.1193, Time: 26.18s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:01:34.323[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0048, MAE(e): 0.0010, MAE(f): 0.0487, MAE(s): 0.0881, Time: 1.14s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:01:34.671[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 11 / 150[0m
+[32m2025-07-08 14:02:00.987[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0050, MAE(e): 0.0037, MAE(f): 0.0489, MAE(s): 0.1138, Time: 26.32s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:02:02.130[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0047, MAE(e): 0.0010, MAE(f): 0.0479, MAE(s): 0.0861, Time: 1.14s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:02:02.476[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 12 / 150[0m
+[32m2025-07-08 14:02:28.681[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0049, MAE(e): 0.0032, MAE(f): 0.0482, MAE(s): 0.1114, Time: 26.20s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:02:29.904[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0046, MAE(e): 0.0010, MAE(f): 0.0472, MAE(s): 0.0841, Time: 1.22s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:02:30.258[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 13 / 150[0m
+[32m2025-07-08 14:02:56.451[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0048, MAE(e): 0.0035, MAE(f): 0.0477, MAE(s): 0.0971, Time: 26.19s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:02:57.574[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0046, MAE(e): 0.0009, MAE(f): 0.0465, MAE(s): 0.0819, Time: 1.12s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:02:57.933[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 14 / 150[0m
+[32m2025-07-08 14:03:24.184[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0049, MAE(e): 0.0044, MAE(f): 0.0475, MAE(s): 0.1204, Time: 26.25s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:03:25.297[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0045, MAE(e): 0.0009, MAE(f): 0.0460, MAE(s): 0.0808, Time: 1.11s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:03:25.628[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 15 / 150[0m
+[32m2025-07-08 14:03:51.838[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0047, MAE(e): 0.0036, MAE(f): 0.0466, MAE(s): 0.1011, Time: 26.21s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:03:52.965[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0044, MAE(e): 0.0009, MAE(f): 0.0454, MAE(s): 0.0795, Time: 1.13s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:03:53.448[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 16 / 150[0m
+[32m2025-07-08 14:04:19.566[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0048, MAE(e): 0.0030, MAE(f): 0.0464, MAE(s): 0.1332, Time: 26.12s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:04:20.733[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0044, MAE(e): 0.0009, MAE(f): 0.0450, MAE(s): 0.0792, Time: 1.16s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:04:21.084[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 17 / 150[0m
+[32m2025-07-08 14:04:47.267[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0045, MAE(e): 0.0026, MAE(f): 0.0455, MAE(s): 0.0922, Time: 26.18s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:04:48.380[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0043, MAE(e): 0.0009, MAE(f): 0.0445, MAE(s): 0.0780, Time: 1.11s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:04:48.752[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 18 / 150[0m
+[32m2025-07-08 14:05:15.108[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0046, MAE(e): 0.0027, MAE(f): 0.0452, MAE(s): 0.1218, Time: 26.36s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:05:16.222[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0043, MAE(e): 0.0009, MAE(f): 0.0441, MAE(s): 0.0777, Time: 1.11s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:05:16.552[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 19 / 150[0m
+[32m2025-07-08 14:05:43.147[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0047, MAE(e): 0.0039, MAE(f): 0.0454, MAE(s): 0.1216, Time: 26.59s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:05:44.272[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0043, MAE(e): 0.0009, MAE(f): 0.0437, MAE(s): 0.0774, Time: 1.12s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:05:44.612[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 20 / 150[0m
+[32m2025-07-08 14:06:10.764[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0044, MAE(e): 0.0026, MAE(f): 0.0442, MAE(s): 0.1020, Time: 26.15s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:06:11.887[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0042, MAE(e): 0.0009, MAE(f): 0.0434, MAE(s): 0.0765, Time: 1.12s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:06:12.248[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 21 / 150[0m
+[32m2025-07-08 14:06:38.697[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0045, MAE(e): 0.0029, MAE(f): 0.0442, MAE(s): 0.1166, Time: 26.45s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:06:39.807[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0042, MAE(e): 0.0009, MAE(f): 0.0430, MAE(s): 0.0759, Time: 1.11s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:06:40.137[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 22 / 150[0m
+[32m2025-07-08 14:07:06.317[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0044, MAE(e): 0.0031, MAE(f): 0.0436, MAE(s): 0.1069, Time: 26.18s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:07:07.436[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0041, MAE(e): 0.0008, MAE(f): 0.0427, MAE(s): 0.0748, Time: 1.12s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:07:07.773[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 23 / 150[0m
+[32m2025-07-08 14:07:33.845[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0042, MAE(e): 0.0023, MAE(f): 0.0430, MAE(s): 0.0836, Time: 26.07s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:07:35.027[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0041, MAE(e): 0.0008, MAE(f): 0.0424, MAE(s): 0.0737, Time: 1.18s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:07:35.372[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 24 / 150[0m
+[32m2025-07-08 14:08:01.664[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0042, MAE(e): 0.0023, MAE(f): 0.0427, MAE(s): 0.0834, Time: 26.29s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:08:02.809[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0041, MAE(e): 0.0008, MAE(f): 0.0421, MAE(s): 0.0725, Time: 1.14s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:08:03.149[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 25 / 150[0m
+[32m2025-07-08 14:08:29.274[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0045, MAE(e): 0.0041, MAE(f): 0.0435, MAE(s): 0.1216, Time: 26.12s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:08:30.412[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0041, MAE(e): 0.0008, MAE(f): 0.0418, MAE(s): 0.0733, Time: 1.13s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:08:30.743[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 26 / 150[0m
+[32m2025-07-08 14:08:57.219[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0042, MAE(e): 0.0025, MAE(f): 0.0424, MAE(s): 0.0833, Time: 26.48s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:08:58.334[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0040, MAE(e): 0.0008, MAE(f): 0.0415, MAE(s): 0.0721, Time: 1.11s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:08:58.686[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 27 / 150[0m
+[32m2025-07-08 14:09:24.964[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0043, MAE(e): 0.0032, MAE(f): 0.0426, MAE(s): 0.1126, Time: 26.28s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:09:26.089[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0040, MAE(e): 0.0008, MAE(f): 0.0413, MAE(s): 0.0721, Time: 1.12s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:09:26.431[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 28 / 150[0m
+[32m2025-07-08 14:09:52.667[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0041, MAE(e): 0.0022, MAE(f): 0.0417, MAE(s): 0.0796, Time: 26.24s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:09:53.884[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0040, MAE(e): 0.0008, MAE(f): 0.0410, MAE(s): 0.0711, Time: 1.22s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:09:54.213[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 29 / 150[0m
+[32m2025-07-08 14:10:20.428[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0041, MAE(e): 0.0027, MAE(f): 0.0418, MAE(s): 0.0801, Time: 26.21s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:10:21.554[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0039, MAE(e): 0.0008, MAE(f): 0.0408, MAE(s): 0.0702, Time: 1.12s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:10:21.890[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 30 / 150[0m
+[32m2025-07-08 14:10:48.169[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0043, MAE(e): 0.0034, MAE(f): 0.0418, MAE(s): 0.1144, Time: 26.28s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:10:49.293[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0039, MAE(e): 0.0008, MAE(f): 0.0406, MAE(s): 0.0707, Time: 1.12s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:10:49.779[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 31 / 150[0m
+[32m2025-07-08 14:11:16.177[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0042, MAE(e): 0.0030, MAE(f): 0.0415, MAE(s): 0.0973, Time: 26.40s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:11:17.287[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0039, MAE(e): 0.0008, MAE(f): 0.0404, MAE(s): 0.0706, Time: 1.11s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:11:17.618[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 32 / 150[0m
+[32m2025-07-08 14:11:43.836[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0040, MAE(e): 0.0028, MAE(f): 0.0410, MAE(s): 0.0805, Time: 26.22s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:11:44.973[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0039, MAE(e): 0.0008, MAE(f): 0.0402, MAE(s): 0.0696, Time: 1.13s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:11:45.320[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 33 / 150[0m
+[32m2025-07-08 14:12:11.672[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0040, MAE(e): 0.0022, MAE(f): 0.0406, MAE(s): 0.0846, Time: 26.35s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:12:12.809[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0038, MAE(e): 0.0008, MAE(f): 0.0400, MAE(s): 0.0689, Time: 1.14s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:12:13.235[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 34 / 150[0m
+[32m2025-07-08 14:12:39.310[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0042, MAE(e): 0.0032, MAE(f): 0.0411, MAE(s): 0.1052, Time: 26.07s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:12:40.441[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0038, MAE(e): 0.0008, MAE(f): 0.0398, MAE(s): 0.0692, Time: 1.13s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:12:40.838[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 35 / 150[0m
+[32m2025-07-08 14:13:06.875[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0042, MAE(e): 0.0033, MAE(f): 0.0412, MAE(s): 0.1160, Time: 26.04s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:13:07.992[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0038, MAE(e): 0.0008, MAE(f): 0.0397, MAE(s): 0.0696, Time: 1.12s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:13:08.329[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 36 / 150[0m
+[32m2025-07-08 14:13:34.546[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0041, MAE(e): 0.0027, MAE(f): 0.0406, MAE(s): 0.0979, Time: 26.22s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:13:35.682[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0038, MAE(e): 0.0008, MAE(f): 0.0395, MAE(s): 0.0693, Time: 1.13s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:13:36.073[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 37 / 150[0m
+[32m2025-07-08 14:14:02.342[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0040, MAE(e): 0.0025, MAE(f): 0.0400, MAE(s): 0.0918, Time: 26.27s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:14:03.562[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0038, MAE(e): 0.0008, MAE(f): 0.0393, MAE(s): 0.0686, Time: 1.22s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:14:03.892[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 38 / 150[0m
+[32m2025-07-08 14:14:30.232[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0041, MAE(e): 0.0020, MAE(f): 0.0399, MAE(s): 0.1137, Time: 26.34s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:14:31.442[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0038, MAE(e): 0.0007, MAE(f): 0.0392, MAE(s): 0.0689, Time: 1.21s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:14:31.779[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 39 / 150[0m
+[32m2025-07-08 14:14:58.067[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0039, MAE(e): 0.0023, MAE(f): 0.0397, MAE(s): 0.0910, Time: 26.29s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:14:59.180[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0037, MAE(e): 0.0007, MAE(f): 0.0390, MAE(s): 0.0683, Time: 1.11s, lr: 0.00010000
+[0m
+[32m2025-07-08 14:14:59.511[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 40 / 150[0m
+[32m2025-07-08 14:15:25.781[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0039, MAE(e): 0.0023, MAE(f): 0.0396, MAE(s): 0.0915, Time: 26.27s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:15:26.902[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0037, MAE(e): 0.0007, MAE(f): 0.0389, MAE(s): 0.0679, Time: 1.12s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:15:27.243[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 41 / 150[0m
+[32m2025-07-08 14:15:53.369[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0039, MAE(e): 0.0026, MAE(f): 0.0395, MAE(s): 0.0890, Time: 26.13s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:15:54.487[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0037, MAE(e): 0.0007, MAE(f): 0.0387, MAE(s): 0.0672, Time: 1.12s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:15:54.904[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 42 / 150[0m
+[32m2025-07-08 14:16:21.187[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0040, MAE(e): 0.0027, MAE(f): 0.0396, MAE(s): 0.1057, Time: 26.28s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:16:22.322[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0037, MAE(e): 0.0007, MAE(f): 0.0386, MAE(s): 0.0675, Time: 1.13s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:16:22.653[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 43 / 150[0m
+[32m2025-07-08 14:16:48.821[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0039, MAE(e): 0.0028, MAE(f): 0.0393, MAE(s): 0.0945, Time: 26.17s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:16:49.978[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0037, MAE(e): 0.0007, MAE(f): 0.0385, MAE(s): 0.0674, Time: 1.15s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:16:50.349[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 44 / 150[0m
+[32m2025-07-08 14:17:16.940[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0038, MAE(e): 0.0022, MAE(f): 0.0391, MAE(s): 0.0865, Time: 26.59s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:17:18.057[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0037, MAE(e): 0.0007, MAE(f): 0.0384, MAE(s): 0.0667, Time: 1.12s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:17:18.398[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 45 / 150[0m
+[32m2025-07-08 14:17:44.527[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0038, MAE(e): 0.0023, MAE(f): 0.0388, MAE(s): 0.0822, Time: 26.13s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:17:45.673[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0037, MAE(e): 0.0007, MAE(f): 0.0382, MAE(s): 0.0663, Time: 1.14s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:17:46.164[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 46 / 150[0m
+[32m2025-07-08 14:18:12.507[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0039, MAE(e): 0.0025, MAE(f): 0.0388, MAE(s): 0.0981, Time: 26.34s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:18:13.618[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0037, MAE(e): 0.0007, MAE(f): 0.0381, MAE(s): 0.0662, Time: 1.11s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:18:13.951[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 47 / 150[0m
+[32m2025-07-08 14:18:40.062[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0038, MAE(e): 0.0024, MAE(f): 0.0388, MAE(s): 0.0833, Time: 26.11s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:18:41.177[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0036, MAE(e): 0.0007, MAE(f): 0.0380, MAE(s): 0.0658, Time: 1.11s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:18:41.506[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 48 / 150[0m
+[32m2025-07-08 14:19:07.504[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0038, MAE(e): 0.0024, MAE(f): 0.0388, MAE(s): 0.0858, Time: 26.00s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:19:08.627[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0036, MAE(e): 0.0007, MAE(f): 0.0379, MAE(s): 0.0656, Time: 1.12s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:19:08.972[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 49 / 150[0m
+[32m2025-07-08 14:19:35.144[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0039, MAE(e): 0.0030, MAE(f): 0.0391, MAE(s): 0.0970, Time: 26.17s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:19:36.270[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0036, MAE(e): 0.0007, MAE(f): 0.0378, MAE(s): 0.0656, Time: 1.12s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:19:36.611[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 50 / 150[0m
+[32m2025-07-08 14:20:02.792[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0038, MAE(e): 0.0025, MAE(f): 0.0385, MAE(s): 0.0870, Time: 26.18s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:20:03.914[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0036, MAE(e): 0.0007, MAE(f): 0.0377, MAE(s): 0.0654, Time: 1.12s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:20:04.261[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 51 / 150[0m
+[32m2025-07-08 14:20:30.512[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0038, MAE(e): 0.0022, MAE(f): 0.0383, MAE(s): 0.0909, Time: 26.25s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:20:31.638[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0036, MAE(e): 0.0007, MAE(f): 0.0376, MAE(s): 0.0652, Time: 1.12s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:20:31.974[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 52 / 150[0m
+[32m2025-07-08 14:20:58.191[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0038, MAE(e): 0.0030, MAE(f): 0.0385, MAE(s): 0.0901, Time: 26.22s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:20:59.413[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0036, MAE(e): 0.0007, MAE(f): 0.0375, MAE(s): 0.0653, Time: 1.22s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:20:59.754[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 53 / 150[0m
+[32m2025-07-08 14:21:25.976[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0037, MAE(e): 0.0022, MAE(f): 0.0379, MAE(s): 0.0702, Time: 26.22s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:21:27.108[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0036, MAE(e): 0.0007, MAE(f): 0.0374, MAE(s): 0.0645, Time: 1.13s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:21:27.443[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 54 / 150[0m
+[32m2025-07-08 14:21:53.733[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0038, MAE(e): 0.0026, MAE(f): 0.0381, MAE(s): 0.0987, Time: 26.29s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:21:54.865[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0036, MAE(e): 0.0007, MAE(f): 0.0373, MAE(s): 0.0648, Time: 1.13s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:21:55.214[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 55 / 150[0m
+[32m2025-07-08 14:22:21.478[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0038, MAE(e): 0.0030, MAE(f): 0.0380, MAE(s): 0.0899, Time: 26.26s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:22:22.629[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0036, MAE(e): 0.0007, MAE(f): 0.0372, MAE(s): 0.0645, Time: 1.15s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:22:22.959[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 56 / 150[0m
+[32m2025-07-08 14:22:49.160[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0039, MAE(e): 0.0030, MAE(f): 0.0382, MAE(s): 0.1046, Time: 26.20s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:22:50.276[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0035, MAE(e): 0.0007, MAE(f): 0.0372, MAE(s): 0.0651, Time: 1.11s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:22:50.615[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 57 / 150[0m
+[32m2025-07-08 14:23:16.779[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0037, MAE(e): 0.0023, MAE(f): 0.0376, MAE(s): 0.0818, Time: 26.16s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:23:17.891[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0035, MAE(e): 0.0007, MAE(f): 0.0370, MAE(s): 0.0643, Time: 1.11s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:23:18.224[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 58 / 150[0m
+[32m2025-07-08 14:23:44.486[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0036, MAE(e): 0.0021, MAE(f): 0.0374, MAE(s): 0.0724, Time: 26.26s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:23:45.620[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0035, MAE(e): 0.0007, MAE(f): 0.0369, MAE(s): 0.0638, Time: 1.13s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:23:45.963[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 59 / 150[0m
+[32m2025-07-08 14:24:12.239[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0038, MAE(e): 0.0028, MAE(f): 0.0379, MAE(s): 0.0901, Time: 26.28s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:24:13.371[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0035, MAE(e): 0.0007, MAE(f): 0.0369, MAE(s): 0.0636, Time: 1.13s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:24:13.742[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 60 / 150[0m
+[32m2025-07-08 14:24:39.894[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0037, MAE(e): 0.0030, MAE(f): 0.0378, MAE(s): 0.0891, Time: 26.15s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:24:41.019[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0035, MAE(e): 0.0007, MAE(f): 0.0368, MAE(s): 0.0638, Time: 1.12s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:24:41.499[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 61 / 150[0m
+[32m2025-07-08 14:25:07.649[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0036, MAE(e): 0.0022, MAE(f): 0.0371, MAE(s): 0.0775, Time: 26.15s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:25:08.838[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0035, MAE(e): 0.0007, MAE(f): 0.0367, MAE(s): 0.0634, Time: 1.19s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:25:09.166[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 62 / 150[0m
+[32m2025-07-08 14:25:35.315[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0036, MAE(e): 0.0020, MAE(f): 0.0370, MAE(s): 0.0720, Time: 26.15s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:25:36.450[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0035, MAE(e): 0.0007, MAE(f): 0.0366, MAE(s): 0.0631, Time: 1.13s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:25:36.780[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 63 / 150[0m
+[32m2025-07-08 14:26:02.949[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0037, MAE(e): 0.0029, MAE(f): 0.0372, MAE(s): 0.0929, Time: 26.17s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:26:04.058[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0035, MAE(e): 0.0007, MAE(f): 0.0365, MAE(s): 0.0631, Time: 1.11s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:26:04.390[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 64 / 150[0m
+[32m2025-07-08 14:26:30.610[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0036, MAE(e): 0.0019, MAE(f): 0.0369, MAE(s): 0.0712, Time: 26.22s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:26:31.751[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0035, MAE(e): 0.0007, MAE(f): 0.0364, MAE(s): 0.0628, Time: 1.14s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:26:32.099[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 65 / 150[0m
+[32m2025-07-08 14:26:58.270[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0036, MAE(e): 0.0024, MAE(f): 0.0370, MAE(s): 0.0783, Time: 26.17s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:26:59.443[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0035, MAE(e): 0.0007, MAE(f): 0.0364, MAE(s): 0.0624, Time: 1.17s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:26:59.814[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 66 / 150[0m
+[32m2025-07-08 14:27:25.958[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0037, MAE(e): 0.0031, MAE(f): 0.0377, MAE(s): 0.0889, Time: 26.14s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:27:27.125[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0035, MAE(e): 0.0007, MAE(f): 0.0363, MAE(s): 0.0626, Time: 1.17s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:27:27.454[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 67 / 150[0m
+[32m2025-07-08 14:27:53.643[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0037, MAE(e): 0.0022, MAE(f): 0.0367, MAE(s): 0.0936, Time: 26.19s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:27:54.768[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0035, MAE(e): 0.0007, MAE(f): 0.0363, MAE(s): 0.0630, Time: 1.12s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:27:55.104[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 68 / 150[0m
+[32m2025-07-08 14:28:21.296[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0036, MAE(e): 0.0021, MAE(f): 0.0367, MAE(s): 0.0777, Time: 26.19s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:28:22.455[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0034, MAE(e): 0.0007, MAE(f): 0.0362, MAE(s): 0.0624, Time: 1.16s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:28:22.793[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 69 / 150[0m
+[32m2025-07-08 14:28:48.963[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0037, MAE(e): 0.0021, MAE(f): 0.0369, MAE(s): 0.0989, Time: 26.17s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:28:50.079[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0034, MAE(e): 0.0007, MAE(f): 0.0361, MAE(s): 0.0626, Time: 1.11s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:28:50.410[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 70 / 150[0m
+[32m2025-07-08 14:29:16.924[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0037, MAE(e): 0.0026, MAE(f): 0.0368, MAE(s): 0.0951, Time: 26.51s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:29:18.111[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0034, MAE(e): 0.0007, MAE(f): 0.0360, MAE(s): 0.0629, Time: 1.18s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:29:18.458[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 71 / 150[0m
+[32m2025-07-08 14:29:44.527[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0035, MAE(e): 0.0020, MAE(f): 0.0363, MAE(s): 0.0675, Time: 26.07s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:29:45.663[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0034, MAE(e): 0.0007, MAE(f): 0.0360, MAE(s): 0.0620, Time: 1.13s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:29:46.030[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 72 / 150[0m
+[32m2025-07-08 14:30:12.500[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0035, MAE(e): 0.0020, MAE(f): 0.0365, MAE(s): 0.0730, Time: 26.47s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:30:13.642[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0034, MAE(e): 0.0007, MAE(f): 0.0359, MAE(s): 0.0617, Time: 1.14s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:30:13.972[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 73 / 150[0m
+[32m2025-07-08 14:30:40.043[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0035, MAE(e): 0.0022, MAE(f): 0.0364, MAE(s): 0.0705, Time: 26.07s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:30:41.162[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0034, MAE(e): 0.0006, MAE(f): 0.0358, MAE(s): 0.0615, Time: 1.12s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:30:41.498[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 74 / 150[0m
+[32m2025-07-08 14:31:07.547[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0036, MAE(e): 0.0024, MAE(f): 0.0364, MAE(s): 0.0844, Time: 26.05s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:31:08.770[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0034, MAE(e): 0.0006, MAE(f): 0.0358, MAE(s): 0.0614, Time: 1.22s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:31:09.113[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 75 / 150[0m
+[32m2025-07-08 14:31:35.190[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0035, MAE(e): 0.0019, MAE(f): 0.0361, MAE(s): 0.0696, Time: 26.08s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:31:36.329[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0034, MAE(e): 0.0006, MAE(f): 0.0357, MAE(s): 0.0612, Time: 1.14s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:31:36.856[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 76 / 150[0m
+[32m2025-07-08 14:32:03.053[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0036, MAE(e): 0.0027, MAE(f): 0.0364, MAE(s): 0.0869, Time: 26.20s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:32:04.160[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0034, MAE(e): 0.0006, MAE(f): 0.0356, MAE(s): 0.0610, Time: 1.11s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:32:04.488[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 77 / 150[0m
+[32m2025-07-08 14:32:30.715[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0037, MAE(e): 0.0026, MAE(f): 0.0367, MAE(s): 0.0966, Time: 26.23s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:32:31.823[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0034, MAE(e): 0.0006, MAE(f): 0.0356, MAE(s): 0.0613, Time: 1.11s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:32:32.154[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 78 / 150[0m
+[32m2025-07-08 14:32:58.293[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0036, MAE(e): 0.0024, MAE(f): 0.0361, MAE(s): 0.0915, Time: 26.14s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:32:59.411[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0034, MAE(e): 0.0006, MAE(f): 0.0355, MAE(s): 0.0616, Time: 1.12s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:32:59.758[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 79 / 150[0m
+[32m2025-07-08 14:33:25.853[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0035, MAE(e): 0.0020, MAE(f): 0.0358, MAE(s): 0.0739, Time: 26.09s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:33:27.023[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0034, MAE(e): 0.0006, MAE(f): 0.0355, MAE(s): 0.0610, Time: 1.17s, lr: 0.00009500
+[0m
+[32m2025-07-08 14:33:27.390[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 80 / 150[0m
+[32m2025-07-08 14:33:53.588[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0034, MAE(e): 0.0021, MAE(f): 0.0357, MAE(s): 0.0652, Time: 26.20s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:33:54.741[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0034, MAE(e): 0.0006, MAE(f): 0.0354, MAE(s): 0.0605, Time: 1.15s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:33:55.079[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 81 / 150[0m
+[32m2025-07-08 14:34:21.336[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0036, MAE(e): 0.0024, MAE(f): 0.0359, MAE(s): 0.0995, Time: 26.26s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:34:22.455[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0033, MAE(e): 0.0006, MAE(f): 0.0353, MAE(s): 0.0607, Time: 1.12s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:34:22.802[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 82 / 150[0m
+[32m2025-07-08 14:34:49.008[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0036, MAE(e): 0.0029, MAE(f): 0.0358, MAE(s): 0.0933, Time: 26.21s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:34:50.136[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0033, MAE(e): 0.0006, MAE(f): 0.0353, MAE(s): 0.0610, Time: 1.13s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:34:50.467[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 83 / 150[0m
+[32m2025-07-08 14:35:16.671[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0034, MAE(e): 0.0020, MAE(f): 0.0356, MAE(s): 0.0724, Time: 26.20s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:35:17.929[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0033, MAE(e): 0.0006, MAE(f): 0.0352, MAE(s): 0.0607, Time: 1.26s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:35:18.260[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 84 / 150[0m
+[32m2025-07-08 14:35:44.740[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0034, MAE(e): 0.0016, MAE(f): 0.0355, MAE(s): 0.0711, Time: 26.48s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:35:45.868[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0033, MAE(e): 0.0006, MAE(f): 0.0352, MAE(s): 0.0602, Time: 1.13s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:35:46.210[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 85 / 150[0m
+[32m2025-07-08 14:36:12.355[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0036, MAE(e): 0.0028, MAE(f): 0.0361, MAE(s): 0.0874, Time: 26.14s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:36:13.515[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0033, MAE(e): 0.0006, MAE(f): 0.0352, MAE(s): 0.0605, Time: 1.16s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:36:13.909[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 86 / 150[0m
+[32m2025-07-08 14:36:40.209[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0034, MAE(e): 0.0020, MAE(f): 0.0354, MAE(s): 0.0743, Time: 26.30s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:36:41.317[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0033, MAE(e): 0.0006, MAE(f): 0.0351, MAE(s): 0.0604, Time: 1.11s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:36:41.648[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 87 / 150[0m
+[32m2025-07-08 14:37:07.805[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0035, MAE(e): 0.0017, MAE(f): 0.0355, MAE(s): 0.0833, Time: 26.16s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:37:09.036[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0033, MAE(e): 0.0006, MAE(f): 0.0350, MAE(s): 0.0602, Time: 1.23s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:37:09.367[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 88 / 150[0m
+[32m2025-07-08 14:37:35.491[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0034, MAE(e): 0.0025, MAE(f): 0.0355, MAE(s): 0.0761, Time: 26.12s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:37:36.614[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0033, MAE(e): 0.0006, MAE(f): 0.0350, MAE(s): 0.0600, Time: 1.12s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:37:37.058[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 89 / 150[0m
+[32m2025-07-08 14:38:03.230[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0034, MAE(e): 0.0024, MAE(f): 0.0353, MAE(s): 0.0672, Time: 26.17s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:38:04.365[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0033, MAE(e): 0.0006, MAE(f): 0.0349, MAE(s): 0.0598, Time: 1.13s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:38:04.780[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 90 / 150[0m
+[32m2025-07-08 14:38:31.050[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0035, MAE(e): 0.0026, MAE(f): 0.0356, MAE(s): 0.0948, Time: 26.27s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:38:32.169[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0033, MAE(e): 0.0006, MAE(f): 0.0349, MAE(s): 0.0598, Time: 1.12s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:38:32.689[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 91 / 150[0m
+[32m2025-07-08 14:38:58.908[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0034, MAE(e): 0.0021, MAE(f): 0.0353, MAE(s): 0.0767, Time: 26.22s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:39:00.100[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0033, MAE(e): 0.0006, MAE(f): 0.0349, MAE(s): 0.0599, Time: 1.19s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:39:00.457[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 92 / 150[0m
+[32m2025-07-08 14:39:26.651[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0034, MAE(e): 0.0025, MAE(f): 0.0350, MAE(s): 0.0750, Time: 26.19s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:39:27.763[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0033, MAE(e): 0.0006, MAE(f): 0.0348, MAE(s): 0.0597, Time: 1.11s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:39:28.100[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 93 / 150[0m
+[32m2025-07-08 14:39:54.494[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0035, MAE(e): 0.0023, MAE(f): 0.0353, MAE(s): 0.0866, Time: 26.39s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:39:55.622[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0033, MAE(e): 0.0006, MAE(f): 0.0348, MAE(s): 0.0597, Time: 1.13s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:39:56.001[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 94 / 150[0m
+[32m2025-07-08 14:40:22.222[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0034, MAE(e): 0.0020, MAE(f): 0.0351, MAE(s): 0.0843, Time: 26.22s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:40:23.380[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0033, MAE(e): 0.0006, MAE(f): 0.0347, MAE(s): 0.0598, Time: 1.16s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:40:23.720[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 95 / 150[0m
+[32m2025-07-08 14:40:49.914[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0033, MAE(e): 0.0019, MAE(f): 0.0348, MAE(s): 0.0682, Time: 26.19s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:40:51.036[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0033, MAE(e): 0.0006, MAE(f): 0.0347, MAE(s): 0.0595, Time: 1.12s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:40:51.377[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 96 / 150[0m
+[32m2025-07-08 14:41:17.572[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0035, MAE(e): 0.0026, MAE(f): 0.0353, MAE(s): 0.0873, Time: 26.19s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:41:18.820[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0033, MAE(e): 0.0006, MAE(f): 0.0346, MAE(s): 0.0595, Time: 1.25s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:41:19.179[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 97 / 150[0m
+[32m2025-07-08 14:41:45.604[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0034, MAE(e): 0.0016, MAE(f): 0.0348, MAE(s): 0.0759, Time: 26.43s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:41:46.718[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0033, MAE(e): 0.0006, MAE(f): 0.0346, MAE(s): 0.0593, Time: 1.11s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:41:47.052[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 98 / 150[0m
+[32m2025-07-08 14:42:13.233[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0035, MAE(e): 0.0024, MAE(f): 0.0349, MAE(s): 0.0915, Time: 26.18s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:42:14.358[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0033, MAE(e): 0.0006, MAE(f): 0.0345, MAE(s): 0.0597, Time: 1.12s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:42:14.722[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 99 / 150[0m
+[32m2025-07-08 14:42:41.094[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0033, MAE(e): 0.0019, MAE(f): 0.0346, MAE(s): 0.0714, Time: 26.37s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:42:42.229[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0033, MAE(e): 0.0006, MAE(f): 0.0345, MAE(s): 0.0594, Time: 1.13s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:42:42.662[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 100 / 150[0m
+[32m2025-07-08 14:43:08.739[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0034, MAE(e): 0.0019, MAE(f): 0.0347, MAE(s): 0.0828, Time: 26.08s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:43:09.862[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0033, MAE(e): 0.0006, MAE(f): 0.0344, MAE(s): 0.0592, Time: 1.12s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:43:10.214[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 101 / 150[0m
+[32m2025-07-08 14:43:36.212[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0033, MAE(e): 0.0016, MAE(f): 0.0345, MAE(s): 0.0730, Time: 26.00s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:43:37.405[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0344, MAE(s): 0.0590, Time: 1.19s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:43:37.744[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 102 / 150[0m
+[32m2025-07-08 14:44:03.959[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0034, MAE(e): 0.0021, MAE(f): 0.0347, MAE(s): 0.0830, Time: 26.21s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:44:05.085[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0344, MAE(s): 0.0590, Time: 1.12s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:44:05.431[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 103 / 150[0m
+[32m2025-07-08 14:44:31.649[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0033, MAE(e): 0.0024, MAE(f): 0.0345, MAE(s): 0.0727, Time: 26.22s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:44:32.801[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0343, MAE(s): 0.0588, Time: 1.15s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:44:33.195[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 104 / 150[0m
+[32m2025-07-08 14:44:59.364[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0033, MAE(e): 0.0020, MAE(f): 0.0345, MAE(s): 0.0639, Time: 26.17s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:45:00.477[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0343, MAE(s): 0.0586, Time: 1.11s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:45:00.812[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 105 / 150[0m
+[32m2025-07-08 14:45:27.059[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0033, MAE(e): 0.0018, MAE(f): 0.0346, MAE(s): 0.0717, Time: 26.25s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:45:28.171[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0342, MAE(s): 0.0585, Time: 1.11s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:45:28.640[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 106 / 150[0m
+[32m2025-07-08 14:45:54.776[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0033, MAE(e): 0.0020, MAE(f): 0.0344, MAE(s): 0.0641, Time: 26.14s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:45:55.895[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0342, MAE(s): 0.0582, Time: 1.12s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:45:56.238[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 107 / 150[0m
+[32m2025-07-08 14:46:22.464[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0033, MAE(e): 0.0018, MAE(f): 0.0343, MAE(s): 0.0783, Time: 26.23s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:46:23.591[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0341, MAE(s): 0.0582, Time: 1.12s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:46:23.940[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 108 / 150[0m
+[32m2025-07-08 14:46:50.066[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0034, MAE(e): 0.0033, MAE(f): 0.0349, MAE(s): 0.0718, Time: 26.13s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:46:51.186[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0341, MAE(s): 0.0582, Time: 1.12s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:46:51.524[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 109 / 150[0m
+[32m2025-07-08 14:47:17.721[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0034, MAE(e): 0.0023, MAE(f): 0.0346, MAE(s): 0.0779, Time: 26.20s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:47:18.846[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0341, MAE(s): 0.0580, Time: 1.12s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:47:19.229[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 110 / 150[0m
+[32m2025-07-08 14:47:45.487[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0033, MAE(e): 0.0023, MAE(f): 0.0343, MAE(s): 0.0712, Time: 26.26s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:47:46.604[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0340, MAE(s): 0.0580, Time: 1.11s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:47:46.939[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 111 / 150[0m
+[32m2025-07-08 14:48:13.371[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0033, MAE(e): 0.0021, MAE(f): 0.0343, MAE(s): 0.0716, Time: 26.43s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:48:14.496[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0340, MAE(s): 0.0580, Time: 1.12s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:48:14.834[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 112 / 150[0m
+[32m2025-07-08 14:48:40.948[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0034, MAE(e): 0.0026, MAE(f): 0.0342, MAE(s): 0.0942, Time: 26.11s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:48:42.071[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0340, MAE(s): 0.0584, Time: 1.12s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:48:42.417[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 113 / 150[0m
+[32m2025-07-08 14:49:08.722[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0033, MAE(e): 0.0017, MAE(f): 0.0340, MAE(s): 0.0718, Time: 26.30s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:49:09.924[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0339, MAE(s): 0.0580, Time: 1.20s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:49:10.264[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 114 / 150[0m
+[32m2025-07-08 14:49:36.319[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0033, MAE(e): 0.0020, MAE(f): 0.0341, MAE(s): 0.0754, Time: 26.06s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:49:37.505[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0339, MAE(s): 0.0577, Time: 1.18s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:49:37.835[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 115 / 150[0m
+[32m2025-07-08 14:50:03.897[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0033, MAE(e): 0.0019, MAE(f): 0.0339, MAE(s): 0.0874, Time: 26.06s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:50:05.018[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0338, MAE(s): 0.0580, Time: 1.12s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:50:05.387[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 116 / 150[0m
+[32m2025-07-08 14:50:31.473[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0033, MAE(e): 0.0021, MAE(f): 0.0339, MAE(s): 0.0839, Time: 26.09s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:50:32.630[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0338, MAE(s): 0.0579, Time: 1.16s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:50:32.967[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 117 / 150[0m
+[32m2025-07-08 14:50:59.217[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0032, MAE(e): 0.0023, MAE(f): 0.0339, MAE(s): 0.0683, Time: 26.25s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:51:00.347[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0338, MAE(s): 0.0576, Time: 1.13s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:51:00.678[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 118 / 150[0m
+[32m2025-07-08 14:51:26.971[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0033, MAE(e): 0.0017, MAE(f): 0.0340, MAE(s): 0.0704, Time: 26.29s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:51:28.126[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0337, MAE(s): 0.0575, Time: 1.15s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:51:28.473[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 119 / 150[0m
+[32m2025-07-08 14:51:54.808[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0034, MAE(e): 0.0026, MAE(f): 0.0345, MAE(s): 0.0841, Time: 26.34s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:51:55.935[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0337, MAE(s): 0.0575, Time: 1.12s, lr: 0.00009025
+[0m
+[32m2025-07-08 14:51:56.544[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 120 / 150[0m
+[32m2025-07-08 14:52:22.639[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0032, MAE(e): 0.0016, MAE(f): 0.0336, MAE(s): 0.0723, Time: 26.09s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:52:23.741[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0337, MAE(s): 0.0576, Time: 1.10s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:52:24.218[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 121 / 150[0m
+[32m2025-07-08 14:52:50.424[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0032, MAE(e): 0.0016, MAE(f): 0.0336, MAE(s): 0.0594, Time: 26.21s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:52:51.537[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0336, MAE(s): 0.0572, Time: 1.11s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:52:51.880[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 122 / 150[0m
+[32m2025-07-08 14:53:17.992[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0032, MAE(e): 0.0025, MAE(f): 0.0335, MAE(s): 0.0755, Time: 26.11s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:53:19.125[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0336, MAE(s): 0.0572, Time: 1.13s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:53:19.460[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 123 / 150[0m
+[32m2025-07-08 14:53:45.651[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0032, MAE(e): 0.0020, MAE(f): 0.0337, MAE(s): 0.0675, Time: 26.19s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:53:46.922[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0032, MAE(e): 0.0006, MAE(f): 0.0336, MAE(s): 0.0571, Time: 1.27s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:53:47.333[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 124 / 150[0m
+[32m2025-07-08 14:54:13.390[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0032, MAE(e): 0.0014, MAE(f): 0.0335, MAE(s): 0.0628, Time: 26.06s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:54:14.514[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0335, MAE(s): 0.0569, Time: 1.12s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:54:14.865[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 125 / 150[0m
+[32m2025-07-08 14:54:41.179[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0032, MAE(e): 0.0022, MAE(f): 0.0336, MAE(s): 0.0734, Time: 26.31s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:54:42.317[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0335, MAE(s): 0.0569, Time: 1.14s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:54:42.692[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 126 / 150[0m
+[32m2025-07-08 14:55:08.720[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0033, MAE(e): 0.0018, MAE(f): 0.0337, MAE(s): 0.0735, Time: 26.03s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:55:09.826[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0334, MAE(s): 0.0569, Time: 1.11s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:55:10.165[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 127 / 150[0m
+[32m2025-07-08 14:55:36.210[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0032, MAE(e): 0.0019, MAE(f): 0.0334, MAE(s): 0.0631, Time: 26.05s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:55:37.329[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0334, MAE(s): 0.0567, Time: 1.12s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:55:37.668[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 128 / 150[0m
+[32m2025-07-08 14:56:03.697[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0032, MAE(e): 0.0020, MAE(f): 0.0335, MAE(s): 0.0599, Time: 26.03s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:56:04.812[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0334, MAE(s): 0.0565, Time: 1.11s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:56:05.151[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 129 / 150[0m
+[32m2025-07-08 14:56:31.251[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0031, MAE(e): 0.0017, MAE(f): 0.0333, MAE(s): 0.0599, Time: 26.10s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:56:32.369[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0333, MAE(s): 0.0564, Time: 1.12s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:56:32.704[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 130 / 150[0m
+[32m2025-07-08 14:56:58.880[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0032, MAE(e): 0.0019, MAE(f): 0.0333, MAE(s): 0.0642, Time: 26.18s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:57:00.001[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0333, MAE(s): 0.0563, Time: 1.12s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:57:00.335[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 131 / 150[0m
+[32m2025-07-08 14:57:26.511[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0032, MAE(e): 0.0018, MAE(f): 0.0333, MAE(s): 0.0674, Time: 26.18s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:57:27.626[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0333, MAE(s): 0.0563, Time: 1.11s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:57:27.970[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 132 / 150[0m
+[32m2025-07-08 14:57:54.031[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0033, MAE(e): 0.0023, MAE(f): 0.0338, MAE(s): 0.0820, Time: 26.06s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:57:55.138[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0333, MAE(s): 0.0564, Time: 1.11s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:57:55.306[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 133 / 150[0m
+[32m2025-07-08 14:58:21.388[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0031, MAE(e): 0.0018, MAE(f): 0.0332, MAE(s): 0.0616, Time: 26.08s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:58:22.506[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0332, MAE(s): 0.0562, Time: 1.12s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:58:22.901[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 134 / 150[0m
+[32m2025-07-08 14:58:48.950[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0032, MAE(e): 0.0023, MAE(f): 0.0333, MAE(s): 0.0689, Time: 26.05s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:58:50.051[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0332, MAE(s): 0.0562, Time: 1.10s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:58:50.383[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 135 / 150[0m
+[32m2025-07-08 14:59:16.562[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0033, MAE(e): 0.0021, MAE(f): 0.0333, MAE(s): 0.0867, Time: 26.18s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:59:17.683[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0331, MAE(s): 0.0564, Time: 1.12s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:59:18.159[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 136 / 150[0m
+[32m2025-07-08 14:59:44.391[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0032, MAE(e): 0.0025, MAE(f): 0.0332, MAE(s): 0.0703, Time: 26.23s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:59:45.508[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0331, MAE(s): 0.0564, Time: 1.12s, lr: 0.00008574
+[0m
+[32m2025-07-08 14:59:45.849[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 137 / 150[0m
+[32m2025-07-08 15:00:12.055[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0032, MAE(e): 0.0020, MAE(f): 0.0331, MAE(s): 0.0701, Time: 26.21s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:00:13.199[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0331, MAE(s): 0.0563, Time: 1.14s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:00:13.532[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 138 / 150[0m
+[32m2025-07-08 15:00:39.686[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0032, MAE(e): 0.0019, MAE(f): 0.0331, MAE(s): 0.0826, Time: 26.15s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:00:40.803[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0331, MAE(s): 0.0563, Time: 1.12s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:00:41.140[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 139 / 150[0m
+[32m2025-07-08 15:01:07.224[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0031, MAE(e): 0.0015, MAE(f): 0.0330, MAE(s): 0.0588, Time: 26.08s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:01:08.335[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0330, MAE(s): 0.0560, Time: 1.11s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:01:08.667[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 140 / 150[0m
+[32m2025-07-08 15:01:35.132[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0033, MAE(e): 0.0019, MAE(f): 0.0333, MAE(s): 0.0807, Time: 26.46s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:01:36.259[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0330, MAE(s): 0.0559, Time: 1.12s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:01:36.617[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 141 / 150[0m
+[32m2025-07-08 15:02:02.749[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0032, MAE(e): 0.0018, MAE(f): 0.0332, MAE(s): 0.0644, Time: 26.13s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:02:03.864[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0330, MAE(s): 0.0559, Time: 1.11s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:02:04.218[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 142 / 150[0m
+[32m2025-07-08 15:02:30.418[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0033, MAE(e): 0.0024, MAE(f): 0.0331, MAE(s): 0.0845, Time: 26.20s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:02:31.550[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0330, MAE(s): 0.0560, Time: 1.13s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:02:31.885[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 143 / 150[0m
+[32m2025-07-08 15:02:57.926[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0031, MAE(e): 0.0017, MAE(f): 0.0328, MAE(s): 0.0663, Time: 26.04s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:02:59.033[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0329, MAE(s): 0.0559, Time: 1.11s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:02:59.380[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 144 / 150[0m
+[32m2025-07-08 15:03:25.484[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0031, MAE(e): 0.0015, MAE(f): 0.0328, MAE(s): 0.0605, Time: 26.10s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:03:26.602[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0329, MAE(s): 0.0556, Time: 1.12s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:03:26.952[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 145 / 150[0m
+[32m2025-07-08 15:03:53.075[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0033, MAE(e): 0.0022, MAE(f): 0.0335, MAE(s): 0.0841, Time: 26.12s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:03:54.248[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0329, MAE(s): 0.0557, Time: 1.17s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:03:54.579[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 146 / 150[0m
+[32m2025-07-08 15:04:20.727[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0032, MAE(e): 0.0018, MAE(f): 0.0328, MAE(s): 0.0797, Time: 26.15s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:04:21.840[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0329, MAE(s): 0.0560, Time: 1.11s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:04:22.184[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 147 / 150[0m
+[32m2025-07-08 15:04:48.352[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0031, MAE(e): 0.0017, MAE(f): 0.0327, MAE(s): 0.0599, Time: 26.17s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:04:49.470[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0328, MAE(s): 0.0557, Time: 1.12s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:04:49.811[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 148 / 150[0m
+[32m2025-07-08 15:05:15.883[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0032, MAE(e): 0.0019, MAE(f): 0.0328, MAE(s): 0.0781, Time: 26.07s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:05:17.005[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0328, MAE(s): 0.0558, Time: 1.12s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:05:17.384[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_model[0m:[36m241[0m - [1mEpoch: 149 / 150[0m
+[32m2025-07-08 15:05:43.836[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mtrain: Loss: 0.0031, MAE(e): 0.0017, MAE(f): 0.0326, MAE(s): 0.0677, Time: 26.45s, lr: 0.00008574
+[0m
+[32m2025-07-08 15:05:44.944[0m | [1mINFO    [0m | [36mmattersim.forcefield.potential[0m:[36mtrain_one_epoch[0m:[36m618[0m - [1mval: Loss: 0.0031, MAE(e): 0.0006, MAE(f): 0.0328, MAE(s): 0.0556, Time: 1.11s, lr: 0.00008574
+[0m
+[rank0]:[W708 15:05:46.367872271 ProcessGroupNCCL.cpp:1476] Warning: WARNING: destroy_process_group() was not called before program exit, which can leak resources. For more info, please see https://pytorch.org/docs/stable/distributed.html#shutdown (function operator())
