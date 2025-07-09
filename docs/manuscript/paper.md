@@ -18,7 +18,7 @@ However, pristine BaZrO₃ exhibits modest intrinsic proton conductivity , limit
 
 $$\ce{OH_{lattice}^{-} + O_{adj}^{2-} -> O_{lattice}^{2-} + OH_{adj}^{-}}$$
 
-Extensive experimental investigations demonstrate that 12.5% Y-doped BaZrO₃ represents the optimal composition, achieving peak proton conductivities of 10⁻²–10⁻¹ S/cm in the technologically crucial 700-850 K range while maintaining chemical compatibility and long-term stability[13].
+Extensive experimental investigations demonstrate that 12.5% Y-doped BaZrO₃ represents the optimal composition, achieving peak proton conductivities of 10⁻²–10⁻¹ S/cm in the technologically crucial 700-850 K range while maintaining chemical compatibility and long-term stability[13,43,44].
 
 For computational studies of proton transport under realistic operating conditions, it is often advantageous to model the system directly in its hydrated state, where Y³⁺ dopants are charge-compensated by protons forming mobile OH⁻ groups. This approach captures the essential physics of proton conduction while avoiding the computational complexity of explicitly modeling oxygen vacancy formation and subsequent hydration processes.
 
@@ -29,8 +29,6 @@ Despite decades of experimental characterization, comprehensive understanding of
 Experimental challenges are compounded by polycrystalline ceramic complexity, where grain boundaries, secondary phases, and processing defects introduce additional transport resistance mechanisms difficult to isolate experimentally[19]. Impedance spectroscopy provides valuable macroscopic data but cannot resolve individual transport mechanism contributions, correlation effects, or rate-limiting steps. Moreover, experimental determination of fundamental parameters like Haven ratios requires sophisticated combined measurements rarely performed systematically across comprehensive temperature ranges.
 
 Atomic-scale computational simulations offer complementary approaches to isolate individual effects and provide mechanistic understanding. Traditional density functional theory (DFT) calculations accurately predict defect formation energies, migration barriers, and electronic structure modifications with quantum mechanical precision[20]. However, prohibitive computational costs restrict practical studies to small supercells and picosecond-scale ab initio molecular dynamics (AIMD) trajectories[21]. Achieving reliable statistical sampling for rare proton-hopping events at technologically relevant lower temperatures requires impractically long simulation times exceeding available resources[22].
-
-The fundamental limitation arises from exponential scaling of computational cost with system size and simulation duration. While DFT provides unparalleled local property accuracy, quantum mechanical electronic structure treatment becomes prohibitively expensive for large supercells and extended simulations necessary to capture collective transport phenomena, percolation networks, and correlation effects relevant to macroscopic conductivity[23].
 
 Recent advances in machine-learning interatomic potentials (MLIPs), particularly neural network potentials (NNPs), have emerged as transformative alternatives bridging the accuracy-efficiency gap[24]. State-of-the-art architectures including CHGNet[25] with dynamic charge equilibration, MACE[26,27] with SE(3)-equivariant message passing, and MatterSim[28] with dual-head self-attention mechanisms represent significant advances in capturing complex many-body interactions and polarization effects essential for ionic systems.
 
@@ -46,7 +44,7 @@ This investigation employs comprehensive AIMD-derived training datasets spanning
 
 We implement rigorous fine-tuning protocols for three state-of-the-art pretrained potentials—CHGNet, MACE, and MatterSim—using our curated dataset designed for proton transport applications. Systematic comparison across architectures enables assessment of model-dependent uncertainties and provides robust confidence intervals for predicted properties. Each architecture employs sophisticated descriptors with optimized cutoff radii and comprehensive angular sets, featuring specialized capabilities: CHGNet, MACE, and MatterSim.
 
-To ensure quantitative reliability for transport property prediction, we establish comprehensive validation protocols extending far beyond standard energy and force accuracy metrics[33]. Advanced statistical techniques including percolation network mapping, waiting time analysis, and angular correlation studies provide unprecedented insights into microscopic mechanisms governing macroscopic transport.
+To ensure quantitative reliability for transport property prediction, we establish comprehensive validation protocols extending far beyond standard energy and force accuracy metrics[33].
 
 The study establishes stringent accuracy targets for energy, force, and barrier predictions to ensure reliable transport property calculation. Achievement of these targets enables confident transport property prediction for materials design applications and establishes NNPs as quantitatively reliable tools for ionic conductor development[34].
 
@@ -87,9 +85,7 @@ Crystallographic symmetry operations were disabled (ISYM = 0) for all defect-con
 
 Initial configuration preparation involved systematic determination of energetically favorable proton placement within the Y-doped framework. All oxygen sites within 4 Å of the Y³⁺ dopant were assessed as potential proton hosts. Full DFT geometry optimizations were performed for the most promising configurations with protons initially placed 0.98 Å from oxygen atoms. Energy comparisons identified the global minimum configuration with the proton positioned to form a stable OH⁻ group in proximity to the Y³⁺ site.
 
-Climbing-image nudged elastic band (CI-NEB) calculations were performed to determine critical proton migration barriers spanning diverse local chemical environments from regions proximate to the Y³⁺ dopant site to pristine lattice regions. Initial and final state configurations were obtained from fully converged relaxed geometries, with seven intermediate images generated through linear interpolation and connected via harmonic spring forces (5.0 eV/Å²). Each pathway was relaxed until perpendicular forces fell below 0.05 eV/Å, ensuring accurate barrier height determination for transport property prediction.
-
-Approximately 200 converged transition state geometries were calculated, providing comprehensive coverage of proton hopping environments within the Y-doped system. This includes pathways in the immediate vicinity of the Y³⁺ dopant, intermediate-range paths, and long-range transport through pristine lattice regions. The resulting transition state database serves as a critical validation component for neural network potential accuracy in predicting transport-relevant energetics and enables detailed mechanistic analysis of proton conduction pathways.
+These static calculations established the foundational defect chemistry and provided optimized initial configurations for subsequent ab initio molecular dynamics simulations.
 
 #### 2.2 Ab Initio Molecular Dynamics Simulations
 
@@ -97,19 +93,26 @@ Approximately 200 converged transition state geometries were calculated, providi
 Canonical ensemble (NVT) ab initio molecular dynamics simulations were performed using hydrated 2×2×2 supercells with composition Ba₈Zr₇Y₁O₂₄H₁ established in Section 2.1. Initial atomic configurations corresponded to the most stable proton placement identified through systematic DFT optimization.
 
 **Temperature Range and Thermal Control**
-Seven target temperatures (400, 500, 600, 700, 800, 900, 1000, and 1100 K) were investigated to span from low-temperature localized hopping to high-temperature activated transport regimes characteristic of fuel cell operating conditions. Temperature regulation was maintained through Nosé–Hoover chain thermostats with a characteristic time constant of 40 fs to ensure proper canonical sampling while minimizing artificial perturbations to the natural atomic dynamics.
+Nine target temperatures (400, 500, 550, 600, 700, 800, 850, 900, 1000 K) were investigated to span from low-temperature localized hopping to high-temperature activated transport regimes characteristic of fuel cell operating conditions. Temperature regulation was maintained through Nosé–Hoover chain thermostats with a characteristic time constant of 40 fs to ensure proper canonical sampling while minimizing artificial perturbations to the natural atomic dynamics.
+Molecular Dynamics Parameters and Integration Scheme
 
-**Molecular Dynamics Parameters and Integration Scheme**
 An integration timestep of 0.5 fs was employed to accurately capture rapid O–H vibrational modes (~3400 cm⁻¹) critical for proton transport mechanisms. Each simulation comprised a 1 ps equilibration period to establish thermal equilibrium and eliminate transient effects from initial configuration preparation, followed by 10 ps production runs for data collection. Atomic configurations and velocities were archived every 20 fs (40 MD steps) to provide sufficient temporal resolution for subsequent transport analysis while maintaining manageable data storage requirements.
+Transition State Identification and Extraction
 
-The comprehensive sampling protocol yielded an extensive database comprising over 5,000 unique atomic configurations spanning diverse thermal conditions and local coordination environments around the Y³⁺ dopant. This dataset provides the foundation for neural network potential training and transport mechanism analysis.
+During the AIMD simulations, proton hopping events were systematically monitored and transition state configurations were identified through continuous analysis of O-H bond formation and breaking processes. Transition states were extracted when proton-oxygen coordination distances indicated active bond switching (1.2-2.0 Å range) during successful hop events within 0.5 ps time windows. This approach captured the natural dynamics of proton transfer processes under thermal activation, including pathways in the immediate vicinity of Y³⁺ dopants, intermediate-range paths, and long-range transport through pristine lattice regions.
+
+The comprehensive sampling protocol yielded an extensive database comprising 5,400 unique atomic configurations spanning diverse thermal conditions and local coordination environments around the Y³⁺ dopant. This dataset provides the foundation for neural network potential training and transport mechanism analysis.
 
 #### 2.3 Neural Network Potential Development and Fine-Tuning
 
 **Architecture Selection and Training Dataset**
 To enable large-scale molecular dynamics simulations while maintaining near-DFT accuracy, we implemented fine-tuning protocols for three state-of-the-art neural network architectures: CHGNet[25] with dynamic charge equilibration, MACE[26,27] with SE(3)-equivariant message passing, and MatterSim[28] with dual-head self-attention mechanisms.
 
-The training dataset comprised approximately 2500 atomic configurations: ~2000 snapshots from AIMD simulations at seven key temperatures (400, 500, 600, 700, 800, 900, 1000 K) sampled from the Y-doped hydrated system described in Sections 2.1-2.2, and ~500 transition state geometries from CI-NEB calculations spanning diverse proton-hop pathways including transport near Y³⁺ dopant sites and long-range diffusion through pristine lattice regions. Configurations were randomized and stratified into training (80%), validation (10%), and test (10%) subsets to ensure balanced representation across the configuration space.
+The comprehensive training dataset comprised 5,400 atomic configurations systematically extracted from AIMD simulations across nine temperatures (400, 500, 550, 600, 700, 800, 850, 900, 1000 K):
+
+- Equilibrium configurations (~4,400 snapshots): Representative thermal equilibrium states sampled from the Y-doped hydrated system, capturing diverse local coordination environments around Y³⁺ dopants and pristine lattice regions across all temperature conditions.
+
+- Transition state configurations (~1,000 snapshots): Dynamic configurations identified during proton hopping events through systematic monitoring of O-H bond formation and breaking processes. These configurations were extracted when proton-oxygen coordination distances indicated active transport processes (1.2-2.0 Å range), providing comprehensive coverage of migration pathways including regions near Y³⁺ dopants and long-range transport through pristine lattice sites.
 
 **Architecture-Specific Implementation**
 Each architecture employed 6 Å radial cutoffs with smooth attenuation functions to eliminate discontinuities. CHGNet implements dynamic charge equilibration enabling atoms to adapt charges based on local coordination, accurately capturing polarization effects around Y³⁺ sites and mobile hydroxyl species. MACE employs SE(3)-equivariant message passing through spherical harmonic expansions to ℓ = 3, ensuring rotational invariance while representing directional bonding characteristics. MatterSim combines radial Bessel function expansions with dual-head self-attention mechanisms to capture both short-range and long-range correlations.
@@ -129,12 +132,12 @@ $$\mathcal{L} = \sum_{c\in\mathcal{B}} \bigl(E_{c}^{\rm pred}-E_{c}^{\rm DFT}\bi
 where the energy-to-force weight ratios ensure atomic forces—critical for accurate dynamics—appropriately dominate the optimization while maintaining energetic accuracy. Optimization employed Adam with learning rate scheduling (1×10⁻³ decaying to 1×10⁻⁵ over 200,000 steps), batch size 16, and L2 regularization (1×10⁻⁵) to prevent overfitting. Training proceeded for up to 100 epochs with early stopping if validation loss plateaued for 20 consecutive epochs.
 
 **Validation and Performance Assessment**
-All fine-tuned potentials achieved exceptional test-set accuracy with energy RMSEs below 5 meV/atom and force RMSEs below 0.08 eV/Å, representing >30% improvement over pretrained baselines. Critical validation for transport applications included barrier height predictions: CI-NEB calculations using fine-tuned potentials reproduced DFT transition state energies within 0.02 eV for all major proton hopping pathways. Microcanonical ensemble validation confirmed excellent energy conservation with drifts below 0.1 eV/ps over 100 ps simulations. Phonon frequencies computed via finite-displacement methods matched DFT references within 5%, and radial distribution functions from extended simulations showed excellent quantitative agreement with ab initio data.
+All fine-tuned potentials achieved exceptional test-set accuracy with energy RMSEs below 5 meV/atom and force RMSEs below 0.08 eV/Å, representing >30% improvement over pretrained baselines. Critical validation for transport applications included accurate reproduction of transition state energetics: fine-tuned potentials maintained consistency with DFT references for transition configurations extracted from AIMD trajectories within 0.02 eV deviation across all major proton transport pathways. Microcanonical ensemble validation confirmed excellent energy conservation with drifts below 0.1 eV/ps over 100 ps simulations. Phonon frequencies computed via finite-displacement methods matched DFT references within 5%, and radial distribution functions from extended simulations showed excellent quantitative agreement with ab initio data.
 
 #### 2.4 Large-Scale Simulations and Analysis Methods
 
 **Extended System Setup**
-Production simulations employed the validated NNPs on larger 4×4×4 supercells containing 320 atoms with stoichiometry Ba₆₄Zr₅₈Y₆O₂₅₆H₆, maintaining the Y-doping motif established in Section 2.1. The 4×4×4 supercell contained 6 Y³⁺ dopants, each charge-compensated by one proton, providing 6 mobile protons for transport analysis. This configuration maintains the same local Y³⁺–H⁺ coordination environment as the 2×2×2 training systems while enabling statistically meaningful transport property calculations through enhanced system size and longer simulation timescales.
+Production simulations employed the validated NNPs on larger 4×4×4 supercells containing 328 atoms with stoichiometry Ba₆₄Zr₅₆Y₈O₁₉₂H₈, maintaining the Y-doping motif established in Section 2.1. The 4×4×4 supercell contained 8 Y³⁺ dopants, each charge-compensated by one proton, providing 8 mobile protons for transport analysis. This configuration maintains the same local Y³⁺–H⁺ coordination environment as the 2×2×2 training systems while enabling statistically meaningful transport property calculations through enhanced system size and longer simulation timescales.
 
 Initial configurations were generated by replicating optimized 2×2×2 structures with systematic placement of Y³⁺ dopants to minimize dopant-dopant interactions, followed by additional geometry relaxation using the validated NNPs to eliminate artifacts from periodic image interactions and ensure equilibrium proton distributions.
 
@@ -217,9 +220,9 @@ Subtle deviations from ideal Arrhenius behavior appear at temperature extremes. 
 #### 3.2 Neural Network Potential Accuracy and Validation
 
 **Migration Barrier Validation**
-Direct validation against DFT calculations demonstrates the critical importance of fine-tuning for transport applications. Fine-tuned models achieve energy RMS errors of 4.1-4.7 meV/atom and force errors of 0.07-0.08 eV/Å, representing 30-40% improvements over pre-trained versions. Most critically for transport predictions, CI-NEB barrier height calculations show exceptional accuracy (Table 3.4).
+Direct validation against DFT calculations demonstrates the critical importance of fine-tuning for transport applications. Fine-tuned models achieve energy RMS errors of 4.1-4.7 meV/atom and force errors of 0.07-0.08 eV/Å, representing 30-40% improvements over pre-trained versions. Most critically for transport predictions, barrier height assessments using representative transition state configurations show exceptional accuracy (Table 3.4).
 
-**Table 3.4.** NEB barrier heights (eV) and model accuracy
+**Table 3.4.** Transport barrier heights (eV) and model accuracy
 
 |    Model     | Barrier | Δ vs. DFT | Energy RMSE (meV/atom) | Force RMSE (eV/Å) |
 | :----------: | :-----: | :-------: | :--------------------: | :---------------: |
@@ -352,7 +355,6 @@ This methodology contributes to the broader goal of developing advanced material
 [20] Jain, A.; Shin, Y.; Persson, K. Computational Predictions of Energy Materials Using Density Functional Theory. Nat. Rev. Mater. 2016, 1, 15004. https://doi.org/10.1038/natrevmats.2015.4
 [21] Saalfrank, P.Quantum Dynamical Approach to Ultrafast Molecular Desorption from Surfaces. Chem. Rev. 2006, 106, 4116 – 4159. https://doi.org/10.1021/cr0501691
 [22] Knight, C.; Voth, G. A. The Curious Case of the Hydrated Proton. Acc. Chem. Res. 2012, 45, 101 – 109. https://doi.org/10.1021/ar200140h
-[23] Lunghi, A.; Sanvito, S. Computational Design of Magnetic Molecules and Their Environment Using Quantum Chemistry, Machine Learning and Multiscale Simulations. Nat. Rev. Chem. 2022, 6, 761 – 781. https://doi.org/10.1038/s41570-022-00424-3
 [24] Anstine, D. M.; Isayev, O. Machine Learning Interatomic Potentials and Long-Range Physics. J. Phys. Chem. A 2023, 127, 2417 – 2431. https://doi.org/10.1021/acs.jpca.2c06778
 [25] Deng, B.; Zhong, P.; Jun, K.; et al. CHGNet as a pretrained universal neural network potential for charge-informed atomistic modelling. Nat. Mach. Intell. 2023, 5, 1031 – 1041. https://doi.org/10.1038/s42256-023-00716-3
 [26] Batatia, I.; Kovács, D. P.; Simm, G. N. C.; Ortner, C.; Csányi, G.
@@ -374,3 +376,5 @@ MatterSim: A Deep Learning Atomistic Model Across Elements, Temperatures and Pre
 [40] Perdew, J. P.; Burke, K.; Ernzerhof, M. Generalized Gradient Approximation Made Simple. Phys. Rev. Lett. 1996, 77, 3865 – 3868. https://doi.org/10.1103/PhysRevLett.77.3865
 [41] Perdew, J. P.; Burke, K.; Ernzerhof, M. Generalized Gradient Approximation Made Simple. Phys. Rev. Lett. 1996, 77, 3865 – 3868; Erratum Phys. Rev. Lett. 1997, 78, 1396. https://doi.org/10.1103/PhysRevLett.77.3865
 [42] Heyd, J.; Scuseria, G. E.; Ernzerhof, M. Hybrid Functionals Based on a Screened Coulomb Potential. J. Chem. Phys. 2003, 118, 8207 – 8215. https://doi.org/10.1063/1.1564060.
+[43]Merinov, B. V.; Goddard, W. A., III Proton diffusion pathways and rates in Y-doped BaZrO₃ solid oxide electrolyte from quantum mechanics. J. Chem. Phys. 2009, 130, 194707. https://doi.org/10.1063/1.3122984
+[44]van Duin, A. C. T.; Merinov, B. V.; Han, S. S.; Dorso, C. O.; Goddard, W. A., III ReaxFF Reactive Force Field for the Y-Doped BaZrO₃ Proton Conductor with Applications to Diffusion Rates for Multigranular Systems. J. Phys. Chem. A 2008, 112, 11414–11422. https://doi.org/10.1021/jp801082q
