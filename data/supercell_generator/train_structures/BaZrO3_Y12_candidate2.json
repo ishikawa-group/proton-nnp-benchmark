@@ -2,7 +2,7 @@
   "input_file": "inital_structure/BaZrO3.cif",
   "dopant": "Y",
   "host": "Zr",
-  "doping_fraction": 0.1,
+  "doping_fraction": 0.125,
   "composition": {
     "Ba": 8,
     "Zr": 7,

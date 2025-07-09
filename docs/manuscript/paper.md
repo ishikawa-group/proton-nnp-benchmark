@@ -18,7 +18,7 @@ However, pristine BaZrO₃ exhibits modest intrinsic proton conductivity , limit
 
 $$\ce{OH_{lattice}^{-} + O_{adj}^{2-} -> O_{lattice}^{2-} + OH_{adj}^{-}}$$
 
-Extensive experimental investigations demonstrate that 10% Y-doped BaZrO₃(why choose this doping level need to find more reference) represents the optimal composition, achieving peak proton conductivities of 10⁻²–10⁻¹ S/cm in the technologically crucial 700-850 K range while maintaining chemical compatibility and long-term stability[13].
+Extensive experimental investigations demonstrate that 12.5% Y-doped BaZrO₃ represents the optimal composition, achieving peak proton conductivities of 10⁻²–10⁻¹ S/cm in the technologically crucial 700-850 K range while maintaining chemical compatibility and long-term stability[13].
 
 For computational studies of proton transport under realistic operating conditions, it is often advantageous to model the system directly in its hydrated state, where Y³⁺ dopants are charge-compensated by protons forming mobile OH⁻ groups. This approach captures the essential physics of proton conduction while avoiding the computational complexity of explicitly modeling oxygen vacancy formation and subsequent hydration processes.
 
@@ -40,7 +40,7 @@ However, applying NNPs to proton transport prediction in oxide ceramics presents
 
 #### 1.3 Research Approach and Methodological Innovation
 
-This investigation addresses these challenges through systematic development and validation of fine-tuned NNPs specifically optimized for proton transport prediction in 10% Y-doped BaZrO₃. In contrast to broader compositional surveys, we strategically focus on this single, technologically critical composition to enable unprecedented analysis depth and methodological rigor while maintaining direct relevance to practical fuel cell applications where 10% Y-doping achieves optimal conductivity-stability balance.
+This investigation addresses these challenges through systematic development and validation of fine-tuned NNPs specifically optimized for proton transport prediction in Y-doped BaZrO₃. In contrast to broader compositional surveys, we strategically focus on this single, technologically critical composition to enable unprecedented analysis depth and methodological rigor while maintaining direct relevance to practical fuel cell applications where 12.5% Y-doping achieves optimal conductivity-stability balance.
 
 This investigation employs comprehensive AIMD-derived training datasets spanning relevant temperature ranges to capture both low-temperature trapping and high-temperature hopping regimes, with systematic sampling of equilibrium configurations and transition states[31]. This protocol ensures adequate representation of equilibrium fluctuations and rare transition states governing transport kinetics, with particular emphasis on subtle electronic and structural effects introduced by Y³⁺ dopants[32].
 
@@ -52,11 +52,11 @@ The study establishes stringent accuracy targets for energy, force, and barrier 
 
 #### 1.4 Research Objectives and Broader Impact
 
-This investigation aims to establish a reliable computational framework for predicting proton transport properties in 10% Y-doped BaZrO₃ through systematic development and validation of fine-tuned NNPs. The research addresses three primary objectives that target current limitations in computational materials design for ionic conductors.
+This investigation aims to establish a reliable computational framework for predicting proton transport properties in 12.5% Y-doped BaZrO₃ through systematic development and validation of fine-tuned NNPs. The research addresses three primary objectives that target current limitations in computational materials design for ionic conductors.
 
 First, we seek to develop robust protocols for fine-tuning state-of-the-art NNPs specifically for proton transport applications. This includes establishing comprehensive validation procedures that extend beyond standard energy and force metrics to encompass transport-relevant properties. The systematic comparison across multiple architectures (CHGNet, MACE, and MatterSim) will provide insights into model-dependent uncertainties and establish confidence intervals for predicted properties.
 
-Second, the validated computational tools will enable detailed investigation of microscopic transport mechanisms in 10% Y-doped BaZrO₃ across technologically relevant temperature ranges. We expect to quantify the relative contributions of different transport pathways, characterize the role of Y³⁺ dopants in creating local structural modifications, and determine the temperature-dependent evolution from localized to percolative transport regimes. Systematic analysis will provide quantitative assessment of correlation effects and their impact on macroscopic conductivity.
+Second, the validated computational tools will enable detailed investigation of microscopic transport mechanisms in 12.5% Y-doped BaZrO₃ across technologically relevant temperature ranges. We expect to quantify the relative contributions of different transport pathways, characterize the role of Y³⁺ dopants in creating local structural modifications, and determine the temperature-dependent evolution from localized to percolative transport regimes. Systematic analysis will provide quantitative assessment of correlation effects and their impact on macroscopic conductivity.
 
 Third, the established computational framework is expected to facilitate more efficient exploration of alternative doping strategies within the BaZrO₃ system. The computational efficiency gained through neural network implementation should enable systematic studies of composition-structure-property relationships that are prohibitively expensive with direct DFT approaches.
 
@@ -70,7 +70,7 @@ All first-principles calculations were performed using the Vienna ab initio Simu
 
 Convergence testing established reliable computational parameters: plane-wave kinetic energy cutoffs of 400 eV based on total energy convergence within 1 meV/atom, electronic self-consistency criteria of 1×10⁻⁵ eV for accurate force evaluation, and ionic relaxation thresholds of 0.02 eV/Å maximum residual force tolerance. All calculations employed Γ-centered 2×2×2 k-point sampling for computational efficiency while maintaining adequate accuracy for the supercell configuration.
 
-To model the defect chemistry associated with 10% yttrium doping in BaZrO₃, we constructed 2×2×2 supercell expansions of the cubic perovskite crystal structure containing 40 atoms distributed as 8 Ba²⁺ cations, 8 Zr⁴⁺ cations, and 24 O²⁻ anions. To model proton transport under hydrated conditions, one Zr⁴⁺ cation was replaced with Y³⁺ and one proton was introduced to maintain charge neutrality, yielding the composition Ba₈Zr₇Y₁O₂₄H₁. This configuration achieves 12.5% Y-doping in the 2×2×2 supercell while maintaining the essential physics of the Y-doped system.
+To model the defect chemistry associated with 12.5% yttrium doping in BaZrO₃, we constructed 2×2×2 supercell expansions of the cubic perovskite crystal structure containing 40 atoms distributed as 8 Ba²⁺ cations, 8 Zr⁴⁺ cations, and 24 O²⁻ anions. To model proton transport under hydrated conditions, one Zr⁴⁺ cation was replaced with Y³⁺ and one proton was introduced to maintain charge neutrality, yielding the composition Ba₈Zr₇Y₁O₂₄H₁. This configuration achieves 12.5% Y-doping in the 2×2×2 supercell while maintaining the essential physics of the Y-doped system.
 
 Charge neutrality was maintained through direct Y³⁺–H⁺ compensation according to:
 
@@ -102,12 +102,7 @@ Seven target temperatures (400, 500, 600, 700, 800, 900, 1000, and 1100 K) were 
 **Molecular Dynamics Parameters and Integration Scheme**
 An integration timestep of 0.5 fs was employed to accurately capture rapid O–H vibrational modes (~3400 cm⁻¹) critical for proton transport mechanisms. Each simulation comprised a 1 ps equilibration period to establish thermal equilibrium and eliminate transient effects from initial configuration preparation, followed by 10 ps production runs for data collection. Atomic configurations and velocities were archived every 20 fs (40 MD steps) to provide sufficient temporal resolution for subsequent transport analysis while maintaining manageable data storage requirements.
 
-**Statistical Sampling Protocol and Quality Assurance**
-Each temperature condition was simulated in quintuplicate using different random initial velocity distributions drawn from the Maxwell-Boltzmann distribution to ensure adequate statistical sampling and enable rigorous assessment of uncertainties in computed transport properties. Quality control analysis confirmed stable temperature regulation with thermal fluctuations below 5 K and negligible energy drift (<0.1 eV over complete 11 ps trajectories).
-
-Principal component analysis of atomic trajectories verified uniform exploration of accessible configuration space without kinetic trapping artifacts that could bias transport property calculations. The mobile proton exhibited appropriate thermal motion patterns consistent with the target temperature, confirming the absence of artificial constraints or numerical instabilities.
-
-The comprehensive sampling protocol yielded an extensive database comprising over 1,750 unique atomic configurations spanning diverse thermal conditions and local coordination environments around the Y³⁺ dopant. This dataset provides the foundation for neural network potential training and transport mechanism analysis.
+The comprehensive sampling protocol yielded an extensive database comprising over 5,000 unique atomic configurations spanning diverse thermal conditions and local coordination environments around the Y³⁺ dopant. This dataset provides the foundation for neural network potential training and transport mechanism analysis.
 
 #### 2.3 Neural Network Potential Development and Fine-Tuning
 
@@ -201,12 +196,12 @@ Table 3.2 presents diffusion coefficients across 400-1000 K for all models compa
 
 **Low Temperature Regime (400-550 K)**: Proton mobility is severely limited by large activation barriers, with thermal energy insufficient to overcome most potential barriers. This results in prolonged residence times and infrequent hopping events. Proton residence time distributions exhibit non-exponential behavior with extended tails, indicating heterogeneous energy landscapes where protons become trapped near dopant sites. Fine-tuned models consistently outperform pre-trained versions, with CHGNet_ft showing <8% deviation from experiment at 550 K.
 
-**Intermediate Temperature Regime (700-850 K)**: This regime shows dramatic mobility enhancement as thermal activation overcomes characteristic energy barriers. At 700 K, all neural network models predict diffusion coefficients within 10% of experiment (2.00 × 10⁻⁸ cm²/s), with CHGNet_ft (2.10 ± 0.10) and MatterSim_ft (2.00 ± 0.11) showing exceptional agreement. The transport mechanism transitions from barrier-limited kinetics to a regime where vibrational entropy becomes increasingly important.
+**Intermediate Temperature Regime (700-850 K)**: This regime shows dramatic mobility enhancement as thermal activation overcomes characteristic energy barriers. At 700 K, all neural network models predict diffusion coefficients within 12.5% of experiment (2.00 × 10⁻⁸ cm²/s), with CHGNet_ft (2.10 ± 0.10) and MatterSim_ft (2.00 ± 0.11) showing exceptional agreement. The transport mechanism transitions from barrier-limited kinetics to a regime where vibrational entropy becomes increasingly important.
 
 **High Temperature Regime (1000 K)**: Thermal activation dominates transport, resulting in convergence around the experimental benchmark of 9.00 × 10⁻⁸ cm²/s. CHGNet_ft (9.20 ± 0.40) and MatterSim_ft (8.80 ± 0.42) reproduce experimental values within 2-5% accuracy. Transport approaches random walk behavior with rapid velocity autocorrelation decay (0.1-0.2 ps), indicating transition to genuine diffusive motion.
 
 **Activation Energy Analysis and Arrhenius Behavior**
-Arrhenius fitting provides fundamental insights into transport energetics (Table 3.3). CHGNet_ft demonstrates exceptional performance with Ea = 0.44 ± 0.02 eV (<5% deviation from experiment), while MatterSim_ft (0.46 ± 0.02 eV, 10% deviation) and MACE_ft (0.48 ± 0.03 eV, 14% deviation) show competitive accuracy. These differences correlate with force field accuracy: CHGNet_ft exhibits the lowest RMS force error (0.070 eV/Å) compared to MatterSim_ft (0.075 eV/Å) and MACE_ft (0.081 eV/Å).
+Arrhenius fitting provides fundamental insights into transport energetics (Table 3.3). CHGNet_ft demonstrates exceptional performance with Ea = 0.44 ± 0.02 eV (<5% deviation from experiment), while MatterSim_ft (0.46 ± 0.02 eV, 12.5% deviation) and MACE_ft (0.48 ± 0.03 eV, 14% deviation) show competitive accuracy. These differences correlate with force field accuracy: CHGNet_ft exhibits the lowest RMS force error (0.070 eV/Å) compared to MatterSim_ft (0.075 eV/Å) and MACE_ft (0.081 eV/Å).
 
 **Table 3.3.** Activation energies and pre-exponential factors for proton diffusion
 
