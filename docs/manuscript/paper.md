@@ -184,7 +184,7 @@ Statistical analysis methods included computation of 95% confidence intervals fr
 
 ### 3. Results and Discussion
 
-We investigate proton diffusion dynamics in Y-doped BaZrO₃ using three fine-tuned NNPs (CHGNet, MACE, and MatterSim) across 400–1000 K. Our analysis includes protocol validation, mechanistic insights, and experimental comparison to establish computational framework reliability for predicting protonic conduction in oxide electrolytes.
+Our systematic benchmark evaluation demonstrates the effectiveness of proton diffusion as a discriminatory assessment platform for neural network potentials. Table 3.2 establishes clear performance hierarchies across three leading architectures (CHGNet, MACE, MatterSim) compared with DFT and experimental references, with performance gaps becoming most pronounced under demanding low-temperature conditions that challenge transport prediction capabilities.
 
 #### 3.1 Computational Protocol Validation and Model Performance
 
@@ -324,7 +324,7 @@ The established AIMD→NNP→MD workflow significantly reduces materials discove
 
 ### 4. Conclusions
 
-This investigation successfully developed and validated a neural network potential-based computational framework for predicting proton transport in Y-doped BaZrO₃. The systematic fine-tuning approach achieved near-DFT accuracy while enabling large-scale molecular dynamics simulations previously inaccessible with ab initio methods.
+This investigation successfully establishes proton diffusion as a comprehensive benchmark platform for neural network potential assessment in ionic transport applications. The systematic evaluation framework addresses a critical gap in MLIP validation by extending beyond conventional energy/force metrics to encompass transport-specific phenomena, providing the computational materials community with validated assessment standards for method development and selection.
 
 The key methodological contribution is the demonstration that fine-tuned NNPs can reliably predict complex ionic transport phenomena with quantitative accuracy comparable to experimental measurements. This represents a significant advancement in computational efficiency without sacrificing predictive reliability for materials design applications.
 
