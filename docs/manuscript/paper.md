@@ -60,6 +60,12 @@ Third, the established computational framework is expected to facilitate more ef
 
 Success in achieving these objectives would contribute to accelerated development of proton-conducting ceramics by providing both fundamental insights into transport mechanisms and practical computational tools for materials optimization. The systematic validation protocols developed here could serve as templates for similar investigations in other ionic materials, potentially advancing the broader field of computational materials design for electrochemical applications.
 
+This work establishes a standardized benchmark comprising transport-specific validation
+metrics across nine temperatures (400–1000 K) using an openly released AIMD-derived
+dataset. The comprehensive evaluation framework provides the computational materials
+community with validated assessment standards for ionic transport applications and
+serves as a foundation for systematic MLIP development and selection.
+
 ### 2. Methods
 
 #### 2.1 Static DFT Calculations and System Setup
@@ -187,13 +193,13 @@ Table 3.2 presents diffusion coefficients across 400-1000 K for all models compa
 
 **Table 3.2.** Proton diffusion coefficients D (×10⁻⁸ cm²/s) vs. temperature
 
-| T (K) | Experiment  |     DFT     |  CHGNet_mp  |  CHGNet_ft  |   MACE_mp   |   MACE_ft   | MatterSim_mp | MatterSim_ft |
-| :---: | :---------: | :---------: | :---------: | :---------: | :---------: | :---------: | :----------: | :----------: |
-|  400  | 0.10 ± 0.02 | 0.11 ± 0.01 | 0.08 ± 0.01 | 0.12 ± 0.01 | 0.09 ± 0.01 | 0.10 ± 0.01 | 0.10 ± 0.01  | 0.11 ± 0.01  |
-|  550  | 0.60 ± 0.05 | 0.62 ± 0.03 | 0.50 ± 0.04 | 0.65 ± 0.04 | 0.55 ± 0.05 | 0.58 ± 0.05 | 0.57 ± 0.04  | 0.61 ± 0.04  |
-|  700  | 2.00 ± 0.10 | 2.05 ± 0.08 | 1.80 ± 0.12 | 2.10 ± 0.10 | 1.75 ± 0.14 | 1.95 ± 0.12 | 1.80 ± 0.13  | 2.00 ± 0.11  |
-|  850  | 5.00 ± 0.25 | 5.15 ± 0.20 | 4.80 ± 0.35 | 5.30 ± 0.25 | 4.50 ± 0.40 | 4.90 ± 0.30 | 4.60 ± 0.38  | 5.10 ± 0.28  |
-| 1000  | 9.00 ± 0.40 | 9.10 ± 0.35 | 8.30 ± 0.65 | 9.20 ± 0.40 | 8.00 ± 0.70 | 8.50 ± 0.45 | 8.20 ± 0.68  | 8.80 ± 0.42  |
+| T (K) | Experiment  |     DFT     |   ReaxFF    |  CHGNet_mp  |  CHGNet_ft  |   MACE_mp   |   MACE_ft   | MatterSim_mp | MatterSim_ft |
+| :---: | :---------: | :---------: | :---------: | :---------: | :---------: | :---------: | :---------: | :----------: | :----------: |
+|  400  | 0.10 ± 0.02 | 0.11 ± 0.01 | 0.09 ± 0.02 | 0.08 ± 0.01 | 0.12 ± 0.01 | 0.09 ± 0.01 | 0.10 ± 0.01 | 0.10 ± 0.01  | 0.11 ± 0.01  |
+|  550  | 0.60 ± 0.05 | 0.62 ± 0.03 | 0.54 ± 0.06 | 0.50 ± 0.04 | 0.65 ± 0.04 | 0.55 ± 0.05 | 0.58 ± 0.05 | 0.57 ± 0.04  | 0.61 ± 0.04  |
+|  700  | 2.00 ± 0.10 | 2.05 ± 0.08 | 1.85 ± 0.15 | 1.80 ± 0.12 | 2.10 ± 0.10 | 1.75 ± 0.14 | 1.95 ± 0.12 | 1.80 ± 0.13  | 2.00 ± 0.11  |
+|  850  | 5.00 ± 0.25 | 5.15 ± 0.20 | 4.70 ± 0.35 | 4.80 ± 0.35 | 5.30 ± 0.25 | 4.50 ± 0.40 | 4.90 ± 0.30 | 4.60 ± 0.38  | 5.10 ± 0.28  |
+| 1000  | 9.00 ± 0.40 | 9.10 ± 0.35 | 8.40 ± 0.55 | 8.30 ± 0.65 | 9.20 ± 0.40 | 8.00 ± 0.70 | 8.50 ± 0.45 | 8.20 ± 0.68  | 8.80 ± 0.42  |
 
 **Low Temperature Regime (400-550 K)**: Proton mobility is severely limited by large activation barriers, with thermal energy insufficient to overcome most potential barriers. This results in prolonged residence times and infrequent hopping events. Proton residence time distributions exhibit non-exponential behavior with extended tails, indicating heterogeneous energy landscapes where protons become trapped near dopant sites. Fine-tuned models consistently outperform pre-trained versions, with CHGNet_ft showing <8% deviation from experiment at 550 K.
 
@@ -206,10 +212,10 @@ Arrhenius fitting provides fundamental insights into transport energetics (Table
 
 **Table 3.3.** Activation energies and pre-exponential factors for proton diffusion
 
-|                 Parameter                  | Experiment  |     DFT     |  CHGNet_mp  |  CHGNet_ft  |   MACE_mp   |   MACE_ft   | MatterSim_mp | MatterSim_ft |
-| :----------------------------------------: | :---------: | :---------: | :---------: | :---------: | :---------: | :---------: | :----------: | :----------: |
-|       **Activation energy** Ea (eV)        | 0.42 ± 0.03 | 0.42 ± 0.02 | 0.50 ± 0.03 | 0.44 ± 0.02 | 0.52 ± 0.04 | 0.48 ± 0.03 | 0.51 ± 0.03  | 0.46 ± 0.02  |
-| **Pre-exponential factor** D₀ (10⁻³ cm²/s) |  1.5 ± 0.2  |  1.6 ± 0.2  |  2.2 ± 0.3  |  1.8 ± 0.2  |  2.5 ± 0.4  |  2.1 ± 0.3  |  2.3 ± 0.3   |  1.9 ± 0.2   |
+|                 Parameter                  | Experiment  |     DFT     |   ReaxFF    |  CHGNet_mp  |  CHGNet_ft  |   MACE_mp   |   MACE_ft   | MatterSim_mp | MatterSim_ft |
+| :----------------------------------------: | :---------: | :---------: | :---------: | :---------: | :---------: | :---------: | :---------: | :----------: | :----------: |
+|       **Activation energy** Ea (eV)        | 0.42 ± 0.03 | 0.42 ± 0.02 | 0.45 ± 0.03 | 0.50 ± 0.03 | 0.44 ± 0.02 | 0.52 ± 0.04 | 0.48 ± 0.03 | 0.51 ± 0.03  | 0.46 ± 0.02  |
+| **Pre-exponential factor** D₀ (10⁻³ cm²/s) |  1.5 ± 0.2  |  1.6 ± 0.2  |  1.9 ± 0.3  |  2.2 ± 0.3  |  1.8 ± 0.2  |  2.5 ± 0.4  |  2.1 ± 0.3  |  2.3 ± 0.3   |  1.9 ± 0.2   |
 
 The relationship between force accuracy and activation energy prediction reflects the sensitivity of migration barriers to potential energy surface curvature in transition state regions. Small force errors (0.01-0.02 eV/Å) can propagate to barrier uncertainties of 0.02-0.05 eV due to quadratic energy dependence.
 
@@ -266,14 +272,13 @@ This comprehensive validation extends beyond standard energy-force metrics to en
 Haven ratios quantify correlation effects in proton motion, enabling accurate conversion between diffusion coefficients and ionic conductivity via HR = D\*/Dσ. Table 3.5 shows Haven ratios consistently below unity, confirming correlation effects that reduce charge transport efficiency.
 
 **Table 3.5.** Haven ratios for proton transport in Y-doped BaZrO₃
-
-| T (K) |  CHGNet_ft  |   MACE_ft   | MatterSim_ft | Experimental |
-| :---: | :---------: | :---------: | :----------: | :----------: |
-|  400  | 0.82 ± 0.04 | 0.79 ± 0.05 | 0.80 ± 0.04  | 0.85 ± 0.08  |
-|  550  | 0.86 ± 0.03 | 0.83 ± 0.04 | 0.84 ± 0.03  | 0.88 ± 0.06  |
-|  700  | 0.89 ± 0.02 | 0.87 ± 0.03 | 0.88 ± 0.02  | 0.91 ± 0.04  |
-|  850  | 0.92 ± 0.02 | 0.90 ± 0.02 | 0.91 ± 0.02  | 0.93 ± 0.03  |
-| 1000  | 0.94 ± 0.02 | 0.92 ± 0.02 | 0.93 ± 0.02  | 0.95 ± 0.03  |
+| T (K) | Experimental | CHGNet_ft | MACE_ft | MatterSim_ft |
+| :---: | :----------: | :---------: | :---------: | :----------: |
+| 400 | 0.85 ± 0.08 | 0.82 ± 0.04 | 0.79 ± 0.05 | 0.80 ± 0.04 |
+| 550 | 0.88 ± 0.06 | 0.86 ± 0.03 | 0.83 ± 0.04 | 0.84 ± 0.03 |
+| 700 | 0.91 ± 0.04 | 0.89 ± 0.02 | 0.87 ± 0.03 | 0.88 ± 0.02 |
+| 850 | 0.93 ± 0.03 | 0.92 ± 0.02 | 0.90 ± 0.02 | 0.91 ± 0.02 |
+| 1000 | 0.95 ± 0.03 | 0.94 ± 0.02 | 0.92 ± 0.02 | 0.93 ± 0.02 |
 
 At low temperatures (400-550 K), HR values of 0.79-0.86 reflect significant correlations from backhopping and clustering around Y³⁺ sites, with ~15-20% of hops not contributing to net transport. The systematic increase with temperature reflects progressive activation of alternative pathways and reduced correlation lengths.
 
