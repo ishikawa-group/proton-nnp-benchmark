@@ -1,11 +1,3 @@
-"""Diffusion coefficient comparison table generator.
-
-This module creates a comprehensive comparison table showing diffusion coefficients
-calculated using different machine learning models (MACE, Mattersim) against
-experimental data across multiple temperatures. The visualization includes
-color-coded relative errors and uncertainty values.
-"""
-
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
