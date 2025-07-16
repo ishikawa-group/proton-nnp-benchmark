@@ -8,15 +8,15 @@
 
 #### 1.1 Background and Motivation
 
-The global transition to sustainable energy systems has positioned proton-conducting oxide ceramics as critical materials for next-generation electrochemical devices. In solid oxide fuel cells (SOFCs) and proton exchange membrane fuel cells (PEMFCs), the electrolyte's proton transport characteristics fundamentally determine power density, operating temperature, and device durability[1]. Conventional SOFCs require elevated operating temperatures (500-800°C) due to insufficient proton conductivity, leading to accelerated material degradation, increased system complexity, and higher costs[2].
+Proton-conducting oxide ceramics are critical materials for next-generation electrochemical devices in sustainable energy systems. In solid oxide fuel cells (SOFCs) and proton exchange membrane fuel cells (PEMFCs), the electrolyte's proton transport characteristics fundamentally determine power density, operating temperature, and device durability[1]. Conventional SOFCs require elevated operating temperatures (500-800°C) due to insufficient proton conductivity. This leads to accelerated material degradation, increased system complexity, and higher costs.[2].
 
-Perovskite-structured oxide ceramics have emerged as the most promising electrolyte candidates due to their versatile crystal chemistry and intrinsic proton-hopping transport mechanisms that can be optimized through compositional engineering[4]. Barium zirconate (BaZrO₃) distinguishes itself among perovskite candidates through exceptional chemical stability and thermal resistance under harsh fuel cell operating conditions[6,7]. Strategic aliovalent doping with trivalent yttrium (Y³⁺) introduces charge compensation mechanisms that enable proton incorporation under humid conditions, forming mobile hydroxyl (OH⁻) species as primary charge carriers[10-12]. The fundamental transport mechanism proceeds via the Grotthuss mechanism, involving concerted proton exchange between adjacent oxygen ions:
+Perovskite-structured oxide ceramics have emerged as the most promising electrolyte candidates due to their versatile crystal chemistry and intrinsic proton-hopping transport mechanisms that can be optimized through compositional engineering[4]. Barium zirconate (BaZrO₃) distinguishes itself among perovskite candidates through exceptional chemical stability and thermal resistance under harsh fuel cell operating conditions[6,7]. Doping with trivalent yttrium (Y³⁺) creates charge imbalance that attracts protons under humid conditions. This forms mobile hydroxyl (OH⁻) groups that carry charge through the material[10-12]. The fundamental transport mechanism proceeds via the Grotthuss mechanism, involving concerted proton exchange between adjacent oxygen ions:
 
 $\ce{OH_{lattice}^{-} + O_{adj}^{2-} -> O_{lattice}^{2-} + OH_{adj}^{-}}$
 
-Extensive experimental investigations demonstrate that 12.5% Y-doped BaZrO₃ represents the optimal composition, achieving peak proton conductivities of 10⁻²–10⁻¹ S/cm in the technologically crucial 700-850 K range while maintaining chemical compatibility and long-term stability[13,43,44].
+Experimental studies show that 12.5% Y-doped BaZrO₃ achieves proton conductivities of 10⁻²–10⁻¹ S/cm at 700-850 K while maintaining chemical stability.[13,43,44].
 
-From a computational benchmarking perspective, proton transport in Y-doped BaZrO₃ represents an exceptional test case for machine learning interatomic potentials, integrating quantum O-H bonding effects, charge transfer during proton hopping, cooperative transport phenomena, and exponential sensitivity to force accuracy. Unlike conventional benchmarks focusing on static properties, proton diffusion provides a comprehensive assessment platform for ionic transport prediction capabilities.
+Proton transport in Y-doped BaZrO₃ provides an excellent benchmark for machine learning potentials due to its complex quantum effects and sensitivity to force accuracy. Unlike conventional benchmarks focusing on static properties, proton diffusion provides a comprehensive assessment platform for ionic transport prediction capabilities.
 
 #### 1.2 Computational Challenges and Current Limitations
 
@@ -24,15 +24,15 @@ Despite decades of experimental characterization, comprehensive understanding of
 
 Atomic-scale computational simulations offer complementary approaches to isolate individual effects and provide mechanistic understanding. Traditional density functional theory (DFT) calculations accurately predict defect formation energies, migration barriers, and electronic structure modifications with quantum mechanical precision[20]. However, prohibitive computational costs restrict practical studies to small supercells and picosecond-scale ab initio molecular dynamics (AIMD) trajectories[21].
 
-Recent advances in machine-learning interatomic potentials (MLIPs), particularly neural network potentials (NNPs), have emerged as transformative alternatives bridging the accuracy-efficiency gap[24]. State-of-the-art architectures including CHGNet[25] with dynamic charge equilibration, MACE[26,27] with SE(3)-equivariant message passing, and MatterSim[28] with dual-head self-attention mechanisms represent significant advances in capturing complex many-body interactions and polarization effects essential for ionic systems.
+Machine-learning interatomic potentials (MLIPs), especially neural network potentials (NNPs), now bridge the accuracy-efficiency gap as transformative alternatives.[24]. State-of-the-art architectures including CHGNet[25] with dynamic charge equilibration, MACE[26,27] with SE(3)-equivariant message passing, and MatterSim[28] with dual-head self-attention mechanisms represent significant advances in capturing complex many-body interactions and polarization effects essential for ionic systems.
 
-However, applying NNPs to proton transport prediction in oxide ceramics presents unique challenges. The subtle energetics of Y³⁺–O²⁻–H⁺ interactions, accurate transition state geometry representation, and proper correlation effect description require specialized training protocols and validation procedures beyond standard accuracy metrics[29]. Moreover, quantitative temperature-dependent transport property prediction demands exceptional force accuracy, as small barrier height errors propagate to substantial diffusion coefficient uncertainties through the exponential Arrhenius relationship[30].
+Despite these advances, applying NNPs to proton transport prediction in oxide ceramics remains challenging due to the complex energetics involved. The subtle energetics of Y³⁺–O²⁻–H⁺ interactions, accurate transition state geometry representation, and proper correlation effect description require specialized training protocols and validation procedures beyond standard accuracy metrics[29]. Moreover, quantitative temperature-dependent transport property prediction demands exceptional force accuracy, as small barrier height errors propagate to substantial diffusion coefficient uncertainties through the exponential Arrhenius relationship[30].
 
 Current MLIP development lacks standardized evaluation protocols for transport phenomena. While energy and force accuracy metrics dominate assessment standards, these static measures provide insufficient guidance for applications where emergent properties arise from complex dynamic correlations, creating critical gaps in architectural selection guidance for ionic transport applications.
 
 #### 1.3 Research Approach and Methodological Innovation
 
-This investigation addresses these challenges through systematic development and validation of fine-tuned NNPs specifically optimized for proton transport prediction in Y-doped BaZrO₃. We strategically focus on this single, technologically critical composition to enable unprecedented analysis depth and methodological rigor while maintaining direct relevance to practical fuel cell applications.
+We address these challenges by systematically developing and validating fine-tuned NNPs for proton transport prediction in Y-doped BaZrO₃. We strategically focus on this single, technologically critical composition to enable unprecedented analysis depth and methodological rigor while maintaining direct relevance to practical fuel cell applications.
 
 This investigation employs comprehensive AIMD-derived training datasets spanning relevant temperature ranges to capture both low-temperature trapping and high-temperature hopping regimes, with systematic sampling of equilibrium configurations and transition states[31]. We implement rigorous fine-tuning protocols for three state-of-the-art pretrained potentials—CHGNet, MACE, and MatterSim—using our curated dataset designed for proton transport applications. Systematic comparison across architectures enables assessment of model-dependent uncertainties through controlled evaluation under identical training and validation conditions.
 
@@ -48,7 +48,7 @@ Second, the validated computational tools will enable detailed investigation of 
 
 Third, the established computational framework will facilitate efficient exploration of alternative doping strategies. The systematic validation protocols developed here could serve as templates for similar investigations in other ionic materials, potentially advancing the broader field of computational materials design for electrochemical applications.
 
-Success in achieving these objectives would contribute to accelerated development of proton-conducting ceramics by providing both fundamental insights into transport mechanisms and practical computational tools for materials optimization.
+This work will accelerate proton-conducting ceramic development by providing insights into transport mechanisms and computational tools for materials optimization.
 
 This work establishes a standardized benchmark comprising transport-specific validation metrics across nine temperatures (400–1000 K) using an openly released AIMD-derived dataset. The comprehensive evaluation framework provides the computational materials community with validated assessment standards for ionic transport applications and serves as a foundation for systematic MLIP development and selection.
 
@@ -58,7 +58,7 @@ This work establishes a standardized benchmark comprising transport-specific val
 
 All first-principles calculations were performed using the Vienna ab initio Simulation Package (VASP) version 6.4.3[35-38], employing projector-augmented wave (PAW) pseudopotentials[39] to describe valence electron-ionic core interactions. We adopted the Perdew–Burke–Ernzerhof (PBE) formulation[40] of the generalized gradient approximation (GGA)[41] to treat exchange-correlation effects, as this functional provides an optimal balance between computational efficiency and reliable prediction of structural, energetic, and electronic properties for perovskite materials.
 
-Convergence testing established reliable computational parameters: plane-wave kinetic energy cutoffs of 400 eV based on total energy convergence within 1 meV/atom, electronic self-consistency criteria of 1×10⁻⁵ eV for accurate force evaluation, and ionic relaxation thresholds of 0.02 eV/Å maximum residual force tolerance. All calculations employed Γ-centered 2×2×2 k-point sampling for computational efficiency while maintaining adequate accuracy for the supercell configuration.
+We established computational parameters through convergence testing: 400 eV plane-wave cutoff (1 meV/atom energy convergence), 1×10⁻⁵ eV electronic convergence, and 0.02 eV/Å force tolerance. All calculations employed Γ-centered 2×2×2 k-point sampling for computational efficiency while maintaining adequate accuracy for the supercell configuration.
 
 To model the defect chemistry associated with 12.5% yttrium doping in BaZrO₃, we constructed 2×2×2 supercell expansions of the cubic perovskite crystal structure containing 40 atoms distributed as 8 Ba²⁺ cations, 8 Zr⁴⁺ cations, and 24 O²⁻ anions. To model proton transport under hydrated conditions, one Zr⁴⁺ cation was replaced with Y³⁺ and one proton was introduced to maintain charge neutrality, yielding the composition Ba₈Zr₇Y₁O₂₄H₁. This configuration achieves 12.5% Y-doping in the 2×2×2 supercell while maintaining the essential physics of the Y-doped system.
 
@@ -73,7 +73,7 @@ $$\ce{H2O(g) + V_{O}^{••} + O_O^{\times} -> 2OH_O^{\bullet}}$$
 
 The resulting mobile OH⁻ groups serve as primary charge carriers for proton transport.
 
-Crystallographic symmetry operations were disabled (ISYM = 0) for all defect-containing calculations to prevent artificial constraints on local atomic relaxations around the Y³⁺ dopant site and mobile proton. Geometry optimization employed the quasi-Newton algorithm with maximum 200 ionic steps and 0.2 Å displacement steps to navigate the complex potential energy landscape around defect sites.
+We disabled crystallographic symmetry operations (ISYM = 0) to prevent artificial constraints on atomic relaxations around Y³⁺ dopants and protons. Geometry optimization employed the quasi-Newton algorithm with maximum 200 ionic steps and 0.2 Å displacement steps to navigate the complex potential energy landscape around defect sites.
 
 Initial configuration preparation involved systematic determination of energetically favorable proton placement within the Y-doped framework. All oxygen sites within 4 Å of the Y³⁺ dopant were assessed as potential proton hosts. Full DFT geometry optimizations were performed for the most promising configurations with protons initially placed 0.98 Å from oxygen atoms. Energy comparisons identified the global minimum configuration with the proton positioned to form a stable OH⁻ group in proximity to the Y³⁺ site.
 
@@ -91,7 +91,7 @@ Nine target temperatures (400, 500, 550, 600, 700, 800, 850, 900, 1000 K) were i
 An integration timestep of 0.5 fs was employed to accurately capture rapid O–H vibrational modes (~3400 cm⁻¹) critical for proton transport mechanisms. Each simulation comprised a 1 ps equilibration period to establish thermal equilibrium and eliminate transient effects from initial configuration preparation, followed by 30 ps production runs for data collection.
 
 **Data Sampling Protocol**
-Atomic configurations were systematically extracted every 50 fs throughout the production trajectories, yielding 600 configurations per temperature condition. The comprehensive sampling protocol across nine temperatures (400, 500, 550, 600, 700, 800, 850, 900, 1000 K) generated an extensive database comprising 5,400 unique atomic configurations. This regular sampling naturally captured the full range of thermal fluctuations and dynamic processes, including both equilibrium states and various stages of proton transport events occurring during the molecular dynamics simulations.
+Sampling across nine temperatures (400-1000 K) generated 5,400 unique atomic configurations.This regular sampling naturally captured the full range of thermal fluctuations and dynamic processes, including both equilibrium states and various stages of proton transport events occurring during the molecular dynamics simulations.
 
 #### 2.3 Neural Network Potential Development and Fine-Tuning
 
@@ -102,7 +102,7 @@ The comprehensive training dataset comprised 5,400 atomic configurations systema
 
 This sampling protocol naturally included both equilibrium thermal states and dynamic configurations corresponding to various stages of proton transport processes, providing comprehensive coverage of the configuration space relevant to proton diffusion mechanisms. The dataset captures diverse local coordination environments around Y³⁺ dopants and pristine lattice regions across all temperature conditions.
 
-Configurations were randomized and stratified into training (80%, ~4,320), validation (10%, ~540), and test (10%, ~540) subsets to ensure balanced representation across the configuration space and temperature range.
+We randomized configurations and split them into training (80%), validation (10%), and test (10%) sets to ensure balanced representation.
 
 **Architecture-Specific Implementation**
 Each architecture employed 6 Å radial cutoffs with smooth attenuation functions to eliminate discontinuities. CHGNet implements dynamic charge equilibration enabling atoms to adapt charges based on local coordination, accurately capturing polarization effects around Y³⁺ sites and mobile hydroxyl species. MACE employs SE(3)-equivariant message passing through spherical harmonic expansions to ℓ = 3, ensuring rotational invariance while representing directional bonding characteristics. MatterSim combines radial Bessel function expansions with dual-head self-attention mechanisms to capture both short-range and long-range correlations.
@@ -128,7 +128,7 @@ To ensure fair architectural comparison for benchmark evaluation, we implemented
 
 #### 2.4 Large-Scale Simulations and Benchmark Validation
 
-Production simulations serve dual purposes: generating reliable transport property predictions and validating the benchmark framework's discriminatory power across architectural capabilities. The systematic evaluation protocol ensures consistent conditions for fair architectural comparison while demonstrating the framework's effectiveness in identifying performance differences relevant to ionic transport applications.
+Production simulations both generate transport predictions and validate the benchmark framework.The systematic evaluation protocol ensures consistent conditions for fair architectural comparison while demonstrating the framework's effectiveness in identifying performance differences relevant to ionic transport applications.
 
 **Extended System Setup**
 Production simulations employed the validated NNPs on larger 4×4×4 supercells containing 328 atoms with stoichiometry Ba₆₄Zr₅₆Y₈O₁₉₂H₈, maintaining the Y-doping motif established in Section 2.1. The 4×4×4 supercell contained 8 Y³⁺ dopants, each charge-compensated by one proton, providing 8 mobile protons for transport analysis. This configuration maintains the same local Y³⁺–H⁺ coordination environment as the 2×2×2 training systems while enabling statistically meaningful transport property calculations through enhanced system size and longer simulation timescales.
