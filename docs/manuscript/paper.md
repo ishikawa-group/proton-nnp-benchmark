@@ -87,7 +87,7 @@ Nine target temperatures (400, 500, 550, 600, 700, 800, 850, 900, 1000 K) were i
 An integration timestep of 0.5 fs was employed to accurately capture rapid O–H vibrational modes (~3400 cm⁻¹) critical for proton transport mechanisms. Each simulation comprised a 1 ps equilibration period to establish thermal equilibrium and eliminate transient effects from initial configuration preparation, followed by 30 ps production runs for data collection.
 
 **Data Sampling Protocol**
-Sampling across nine temperatures (400-1000 K) generated 5,400 unique atomic configurations.This regular sampling naturally captured the full range of thermal fluctuations and dynamic processes, including both equilibrium states and various stages of proton transport events occurring during the molecular dynamics simulations.
+Sampling across five temperatures (400-1000 K) generated 5,400 unique atomic configurations.This regular sampling naturally captured the full range of thermal fluctuations and dynamic processes, including both equilibrium states and various stages of proton transport events occurring during the molecular dynamics simulations.
 
 #### 2.3 Neural Network Potential Development and Fine-Tuning
 
@@ -181,7 +181,7 @@ Table 3.2 presents diffusion coefficients across 400-1000 K for all models compa
 
 **High Temperature Regime (1000 K)**: Thermal activation dominates transport, with all models showing improved agreement with experiment. MatterSim_ft (2.96e-5 cm²/s) and MACE_ft (3.85e-5 cm²/s) bracket the experimental value of 1.68e-5 cm²/s, with MatterSim_ft showing 76% deviation and MACE_ft showing 129% deviation. Transport approaches random walk behavior with rapid velocity autocorrelation decay (0.1-0.2 ps), indicating transition to genuine diffusive motion.
 
-**Activation Energy Analysis and Arrhenius Behavior**: Arrhenius fitting provides fundamental insights into transport energetics (Table 3.3). MatterSim_ft demonstrates exceptional performance with Ea = 0.433 eV (0.7% deviation from experiment), nearly perfectly matching the experimental value of 0.43 eV. In contrast, MACE_ft (0.352 eV, 18.1% deviation) and CHGNet_ft (0.291 eV, 32.3% deviation) show larger discrepancies. This superior activation energy prediction by MatterSim_ft directly correlates with its more accurate diffusion coefficient predictions across all temperature ranges. The exceptional agreement suggests that MatterSim_ft most accurately captures the potential energy surface curvature in transition state regions critical for proton transport.
+**Activation Energy Analysis and Arrhenius Behavior**: Arrhenius fitting provides fundamental insights into transport energetics (Table 3.3). MatterSim_ft demonstrates exceptional performance with Ea = 0.436 eV, nearly perfectly matching the experimental value of 0.43 eV. In contrast, MACE_ft (0.352 eV, 18.1% deviation) and CHGNet_ft (0.291 eV, 32.3% deviation) show larger discrepancies. This superior activation energy prediction by MatterSim_ft directly correlates with its more accurate diffusion coefficient predictions across all temperature ranges. The exceptional agreement suggests that MatterSim_ft most accurately captures the potential energy surface curvature in transition state regions critical for proton transport.
 
 **Table 3.3.** Activation energies and pre-exponential factors for proton diffusion
 
@@ -245,7 +245,7 @@ CHGNet_ft demonstrates uniform, isotropic sampling across available network topo
 O-H-O angular analysis during transfer events reveals strong preference for linear configurations (170-180°) in successful transfers, confirming classical Grotthuss mechanism dominance. However, significant populations of bent-path transfers (~150°) suggest alternative pathways created by local lattice distortions around Y³⁺ dopants. Fine-tuned models better reproduce DFT angular preferences, explaining their enhanced hopping rate accuracy.
 
 **Mechanistic Insights into Model Differences**
-The superior performance of MatterSim_ft stems from its dual-head self-attention mechanism that effectively captures both short-range and long-range correlations critical for proton transport. This architecture achieves exceptional activation energy prediction (0.433 eV, only 0.7% deviation from experiment), directly translating to the most accurate diffusion coefficients across all temperature ranges. The self-attention mechanism particularly excels at representing the complex potential energy surface around transition states.
+The superior performance of MatterSim_ft stems from its dual-head self-attention mechanism that effectively captures both short-range and long-range correlations critical for proton transport. This architecture achieves exceptional activation energy prediction 0.436 eV, directly translating to the most accurate diffusion coefficients across all temperature ranges. The self-attention mechanism particularly excels at representing the complex potential energy surface around transition states.
 
 CHGNet_ft's dynamic charge equilibration module enables realistic charge redistribution during proton transfer events, capturing polarization effects important for ionic systems. However, it underestimates activation barriers (0.291 eV), leading to systematically higher diffusion predictions. MACE_ft's SE(3)-equivariant architecture captures directional bonding characteristics well but shows intermediate performance with activation energy of 0.352 eV.
 
@@ -258,7 +258,7 @@ Conversion of simulation diffusion coefficients to experimentally measurable con
 
 $$\sigma = \frac{ce^2D}{k_{\rm B}T}$$
 
-For Y-doped BaZrO₃ under humid conditions, proton concentration c ≈ 0.1 mol/cm³ at intermediate temperatures. At temperatures >800 K, MatterSim_ft and CHGNet_ft predict conductivities within reasonable agreement of experimental values, validating the computational framework for high-temperature applications relevant to solid oxide fuel cells.
+For Y-doped BaZrO₃ under humid conditions, proton concentration c ≈ 0.1 mol/cm³ at intermediate temperatures. At temperatures >800 K, MatterSim_ft predict conductivities within reasonable agreement of experimental values, validating the computational framework for high-temperature applications relevant to solid oxide fuel cells.
 
 **Single-Crystal vs. Polycrystalline Material Effects**
 Below 600 K, simulations overestimate conductivity by 20-30% even after corrections, indicating additional microstructural effects become important. These likely reflect grain boundary resistance, secondary phases, and defect scattering absent in single-crystal simulations but dominant in polycrystalline experimental materials. The systematic overestimation provides important insights into the limitations of single-crystal models: below 600 K, experimental activation energy increases from the bulk value of 0.42 eV to effective values of 0.6-0.8 eV, indicating that grain boundary resistance becomes the dominant transport limitation.
