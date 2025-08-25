@@ -87,7 +87,7 @@ Nine target temperatures (400, 500, 550, 600, 700, 800, 850, 900, 1000 K) were i
 An integration timestep of 0.5 fs was employed to accurately capture rapid O–H vibrational modes (~3400 cm⁻¹) critical for proton transport mechanisms. Each simulation comprised a 1 ps equilibration period to establish thermal equilibrium and eliminate transient effects from initial configuration preparation, followed by 30 ps production runs for data collection.
 
 **Data Sampling Protocol**
-Sampling across five temperatures (400-1000 K) generated 5,400 unique atomic configurations.This regular sampling naturally captured the full range of thermal fluctuations and dynamic processes, including both equilibrium states and various stages of proton transport events occurring during the molecular dynamics simulations.
+Sampling across nine temperatures (400-1000 K) generated 5,400 unique atomic configurations.This regular sampling naturally captured the full range of thermal fluctuations and dynamic processes, including both equilibrium states and various stages of proton transport events occurring during the molecular dynamics simulations.
 
 #### 2.3 Neural Network Potential Development and Fine-Tuning
 
