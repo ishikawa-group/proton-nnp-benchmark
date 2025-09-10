@@ -1,0 +1,480 @@
+#!/usr/bin/env python3
+"""
+Percolation network analysis for proton transport
+分析质子传输的渗流网络，识别连通路径和传输瓶颈
+"""
+
+import argparse
+import os
+import numpy as np
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
+import networkx as nx
+from scipy.spatial import distance_matrix
+from ase.io import read
+from collections import defaultdict
+import matplotlib.cm as cm
+
+
+def parse_arguments():
+    """Parse command line arguments."""
+    parser = argparse.ArgumentParser(description='Percolation network analysis for proton transport')
+    
+    parser.add_argument('--traj_file', required=True, help='Trajectory file path')
+    parser.add_argument('--temperature', type=int, required=True, help='Temperature in K')
+    parser.add_argument('--oh_cutoff', type=float, default=1.2, help='O-H bond cutoff (Å)')
+    parser.add_argument('--network_cutoff', type=float, default=3.5, help='O-O network cutoff (Å)')
+    parser.add_argument('--output_dir', default='./percolation_analysis', help='Output directory')
+    parser.add_argument('--skip_frames', type=int, default=10, help='Skip frames for efficiency')
+    
+    return parser.parse_args()
+
+
+def identify_visited_sites(trajectory, oh_cutoff=1.2, skip_frames=10):
+    """
+    Identify all oxygen sites visited by protons during trajectory
+    
+    Args:
+        trajectory: ASE trajectory
+        oh_cutoff: O-H bond cutoff
+        skip_frames: Frame skipping for efficiency
+        
+    Returns:
+        visited_sites: Set of oxygen indices visited by protons
+        site_visits: Dictionary mapping sites to visit counts
+        proton_paths: Dictionary mapping protons to their visited sites
+    """
+    # Get atom indices
+    symbols = trajectory[0].get_chemical_symbols()
+    h_indices = [i for i, s in enumerate(symbols) if s == 'H']
+    o_indices = [i for i, s in enumerate(symbols) if s == 'O']
+    
+    visited_sites = set()
+    site_visits = defaultdict(int)
+    proton_paths = defaultdict(list)
+    
+    print(f"Analyzing {len(h_indices)} protons across {len(o_indices)} oxygen sites")
+    
+    # Process trajectory
+    for frame_idx in range(0, len(trajectory), skip_frames):
+        if frame_idx % 100 == 0:
+            print(f"  Processing frame {frame_idx}/{len(trajectory)}")
+        
+        atoms = trajectory[frame_idx]
+        
+        for h_idx in h_indices:
+            # Find closest oxygen
+            min_dist = float('inf')
+            closest_o = None
+            
+            for o_idx in o_indices:
+                dist = atoms.get_distance(h_idx, o_idx, mic=True)
+                if dist < min_dist and dist < oh_cutoff:
+                    min_dist = dist
+                    closest_o = o_idx
+            
+            if closest_o is not None:
+                visited_sites.add(closest_o)
+                site_visits[closest_o] += 1
+                
+                # Track path for each proton
+                if not proton_paths[h_idx] or proton_paths[h_idx][-1] != closest_o:
+                    proton_paths[h_idx].append(closest_o)
+    
+    print(f"Total visited sites: {len(visited_sites)} out of {len(o_indices)}")
+    return visited_sites, site_visits, proton_paths
+
+
+def build_oxygen_network(atoms, o_indices, network_cutoff=3.5):
+    """
+    Build network graph of oxygen atoms
+    
+    Args:
+        atoms: ASE atoms object
+        o_indices: List of oxygen indices
+        network_cutoff: O-O distance cutoff for connectivity
+        
+    Returns:
+        G: NetworkX graph of oxygen network
+    """
+    G = nx.Graph()
+    
+    # Add nodes
+    for o_idx in o_indices:
+        pos = atoms.positions[o_idx]
+        G.add_node(o_idx, position=pos)
+    
+    # Add edges based on distance
+    for i, o1 in enumerate(o_indices):
+        for o2 in o_indices[i+1:]:
+            dist = atoms.get_distance(o1, o2, mic=True)
+            if dist < network_cutoff:
+                G.add_edge(o1, o2, weight=dist)
+    
+    return G
+
+
+def analyze_percolation(G, visited_sites):
+    """
+    Analyze percolation properties of visited network
+    
+    Args:
+        G: Full oxygen network graph
+        visited_sites: Set of visited oxygen indices
+        
+    Returns:
+        percolation_data: Dictionary with percolation analysis
+    """
+    # Create subgraph of visited sites
+    visited_subgraph = G.subgraph(visited_sites)
+    
+    # Find connected components
+    components = list(nx.connected_components(visited_subgraph))
+    largest_component = max(components, key=len) if components else set()
+    
+    # Calculate percolation metrics
+    percolation_data = {
+        'n_components': len(components),
+        'largest_component_size': len(largest_component),
+        'largest_component_fraction': len(largest_component) / len(G.nodes()),
+        'visited_fraction': len(visited_sites) / len(G.nodes()),
+        'is_percolating': len(largest_component) > 0.5 * len(visited_sites),
+        'components': components,
+        'largest_component': largest_component
+    }
+    
+    # Check if largest component spans the cell
+    if largest_component:
+        positions = np.array([G.nodes[node]['position'] for node in largest_component])
+        span = np.max(positions, axis=0) - np.min(positions, axis=0)
+        cell_lengths = np.array([np.linalg.norm(v) for v in G.graph.get('cell', [[10,0,0],[0,10,0],[0,0,10]])])
+        percolation_data['spanning_dimensions'] = np.sum(span > 0.8 * cell_lengths)
+    
+    return percolation_data
+
+
+def calculate_bottlenecks(G, visited_sites):
+    """
+    Identify bottleneck sites in the transport network
+    
+    Args:
+        G: Oxygen network graph
+        visited_sites: Set of visited sites
+        
+    Returns:
+        bottlenecks: Dictionary of bottleneck metrics
+    """
+    visited_subgraph = G.subgraph(visited_sites)
+    
+    bottlenecks = {}
+    
+    # Calculate betweenness centrality (sites that many paths go through)
+    if len(visited_subgraph) > 2:
+        betweenness = nx.betweenness_centrality(visited_subgraph)
+        bottlenecks['betweenness'] = betweenness
+        
+        # Identify critical nodes (removal disconnects network)
+        articulation_points = list(nx.articulation_points(visited_subgraph))
+        bottlenecks['critical_sites'] = articulation_points
+        
+        # Calculate node connectivity
+        bottlenecks['connectivity'] = nx.node_connectivity(visited_subgraph)
+    
+    return bottlenecks
+
+
+def visualize_3d_network(atoms, G, visited_sites, site_visits, percolation_data, output_dir, temperature):
+    """Create 3D visualization of the percolation network."""
+    
+    fig = plt.figure(figsize=(16, 12))
+    
+    # 3D network plot
+    ax1 = fig.add_subplot(221, projection='3d')
+    
+    # Get positions
+    all_positions = np.array([G.nodes[node]['position'] for node in G.nodes()])
+    visited_positions = np.array([G.nodes[node]['position'] for node in visited_sites])
+    
+    # Plot all oxygen sites
+    ax1.scatter(all_positions[:, 0], all_positions[:, 1], all_positions[:, 2],
+               c='lightgray', s=50, alpha=0.3, label='Unvisited O')
+    
+    # Color visited sites by visit frequency
+    if visited_sites:
+        visit_counts = np.array([site_visits[site] for site in visited_sites])
+        colors = cm.hot(visit_counts / max(visit_counts))
+        
+        scatter = ax1.scatter(visited_positions[:, 0], visited_positions[:, 1], visited_positions[:, 2],
+                            c=visit_counts, cmap='hot', s=200, alpha=0.8, 
+                            edgecolors='black', linewidth=1, label='Visited O')
+        
+        # Add colorbar
+        cbar = plt.colorbar(scatter, ax=ax1, pad=0.1)
+        cbar.set_label('Visit Count', fontsize=12)
+    
+    # Draw edges for visited network
+    visited_subgraph = G.subgraph(visited_sites)
+    for edge in visited_subgraph.edges():
+        pos1 = G.nodes[edge[0]]['position']
+        pos2 = G.nodes[edge[1]]['position']
+        ax1.plot([pos1[0], pos2[0]], [pos1[1], pos2[1]], [pos1[2], pos2[2]],
+                'b-', alpha=0.3, linewidth=1)
+    
+    # Highlight largest component
+    if percolation_data['largest_component']:
+        largest_positions = np.array([G.nodes[node]['position'] 
+                                    for node in percolation_data['largest_component']])
+        ax1.scatter(largest_positions[:, 0], largest_positions[:, 1], largest_positions[:, 2],
+                   c='green', s=300, alpha=0.5, marker='^', label='Largest component')
+    
+    ax1.set_xlabel('X (Å)', fontsize=12)
+    ax1.set_ylabel('Y (Å)', fontsize=12)
+    ax1.set_zlabel('Z (Å)', fontsize=12)
+    ax1.set_title(f'3D Percolation Network at {temperature}K', fontsize=14)
+    ax1.legend()
+    
+    # 2D projections
+    projections = [('XY', 0, 1), ('XZ', 0, 2), ('YZ', 1, 2)]
+    
+    for idx, (label, i, j) in enumerate(projections):
+        ax = fig.add_subplot(2, 2, idx+2)
+        
+        # Plot all sites
+        ax.scatter(all_positions[:, i], all_positions[:, j], 
+                  c='lightgray', s=30, alpha=0.3)
+        
+        # Plot visited sites
+        if visited_sites:
+            ax.scatter(visited_positions[:, i], visited_positions[:, j],
+                      c=visit_counts, cmap='hot', s=100, alpha=0.8,
+                      edgecolors='black', linewidth=0.5)
+        
+        # Draw edges
+        for edge in visited_subgraph.edges():
+            pos1 = G.nodes[edge[0]]['position']
+            pos2 = G.nodes[edge[1]]['position']
+            ax.plot([pos1[i], pos2[i]], [pos1[j], pos2[j]],
+                   'b-', alpha=0.2, linewidth=0.5)
+        
+        ax.set_xlabel(f'{label[0]} (Å)', fontsize=12)
+        ax.set_ylabel(f'{label[1]} (Å)', fontsize=12)
+        ax.set_title(f'{label} Projection', fontsize=14)
+        ax.set_aspect('equal')
+        ax.grid(True, alpha=0.3)
+    
+    plt.tight_layout()
+    plt.savefig(f"{output_dir}/percolation_network_3d_{temperature}K.png", 
+                dpi=300, bbox_inches='tight')
+    plt.close()
+
+
+def plot_percolation_analysis(percolation_data, bottlenecks, temperature, output_dir):
+    """Create analysis plots for percolation properties."""
+    
+    fig = plt.figure(figsize=(14, 10))
+    
+    # Component size distribution
+    ax1 = plt.subplot(2, 2, 1)
+    component_sizes = [len(comp) for comp in percolation_data['components']]
+    if component_sizes:
+        ax1.hist(component_sizes, bins=20, alpha=0.7, color='blue', edgecolor='black')
+        ax1.axvline(percolation_data['largest_component_size'], 
+                   color='red', linestyle='--', linewidth=2,
+                   label=f'Largest: {percolation_data["largest_component_size"]}')
+        ax1.set_xlabel('Component Size', fontsize=12)
+        ax1.set_ylabel('Count', fontsize=12)
+        ax1.set_title('Connected Component Distribution', fontsize=14)
+        ax1.legend()
+        ax1.grid(True, alpha=0.3)
+    
+    # Betweenness centrality distribution
+    ax2 = plt.subplot(2, 2, 2)
+    if 'betweenness' in bottlenecks and bottlenecks['betweenness']:
+        betweenness_values = list(bottlenecks['betweenness'].values())
+        ax2.hist(betweenness_values, bins=20, alpha=0.7, color='green', edgecolor='black')
+        ax2.set_xlabel('Betweenness Centrality', fontsize=12)
+        ax2.set_ylabel('Count', fontsize=12)
+        ax2.set_title('Bottleneck Site Distribution', fontsize=14)
+        ax2.grid(True, alpha=0.3)
+    
+    # Summary statistics
+    ax3 = plt.subplot(2, 2, 3)
+    ax3.axis('off')
+    
+    summary_text = f"Percolation Analysis Summary\n"
+    summary_text += f"Temperature: {temperature} K\n\n"
+    summary_text += f"Network Statistics:\n"
+    summary_text += f"  Visited sites: {percolation_data['visited_fraction']*100:.1f}%\n"
+    summary_text += f"  Connected components: {percolation_data['n_components']}\n"
+    summary_text += f"  Largest component: {percolation_data['largest_component_size']} sites\n"
+    summary_text += f"  Percolating: {'Yes' if percolation_data['is_percolating'] else 'No'}\n"
+    
+    if 'spanning_dimensions' in percolation_data:
+        summary_text += f"  Spanning dimensions: {percolation_data['spanning_dimensions']}/3\n"
+    
+    if 'critical_sites' in bottlenecks:
+        summary_text += f"\nBottleneck Analysis:\n"
+        summary_text += f"  Critical sites: {len(bottlenecks['critical_sites'])}\n"
+        if 'connectivity' in bottlenecks:
+            summary_text += f"  Network connectivity: {bottlenecks['connectivity']}\n"
+    
+    ax3.text(0.1, 0.9, summary_text, transform=ax3.transAxes,
+            fontsize=12, verticalalignment='top', fontfamily='monospace',
+            bbox=dict(boxstyle="round,pad=0.5", facecolor="lightgray"))
+    
+    # Temperature dependence placeholder
+    ax4 = plt.subplot(2, 2, 4)
+    ax4.text(0.5, 0.5, 'Temperature dependence\nanalysis requires\nmultiple temperatures',
+            ha='center', va='center', fontsize=12, color='gray')
+    ax4.set_xlabel('Temperature (K)', fontsize=12)
+    ax4.set_ylabel('Percolation Probability', fontsize=12)
+    ax4.set_title('Percolation Transition', fontsize=14)
+    ax4.grid(True, alpha=0.3)
+    
+    plt.tight_layout()
+    plt.savefig(f"{output_dir}/percolation_analysis_{temperature}K.png", 
+                dpi=300, bbox_inches='tight')
+    plt.close()
+
+
+def analyze_proton_paths(proton_paths, G, output_dir, temperature):
+    """Analyze individual proton paths through the network."""
+    
+    path_lengths = []
+    path_tortuosities = []
+    
+    for proton, path in proton_paths.items():
+        if len(path) > 1:
+            # Calculate path length
+            total_distance = 0
+            for i in range(len(path)-1):
+                if G.has_edge(path[i], path[i+1]):
+                    total_distance += G[path[i]][path[i+1]]['weight']
+            
+            path_lengths.append(total_distance)
+            
+            # Calculate tortuosity (path length / direct distance)
+            if len(path) > 2:
+                start_pos = G.nodes[path[0]]['position']
+                end_pos = G.nodes[path[-1]]['position']
+                direct_distance = np.linalg.norm(end_pos - start_pos)
+                if direct_distance > 0:
+                    tortuosity = total_distance / direct_distance
+                    path_tortuosities.append(tortuosity)
+    
+    # Plot path analysis
+    if path_lengths:
+        plt.figure(figsize=(12, 5))
+        
+        plt.subplot(1, 2, 1)
+        plt.hist(path_lengths, bins=20, alpha=0.7, color='purple', edgecolor='black')
+        plt.xlabel('Path Length (Å)', fontsize=12)
+        plt.ylabel('Count', fontsize=12)
+        plt.title(f'Proton Path Lengths at {temperature}K', fontsize=14)
+        plt.grid(True, alpha=0.3)
+        
+        if path_tortuosities:
+            plt.subplot(1, 2, 2)
+            plt.hist(path_tortuosities, bins=20, alpha=0.7, color='orange', edgecolor='black')
+            plt.xlabel('Tortuosity', fontsize=12)
+            plt.ylabel('Count', fontsize=12)
+            plt.title('Path Tortuosity Distribution', fontsize=14)
+            plt.grid(True, alpha=0.3)
+        
+        plt.tight_layout()
+        plt.savefig(f"{output_dir}/proton_paths_{temperature}K.png", 
+                    dpi=300, bbox_inches='tight')
+        plt.close()
+    
+    return path_lengths, path_tortuosities
+
+
+def main():
+    """Main analysis function."""
+    args = parse_arguments()
+    os.makedirs(args.output_dir, exist_ok=True)
+    
+    print("Percolation Network Analysis")
+    print("=" * 50)
+    print(f"Temperature: {args.temperature} K")
+    print(f"Trajectory: {args.traj_file}")
+    
+    # Read trajectory
+    print("\nReading trajectory...")
+    trajectory = read(args.traj_file, index='::')
+    print(f"Loaded {len(trajectory)} frames")
+    
+    # Get reference structure
+    atoms = trajectory[0]
+    symbols = atoms.get_chemical_symbols()
+    o_indices = [i for i, s in enumerate(symbols) if s == 'O']
+    
+    # Build oxygen network
+    print("\nBuilding oxygen network...")
+    G = build_oxygen_network(atoms, o_indices, args.network_cutoff)
+    G.graph['cell'] = atoms.get_cell()
+    print(f"Network has {len(G.nodes())} nodes and {len(G.edges())} edges")
+    
+    # Identify visited sites
+    print("\nIdentifying visited sites...")
+    visited_sites, site_visits, proton_paths = identify_visited_sites(
+        trajectory, args.oh_cutoff, args.skip_frames
+    )
+    
+    # Analyze percolation
+    print("\nAnalyzing percolation properties...")
+    percolation_data = analyze_percolation(G, visited_sites)
+    
+    # Identify bottlenecks
+    print("\nIdentifying bottlenecks...")
+    bottlenecks = calculate_bottlenecks(G, visited_sites)
+    
+    # Visualizations
+    print("\nCreating visualizations...")
+    visualize_3d_network(atoms, G, visited_sites, site_visits, 
+                        percolation_data, args.output_dir, args.temperature)
+    
+    plot_percolation_analysis(percolation_data, bottlenecks, 
+                             args.temperature, args.output_dir)
+    
+    # Analyze proton paths
+    path_lengths, path_tortuosities = analyze_proton_paths(
+        proton_paths, G, args.output_dir, args.temperature
+    )
+    
+    # Save detailed results
+    with open(f"{args.output_dir}/percolation_summary_{args.temperature}K.txt", 'w') as f:
+        f.write("Percolation Network Analysis Summary\n")
+        f.write("=" * 50 + "\n\n")
+        f.write(f"Temperature: {args.temperature} K\n")
+        f.write(f"Total oxygen sites: {len(o_indices)}\n")
+        f.write(f"Visited sites: {len(visited_sites)} ({percolation_data['visited_fraction']*100:.1f}%)\n")
+        f.write(f"\nNetwork Properties:\n")
+        f.write(f"  Connected components: {percolation_data['n_components']}\n")
+        f.write(f"  Largest component: {percolation_data['largest_component_size']} sites\n")
+        f.write(f"  Is percolating: {percolation_data['is_percolating']}\n")
+        
+        if 'spanning_dimensions' in percolation_data:
+            f.write(f"  Spanning dimensions: {percolation_data['spanning_dimensions']}/3\n")
+        
+        if 'critical_sites' in bottlenecks:
+            f.write(f"\nBottleneck Sites:\n")
+            f.write(f"  Critical sites (articulation points): {len(bottlenecks['critical_sites'])}\n")
+            f.write(f"  Site indices: {bottlenecks['critical_sites']}\n")
+        
+        if path_lengths:
+            f.write(f"\nPath Statistics:\n")
+            f.write(f"  Mean path length: {np.mean(path_lengths):.2f} Å\n")
+            if path_tortuosities:
+                f.write(f"  Mean tortuosity: {np.mean(path_tortuosities):.2f}\n")
+    
+    # Save network data for further analysis
+    if visited_sites:
+        np.savetxt(f"{args.output_dir}/visited_sites_{args.temperature}K.txt", 
+                  list(visited_sites), fmt='%d')
+    
+    print(f"\nAnalysis complete! Results saved to: {args.output_dir}/")
+
+
+if __name__ == "__main__":
+    main()
