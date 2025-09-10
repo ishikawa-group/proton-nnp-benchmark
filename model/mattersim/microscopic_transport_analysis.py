@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Microscopic transport mechanism analysis
-分析质子传输的微观机制，包括跳跃事件、角度分析、等待时间等
+
 """
 
 import argparse

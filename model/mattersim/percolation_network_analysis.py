@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
 Percolation network analysis for proton transport
-分析质子传输的渗流网络，识别连通路径和传输瓶颈
 """
 
 import argparse

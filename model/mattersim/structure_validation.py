@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
 Structure validation through radial distribution function (RDF) analysis
-用于验证NNP模型的结构预测准确性
 """
 
 import argparse
