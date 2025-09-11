@@ -145,7 +145,8 @@ def calculate_msd_from_positions(positions, time_step):
     n_frames, n_atoms, _ = positions.shape
     
     # Limit max lag for efficiency and statistics
-    max_lag = min(n_frames // 2, 200)
+    # For 100ps trajectory with 0.0005ps timestep, we want to analyze up to ~50ps
+    max_lag = n_frames // 2  # Use up to half of the trajectory for good statistics
     
     msd_values = []
     time_points = []
