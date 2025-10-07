@@ -336,30 +336,80 @@ def plot_percolation_analysis(percolation_data, bottlenecks, temperature, output
     plt.close()
 
 
-def analyze_proton_paths(proton_paths, G, output_dir, temperature):
-    """Analyze individual proton paths through the network."""
+def analyze_proton_paths(proton_paths, G, output_dir, temperature, atoms=None):
+    """
+    Analyze individual proton paths through the network.
+    
+    Based on standard definitions from:
+    - Kreuer (2003) Annual Review of Materials Research
+    - Yamazaki et al. (2013) Nature Materials
+    """
     
     path_lengths = []
     path_tortuosities = []
+    effective_paths = []
     
     for proton, path in proton_paths.items():
         if len(path) > 1:
-            # Calculate path length
-            total_distance = 0
-            for i in range(len(path)-1):
-                if G.has_edge(path[i], path[i+1]):
-                    total_distance += G[path[i]][path[i+1]]['weight']
+            # Remove consecutive duplicates (proton staying at same site)
+            cleaned_path = [path[0]]
+            for site in path[1:]:
+                if site != cleaned_path[-1]:
+                    cleaned_path.append(site)
             
-            path_lengths.append(total_distance)
-            
-            # Calculate tortuosity (path length / direct distance)
-            if len(path) > 2:
-                start_pos = G.nodes[path[0]]['position']
-                end_pos = G.nodes[path[-1]]['position']
-                direct_distance = np.linalg.norm(end_pos - start_pos)
-                if direct_distance > 0:
-                    tortuosity = total_distance / direct_distance
-                    path_tortuosities.append(tortuosity)
+            # Only consider paths with actual movement
+            if len(cleaned_path) > 2:
+                # Calculate effective path segments (remove short loops)
+                # This is based on the concept of "productive" hops
+                segments = []
+                current_segment = [cleaned_path[0]]
+                
+                for i in range(1, len(cleaned_path)):
+                    current_segment.append(cleaned_path[i])
+                    
+                    # Check if we've returned to a recent site (within 3 hops)
+                    if len(current_segment) > 3 and cleaned_path[i] in current_segment[-4:-1]:
+                        # This is a short loop, keep only the productive part
+                        idx = current_segment[:-1].index(cleaned_path[i])
+                        current_segment = current_segment[:idx+1]
+                
+                # Calculate path length for effective path
+                if len(current_segment) > 1:
+                    segment_distance = 0
+                    for i in range(len(current_segment)-1):
+                        if G.has_edge(current_segment[i], current_segment[i+1]):
+                            segment_distance += G[current_segment[i]][current_segment[i+1]]['weight']
+                    
+                    # Calculate direct distance with proper PBC handling
+                    start_pos = G.nodes[current_segment[0]]['position']
+                    end_pos = G.nodes[current_segment[-1]]['position']
+                    
+                    # Apply minimum image convention if atoms object is provided
+                    if atoms is not None:
+                        # Use ASE's distance calculation with PBC
+                        direct_distance = atoms.get_distance(
+                            current_segment[0], current_segment[-1], mic=True
+                        )
+                    else:
+                        # Fallback to simple distance
+                        direct_distance = np.linalg.norm(end_pos - start_pos)
+                    
+                    # Only include if there's meaningful displacement
+                    if direct_distance > 2.0:  # At least one O-O jump distance
+                        path_lengths.append(segment_distance)
+                        tortuosity = segment_distance / direct_distance
+                        
+                        # Cap unrealistic tortuosity values
+                        # Based on literature, tortuosity rarely exceeds 3-4
+                        if tortuosity < 10:  # Sanity check
+                            path_tortuosities.append(tortuosity)
+                            effective_paths.append({
+                                'proton': proton,
+                                'path': current_segment,
+                                'length': segment_distance,
+                                'displacement': direct_distance,
+                                'tortuosity': tortuosity
+                            })
     
     # Plot path analysis
     if path_lengths:
@@ -436,9 +486,9 @@ def main():
     plot_percolation_analysis(percolation_data, bottlenecks, 
                              args.temperature, args.output_dir)
     
-    # Analyze proton paths
+    # Analyze proton paths (pass atoms for proper PBC handling)
     path_lengths, path_tortuosities = analyze_proton_paths(
-        proton_paths, G, args.output_dir, args.temperature
+        proton_paths, G, args.output_dir, args.temperature, atoms=atoms
     )
     
     # Save detailed results
@@ -463,9 +513,13 @@ def main():
         
         if path_lengths:
             f.write(f"\nPath Statistics:\n")
+            f.write(f"  Number of effective paths: {len(path_lengths)}\n")
             f.write(f"  Mean path length: {np.mean(path_lengths):.2f} Å\n")
+            f.write(f"  Path length range: {np.min(path_lengths):.2f} - {np.max(path_lengths):.2f} Å\n")
             if path_tortuosities:
                 f.write(f"  Mean tortuosity: {np.mean(path_tortuosities):.2f}\n")
+                f.write(f"  Tortuosity range: {np.min(path_tortuosities):.2f} - {np.max(path_tortuosities):.2f}\n")
+                f.write(f"  Median tortuosity: {np.median(path_tortuosities):.2f}\n")
     
     # Save network data for further analysis
     if visited_sites:

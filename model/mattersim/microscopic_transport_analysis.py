@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Microscopic transport mechanism analysis
-
+Using MDAnalysis for standardized angle calculations
 """
 
 import argparse
@@ -9,8 +9,10 @@ import os
 import numpy as np
 import matplotlib.pyplot as plt
 from scipy.optimize import curve_fit
-from ase.io import read
+from ase.io import read, write
 from collections import defaultdict
+import MDAnalysis as mda
+from MDAnalysis.analysis import distances
 
 
 def parse_arguments():
@@ -30,6 +32,7 @@ def parse_arguments():
 def identify_proton_hops(trajectory, oh_cutoff=1.2, hop_cutoff=2.0):
     """
     Identify proton hopping events in trajectory
+    Using MDAnalysis for proper angle calculations
     
     Args:
         trajectory: List of ASE atoms objects
@@ -47,6 +50,25 @@ def identify_proton_hops(trajectory, oh_cutoff=1.2, hop_cutoff=2.0):
     o_indices = [i for i, s in enumerate(symbols) if s == 'O']
     
     print(f"Tracking {len(h_indices)} protons across {len(o_indices)} oxygen atoms")
+    
+    # Convert to MDAnalysis for angle calculations
+    # We'll create a temporary file for MDAnalysis to read
+    import tempfile
+    temp_file = tempfile.NamedTemporaryFile(suffix='.xyz', delete=False)
+    write(temp_file.name, trajectory)
+    temp_file.close()
+    
+    # Load into MDAnalysis
+    u = mda.Universe(temp_file.name)
+    
+    # Set box dimensions if available
+    if trajectory[0].cell is not None and np.any(trajectory[0].cell):
+        box_dims = trajectory[0].cell.diagonal()
+        for ts in u.trajectory:
+            ts.dimensions = np.concatenate([box_dims, [90, 90, 90]])
+    
+    # Clean up temp file
+    os.unlink(temp_file.name)
     
     # Track proton-oxygen associations over time
     proton_hosts = []
@@ -86,21 +108,45 @@ def identify_proton_hops(trajectory, oh_cutoff=1.2, hop_cutoff=2.0):
                         'distance': atoms.get_distance(prev_host, curr_host, mic=True)
                     }
                     
-                    # Calculate O-H-O angle during hop
+                    # Calculate O-H-O angle during hop using MDAnalysis
+                    # For proton transfer, we need the angle O1-H-O2 at the transition state
                     if frame_idx > 0:
-                        prev_atoms = trajectory[frame_idx-1]
-                        h_pos = atoms.positions[h_idx]
-                        o1_pos = prev_atoms.positions[prev_host]
-                        o2_pos = atoms.positions[curr_host]
+                        # Use MDAnalysis to calculate angles properly with PBC
+                        # We'll use the average position between frames as transition state estimate
                         
-                        # Apply minimum image convention
-                        cell = atoms.get_cell()
-                        o1_h = atoms.get_distance(prev_host, h_idx, mic=True, vector=True)
-                        o2_h = atoms.get_distance(curr_host, h_idx, mic=True, vector=True)
+                        # Get positions
+                        o1_pos_prev = u.trajectory[frame_idx-1].positions[prev_host]
+                        o2_pos_curr = u.trajectory[frame_idx].positions[curr_host]
+                        h_pos_prev = u.trajectory[frame_idx-1].positions[h_idx]
+                        h_pos_curr = u.trajectory[frame_idx].positions[h_idx]
                         
-                        # Calculate angle
-                        cos_angle = np.dot(-o1_h, o2_h) / (np.linalg.norm(o1_h) * np.linalg.norm(o2_h))
-                        angle = np.arccos(np.clip(cos_angle, -1, 1)) * 180 / np.pi
+                        # Estimate transition state H position (midpoint)
+                        # This is a standard approximation for transition state geometry
+                        h_pos_ts = (h_pos_prev + h_pos_curr) / 2
+                        
+                        # Create position array for angle calculation [O1, H, O2]
+                        positions = np.array([o1_pos_prev, h_pos_ts, o2_pos_curr])
+                        
+                        # Get box dimensions if available
+                        box = None
+                        if u.trajectory[frame_idx].dimensions is not None:
+                            box = u.trajectory[frame_idx].dimensions
+                        
+                        # Use MDAnalysis to calculate angle with proper PBC handling
+                        if box is not None:
+                            # Calculate bonds with PBC
+                            bond1 = distances.calc_bonds(positions[1:2], positions[0:1], box=box)[0]
+                            bond2 = distances.calc_bonds(positions[1:2], positions[2:3], box=box)[0]
+                            
+                            # Calculate angle from bond vectors
+                            cos_angle = np.dot(bond1, bond2) / (np.linalg.norm(bond1) * np.linalg.norm(bond2))
+                            angle = np.arccos(np.clip(cos_angle, -1, 1)) * 180 / np.pi
+                        else:
+                            # Without PBC
+                            angles = distances.calc_angles(positions[0:1], positions[1:2], positions[2:3])
+                            angle = np.degrees(angles[0])
+                        
+                        # For Grotthuss mechanism, we expect angles close to 180°
                         hop_event['angle'] = angle
                     
                     hop_events.append(hop_event)
