@@ -35,7 +35,8 @@ conda activate mattersim_env 2>/dev/null || {
 }
 
 # Install required packages
-pip install --quiet numpy matplotlib ase scipy networkx mdanalysis
+# MDAnalysis is crucial for correct angle calculations
+pip install --quiet numpy matplotlib ase scipy networkx 'MDAnalysis>=2.0.0'
 
 # =============================================
 # CONFIGURATION
@@ -55,6 +56,7 @@ OH_CUTOFF=1.2           # O-H bond cutoff (Å)
 HOP_CUTOFF=2.0          # Hop detection cutoff (Å)
 NETWORK_CUTOFF=3.5      # O-O network cutoff (Å)
 SKIP_FRAMES=10          # Skip frames for percolation analysis
+TIME_STEP=0.5           # Time step in fs (default for MatterSim MD)
 
 log "Configuration:"
 log "  Trajectory dir: ${TRAJ_DIR}"
@@ -110,7 +112,7 @@ for TRAJ in ${TRAJ_FILES}; do
     python microscopic_transport_analysis.py \
         --traj_file "${TRAJ}" \
         --temperature "${TEMP}" \
-        --time_step 0.5 \
+        --time_step "${TIME_STEP}" \
         --oh_cutoff "${OH_CUTOFF}" \
         --hop_cutoff "${HOP_CUTOFF}" \
         --output_dir "${TEMP_DIR}/transport" \
@@ -150,82 +152,42 @@ done
 log ""
 log "Generating summary report..."
 
-python - << EOF
-import os
-import glob
-import numpy as np
+# Create a simple summary listing what was analyzed
+cat > "${ANALYSIS_DIR}/analysis_summary.txt" << EOF
+Microscopic Transport Analysis Summary
+Analysis completed on: $(date)
+Directory: ${ANALYSIS_DIR}
 
-analysis_dir = "${ANALYSIS_DIR}"
-temperatures = []
-hop_rates = []
-mean_angles = []
-percolating_status = []
-
-# Collect data from all temperatures
-for temp_dir in sorted(glob.glob(os.path.join(analysis_dir, "*K"))):
-    temp = int(os.path.basename(temp_dir).replace('K', ''))
-    temperatures.append(temp)
-    
-    # Read transport summary
-    transport_file = os.path.join(temp_dir, "transport", f"transport_summary_{temp}K.txt")
-    if os.path.exists(transport_file):
-        with open(transport_file) as f:
-            content = f.read()
-            # Extract hop rate
-            for line in content.split('\n'):
-                if 'Hop rate:' in line:
-                    rate = float(line.split(':')[1].split()[0])
-                    hop_rates.append(rate)
-                elif 'Mean O-H-O angle:' in line:
-                    angle = float(line.split(':')[1].split()[0])
-                    mean_angles.append(angle)
-    
-    # Read percolation summary
-    perc_file = os.path.join(temp_dir, "percolation", f"percolation_summary_{temp}K.txt")
-    if os.path.exists(perc_file):
-        with open(perc_file) as f:
-            content = f.read()
-            percolating = 'Is percolating: True' in content
-            percolating_status.append(percolating)
-
-# Write summary
-with open(os.path.join(analysis_dir, "microscopic_analysis_summary.txt"), 'w') as f:
-    f.write("Microscopic Transport Analysis Summary\n")
-    f.write("=" * 60 + "\n\n")
-    f.write("Temperature-dependent properties:\n")
-    f.write("-" * 40 + "\n")
-    f.write("T(K)   Hop Rate    Mean Angle   Percolating\n")
-    f.write("       (1/ps/H)    (degrees)               \n")
-    f.write("-" * 40 + "\n")
-    
-    for i, temp in enumerate(temperatures):
-        if i < len(hop_rates) and i < len(mean_angles) and i < len(percolating_status):
-            f.write(f"{temp:<6} {hop_rates[i]:<11.3f} {mean_angles[i]:<11.1f} ")
-            f.write(f"{'Yes' if percolating_status[i] else 'No'}\n")
-    
-    f.write("\n")
-    f.write("Key Observations:\n")
-    f.write("-" * 40 + "\n")
-    
-    # Check for percolation transition
-    if percolating_status:
-        first_perc = next((t for t, p in zip(temperatures, percolating_status) if p), None)
-        if first_perc:
-            f.write(f"- Percolation transition occurs around {first_perc} K\n")
-    
-    # Check angle trend
-    if mean_angles:
-        f.write(f"- Mean O-H-O angles range from {min(mean_angles):.1f}° to {max(mean_angles):.1f}°\n")
-        if all(a > 150 for a in mean_angles):
-            f.write("- Linear O-H-O configurations dominate (>150°)\n")
-    
-    # Check hop rate trend
-    if len(hop_rates) > 1 and temperatures:
-        if all(hop_rates[i] < hop_rates[i+1] for i in range(len(hop_rates)-1)):
-            f.write("- Hop rates increase monotonically with temperature\n")
-
-print("Summary saved to:", os.path.join(analysis_dir, "microscopic_analysis_summary.txt"))
+Temperatures analyzed:
 EOF
+
+# List each temperature and check if files exist
+for TEMP_DIR in ${ANALYSIS_DIR}/[0-9]*K; do
+    if [ -d "${TEMP_DIR}" ]; then
+        TEMP=$(basename "${TEMP_DIR}")
+        echo "" >> "${ANALYSIS_DIR}/analysis_summary.txt"
+        echo "Temperature: ${TEMP}" >> "${ANALYSIS_DIR}/analysis_summary.txt"
+        
+        # Check transport analysis
+        if [ -f "${TEMP_DIR}/transport/transport_summary_${TEMP}.txt" ]; then
+            echo "  ✓ Transport analysis completed" >> "${ANALYSIS_DIR}/analysis_summary.txt"
+        else
+            echo "  ✗ Transport analysis missing" >> "${ANALYSIS_DIR}/analysis_summary.txt"
+        fi
+        
+        # Check percolation analysis
+        if [ -f "${TEMP_DIR}/percolation/percolation_summary_${TEMP}.txt" ]; then
+            echo "  ✓ Percolation analysis completed" >> "${ANALYSIS_DIR}/analysis_summary.txt"
+        else
+            echo "  ✗ Percolation analysis missing" >> "${ANALYSIS_DIR}/analysis_summary.txt"
+        fi
+    fi
+done
+
+echo "" >> "${ANALYSIS_DIR}/analysis_summary.txt"
+echo "For detailed results, see individual summary files in each temperature directory." >> "${ANALYSIS_DIR}/analysis_summary.txt"
+
+log "Summary saved to: ${ANALYSIS_DIR}/analysis_summary.txt"
 
 # =============================================
 # FINAL OUTPUT
