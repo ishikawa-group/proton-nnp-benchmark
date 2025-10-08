@@ -35,8 +35,7 @@ conda activate mattersim_env 2>/dev/null || {
 }
 
 # Install required packages
-# MDAnalysis is crucial for correct angle calculations
-pip install --quiet numpy matplotlib ase scipy networkx 'MDAnalysis>=2.0.0'
+pip install --quiet numpy matplotlib ase scipy networkx
 
 # =============================================
 # CONFIGURATION
