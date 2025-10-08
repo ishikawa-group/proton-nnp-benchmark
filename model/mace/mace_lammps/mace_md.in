@@ -1,0 +1,73 @@
+# MACE-LAMMPS MD simulation for BaZrO3 proton transport
+# Template input file for LAMMPS with MACE potential
+# Based on official MACE documentation
+
+# Initialize
+units         metal
+atom_style    atomic
+atom_modify   map yes
+newton        on
+boundary      p p p
+
+# Read structure
+read_data bzy.data
+
+# Define MACE potential
+# Important: Model must be prepared with create_lammps_model.py
+# Element order must match your training
+pair_style mace no_domain_decomposition
+pair_coeff * * mace_model-lammps.pt Ba Zr O H
+
+# Neighbor list settings
+neighbor 2.0 bin
+neigh_modify every 1 delay 0 check yes
+
+# Define groups for analysis
+group oxygen type 3
+group proton type 4
+
+# Time step (0.5 fs = 0.0005 ps)
+timestep 0.0005
+
+# Initialize velocities
+velocity all create TEMP_REPLACE 4928459 dist gaussian
+
+# Output settings
+thermo 100
+thermo_style custom step time temp ke pe etotal press vol
+
+# Trajectory output
+dump 1 all custom 100 traj_TEMP_REPLACE.lammpstrj id type x y z vx vy vz
+dump_modify 1 sort id
+
+# XYZ format for visualization
+dump 2 all xyz 100 traj_TEMP_REPLACE.xyz
+dump_modify 2 sort id
+
+# Compute mean squared displacement for protons
+compute msd_h proton msd
+fix msd_h_out all ave/time 1 1 100 c_msd_h[4] file msd_proton_TEMP_REPLACE.dat
+
+# Compute radial distribution functions
+compute rdf_all all rdf 200 * *
+fix rdf_out all ave/time 100 10 1000 c_rdf_all[*] file rdf_TEMP_REPLACE.dat mode vector
+
+# NVT ensemble with Nose-Hoover thermostat
+fix nvt all nvt temp TEMP_REPLACE TEMP_REPLACE 0.1
+
+# Equilibration phase
+print "Starting equilibration at TEMP_REPLACE K"
+run 10000
+
+# Reset timestep for production
+reset_timestep 0
+
+# Production run
+print "Starting production run at TEMP_REPLACE K"
+run STEPS_REPLACE
+
+# Save final configuration
+write_data final_TEMP_REPLACE.data
+write_restart restart_TEMP_REPLACE.rst
+
+print "MD simulation at TEMP_REPLACE K completed"
