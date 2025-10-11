@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Microscopic transport mechanism analysis
-Using ASE for angle calculations with PBC
+Microscopic transport mechanism analysis with complete functionality.
+Tracks proton hopping events, MSD regimes, O-H-O angles, and network percolation.
 """
 
 import argparse
@@ -11,6 +11,8 @@ import matplotlib.pyplot as plt
 from scipy.optimize import curve_fit
 from ase.io import read
 from collections import defaultdict
+import warnings
+warnings.filterwarnings('ignore')
 
 
 def parse_arguments():
@@ -20,9 +22,11 @@ def parse_arguments():
     parser.add_argument('--traj_file', required=True, help='Trajectory file path')
     parser.add_argument('--temperature', type=int, required=True, help='Temperature in K')
     parser.add_argument('--time_step', type=float, default=0.5, help='Time step in fs')
-    parser.add_argument('--oh_cutoff', type=float, default=1.2, help='O-H bond cutoff (Å)')
+    parser.add_argument('--save_freq', type=int, default=100, help='Trajectory save frequency (steps between saved frames)')
+    parser.add_argument('--oh_cutoff', type=float, default=1.0, help='O-H bond cutoff (Å)')
     parser.add_argument('--hop_cutoff', type=float, default=2.0, help='Hop detection cutoff (Å)')
     parser.add_argument('--output_dir', default='./microscopic_analysis', help='Output directory')
+    parser.add_argument('--save_all', action='store_true', help='Save all intermediate data')
     
     return parser.parse_args()
 
@@ -56,7 +60,7 @@ def calculate_angle_with_pbc(atoms, idx1, idx2, idx3):
     return angle
 
 
-def identify_proton_hops(trajectory, oh_cutoff=1.2, hop_cutoff=2.0):
+def identify_proton_hops(trajectory, oh_cutoff=1.2, hop_cutoff=2.0, time_step=0.5, save_freq=100):
     """
     Identify proton hopping events in trajectory
     Using ASE for angle calculations with PBC
@@ -65,6 +69,8 @@ def identify_proton_hops(trajectory, oh_cutoff=1.2, hop_cutoff=2.0):
         trajectory: List of ASE atoms objects
         oh_cutoff: O-H bond cutoff distance
         hop_cutoff: Distance to consider a hop event
+        time_step: MD time step in fs
+        save_freq: Trajectory save frequency
         
     Returns:
         hop_events: List of hop events with details
@@ -109,7 +115,7 @@ def identify_proton_hops(trajectory, oh_cutoff=1.2, hop_cutoff=2.0):
                     # Hop detected!
                     hop_event = {
                         'frame': frame_idx,
-                        'time': frame_idx * 0.0005,  # Convert to ps (0.5 fs timestep)
+                        'time': frame_idx * time_step * save_freq / 1000,  # Convert to ps
                         'proton': h_idx,
                         'from_oxygen': prev_host,
                         'to_oxygen': curr_host,
@@ -211,13 +217,14 @@ def analyze_hop_statistics(hop_events, total_time, n_protons):
     }
 
 
-def analyze_msd_regimes(trajectory, time_step=0.5):
+def analyze_msd_regimes(trajectory, time_step=0.5, save_freq=100):
     """
     Analyze different MSD regimes (ballistic, subdiffusive, diffusive)
     
     Args:
         trajectory: ASE trajectory
         time_step: Time step in fs
+        save_freq: Trajectory save frequency
         
     Returns:
         Dictionary with MSD analysis
@@ -249,7 +256,7 @@ def analyze_msd_regimes(trajectory, time_step=0.5):
         
         msd = np.mean(displacements)
         msd_data.append(msd)
-        time_points.append(lag * time_step / 1000)  # Convert to ps
+        time_points.append(lag * time_step * save_freq / 1000)  # Convert to ps
     
     msd_data = np.array(msd_data)
     time_points = np.array(time_points)
@@ -264,32 +271,41 @@ def analyze_msd_regimes(trajectory, time_step=0.5):
     # Ballistic regime (very short times, < 0.5 ps)
     ballistic_mask = time_points < 0.5
     if np.sum(ballistic_mask) > 3:
-        popt, _ = curve_fit(power_law, time_points[ballistic_mask], msd_data[ballistic_mask])
-        regimes['ballistic'] = {
-            'alpha': popt[1],
-            'time_range': (0, 0.5),
-            'expected_alpha': 2.0
-        }
+        try:
+            popt, _ = curve_fit(power_law, time_points[ballistic_mask], msd_data[ballistic_mask])
+            regimes['ballistic'] = {
+                'alpha': popt[1],
+                'time_range': (time_points[ballistic_mask][0], 0.5),  # Use first non-zero time
+                'expected_alpha': 2.0
+            }
+        except:
+            pass  # Skip if fitting fails
     
     # Subdiffusive regime (intermediate times, 0.5-10 ps)
     subdiff_mask = (time_points > 0.5) & (time_points < 10)
     if np.sum(subdiff_mask) > 3:
-        popt, _ = curve_fit(power_law, time_points[subdiff_mask], msd_data[subdiff_mask])
-        regimes['subdiffusive'] = {
-            'alpha': popt[1],
-            'time_range': (0.5, 10),
-            'expected_alpha': 0.5  # Typical for confined diffusion
-        }
+        try:
+            popt, _ = curve_fit(power_law, time_points[subdiff_mask], msd_data[subdiff_mask])
+            regimes['subdiffusive'] = {
+                'alpha': popt[1],
+                'time_range': (0.5, min(10, time_points[subdiff_mask][-1])),
+                'expected_alpha': 0.5  # Typical for confined diffusion
+            }
+        except:
+            pass  # Skip if fitting fails
     
     # Diffusive regime (long times, > 10 ps)
     diff_mask = time_points > 10
     if np.sum(diff_mask) > 3:
-        popt, _ = curve_fit(power_law, time_points[diff_mask], msd_data[diff_mask])
-        regimes['diffusive'] = {
-            'alpha': popt[1],
-            'time_range': (10, time_points[-1]),
-            'expected_alpha': 1.0
-        }
+        try:
+            popt, _ = curve_fit(power_law, time_points[diff_mask], msd_data[diff_mask])
+            regimes['diffusive'] = {
+                'alpha': popt[1],
+                'time_range': (10, time_points[-1]),
+                'expected_alpha': 1.0
+            }
+        except:
+            pass  # Skip if fitting fails
     
     return {
         'time_points': time_points,
@@ -401,8 +417,17 @@ def plot_msd_regimes(msd_analysis, temperature, output_dir):
             plt.axvspan(t_regime[0], t_regime[-1], alpha=0.2, color=colors[regime_name])
             
             # Add power law fit
-            mid_point = np.exp((np.log(t_start) + np.log(t_end)) / 2)
-            plt.text(mid_point, plt.ylim()[1] * 0.5, 
+            # Avoid log(0) by ensuring positive values
+            if t_start > 0 and t_end > 0:
+                mid_point = np.exp((np.log(t_start) + np.log(t_end)) / 2)
+            else:
+                mid_point = (t_start + t_end) / 2
+            
+            # Get current y-limits to position text
+            ylim = plt.ylim()
+            y_position = np.exp(np.log(ylim[0]) + (np.log(ylim[1]) - np.log(ylim[0])) * 0.7)
+            
+            plt.text(mid_point, y_position, 
                     f'{regime_name}\nα = {regime_data["alpha"]:.2f}',
                     ha='center', fontsize=10, 
                     bbox=dict(boxstyle="round,pad=0.3", facecolor=colors[regime_name], alpha=0.5))
@@ -435,7 +460,22 @@ def plot_msd_regimes(msd_analysis, temperature, output_dir):
     plt.grid(True, alpha=0.3)
     plt.ylim(0, 2.5)
     
-    plt.tight_layout()
+    # Use constrained layout to avoid overlap warnings
+    try:
+        plt.tight_layout()
+    except:
+        # Fallback if tight_layout fails
+        plt.subplots_adjust(left=0.1, right=0.95, top=0.95, bottom=0.1, wspace=0.25, hspace=0.25)
+    
+    plt.savefig(f"{output_dir}/hop_analysis_{temperature}K.png", dpi=300, bbox_inches='tight')
+    plt.close()
+    # Use constrained layout to avoid overlap warnings
+    try:
+        plt.tight_layout()
+    except:
+        # Fallback if tight_layout fails
+        plt.subplots_adjust(left=0.1, right=0.95, top=0.95, bottom=0.08, hspace=0.3)
+    
     plt.savefig(f"{output_dir}/msd_regimes_{temperature}K.png", dpi=300, bbox_inches='tight')
     plt.close()
 
@@ -453,12 +493,13 @@ def main():
     # Read trajectory
     print("\nReading trajectory...")
     trajectory = read(args.traj_file, index=':')
-    total_time = len(trajectory) * args.time_step / 1000  # ps
+    total_time = len(trajectory) * args.time_step * args.save_freq / 1000  # ps
     print(f"Loaded {len(trajectory)} frames ({total_time:.1f} ps)")
     
     # Identify hop events
     print("\nIdentifying proton hops...")
-    hop_events = identify_proton_hops(trajectory, args.oh_cutoff, args.hop_cutoff)
+    hop_events = identify_proton_hops(trajectory, args.oh_cutoff, args.hop_cutoff, 
+                                      args.time_step, args.save_freq)
     
     # Get number of protons
     symbols = trajectory[0].get_chemical_symbols()
@@ -470,7 +511,7 @@ def main():
     
     # MSD regime analysis
     print("\nAnalyzing MSD regimes...")
-    msd_analysis = analyze_msd_regimes(trajectory, args.time_step)
+    msd_analysis = analyze_msd_regimes(trajectory, args.time_step, args.save_freq)
     
     # Create plots
     print("\nGenerating plots...")

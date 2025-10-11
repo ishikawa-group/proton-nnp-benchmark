@@ -51,7 +51,8 @@ ANALYSIS_DIR="${RESULTS_DIR}/microscopic_analysis_${TIMESTAMP}"
 mkdir -p "${ANALYSIS_DIR}"
 
 # Analysis parameters
-OH_CUTOFF=1.2           # O-H bond cutoff (Å)
+OH_CUTOFF=1.0           # O-H bond cutoff (Å) - reduced to avoid counting vibrations
+SAVE_FREQ=100           # Trajectory save frequency (steps between frames)
 HOP_CUTOFF=2.0          # Hop detection cutoff (Å)
 NETWORK_CUTOFF=3.5      # O-O network cutoff (Å)
 SKIP_FRAMES=10          # Skip frames for percolation analysis
@@ -61,8 +62,10 @@ log "Configuration:"
 log "  Trajectory dir: ${TRAJ_DIR}"
 log "  Output dir: ${ANALYSIS_DIR}"
 log "  O-H cutoff: ${OH_CUTOFF} Å"
+log "  Save frequency: ${SAVE_FREQ} steps/frame"
 log "  Hop cutoff: ${HOP_CUTOFF} Å"
 log "  Network cutoff: ${NETWORK_CUTOFF} Å"
+log "  Time step: ${TIME_STEP} fs"
 
 # =============================================
 # RUN ANALYSES
@@ -112,6 +115,7 @@ for TRAJ in ${TRAJ_FILES}; do
         --traj_file "${TRAJ}" \
         --temperature "${TEMP}" \
         --time_step "${TIME_STEP}" \
+        --save_freq "${SAVE_FREQ}" \
         --oh_cutoff "${OH_CUTOFF}" \
         --hop_cutoff "${HOP_CUTOFF}" \
         --output_dir "${TEMP_DIR}/transport" \

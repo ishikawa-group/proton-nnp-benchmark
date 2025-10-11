@@ -98,6 +98,9 @@ def build_oxygen_network(atoms, o_indices, network_cutoff=3.5):
     """
     G = nx.Graph()
     
+    # Store cell information in the graph
+    G.graph['cell'] = atoms.get_cell()[:]
+    
     # Add nodes
     for o_idx in o_indices:
         pos = atoms.positions[o_idx]
@@ -113,13 +116,14 @@ def build_oxygen_network(atoms, o_indices, network_cutoff=3.5):
     return G
 
 
-def analyze_percolation(G, visited_sites):
+def analyze_percolation(G, visited_sites, atoms=None):
     """
     Analyze percolation properties of visited network
     
     Args:
         G: Full oxygen network graph
         visited_sites: Set of visited oxygen indices
+        atoms: ASE atoms object for correct cell parameters
         
     Returns:
         percolation_data: Dictionary with percolation analysis
@@ -143,11 +147,26 @@ def analyze_percolation(G, visited_sites):
     }
     
     # Check if largest component spans the cell
-    if largest_component:
+    if largest_component and atoms is not None:
         positions = np.array([G.nodes[node]['position'] for node in largest_component])
         span = np.max(positions, axis=0) - np.min(positions, axis=0)
-        cell_lengths = np.array([np.linalg.norm(v) for v in G.graph.get('cell', [[10,0,0],[0,10,0],[0,0,10]])])
+        
+        # Get cell vectors correctly from atoms object
+        cell = atoms.get_cell()
+        cell_lengths = np.array([np.linalg.norm(cell[i]) for i in range(3)])
+        
         percolation_data['spanning_dimensions'] = np.sum(span > 0.8 * cell_lengths)
+        percolation_data['cell_lengths'] = cell_lengths
+    elif largest_component and 'cell' in G.graph:
+        # Fallback to graph-stored cell if atoms not provided
+        positions = np.array([G.nodes[node]['position'] for node in largest_component])
+        span = np.max(positions, axis=0) - np.min(positions, axis=0)
+        cell_lengths = np.array([np.linalg.norm(v) for v in G.graph['cell']])
+        percolation_data['spanning_dimensions'] = np.sum(span > 0.8 * cell_lengths)
+        percolation_data['cell_lengths'] = cell_lengths
+    else:
+        percolation_data['spanning_dimensions'] = 0
+        percolation_data['cell_lengths'] = None
     
     return percolation_data
 
@@ -470,9 +489,9 @@ def main():
         trajectory, args.oh_cutoff, args.skip_frames
     )
     
-    # Analyze percolation
+    # Analyze percolation (pass atoms for correct cell parameters)
     print("\nAnalyzing percolation properties...")
-    percolation_data = analyze_percolation(G, visited_sites)
+    percolation_data = analyze_percolation(G, visited_sites, atoms)
     
     # Identify bottlenecks
     print("\nIdentifying bottlenecks...")
