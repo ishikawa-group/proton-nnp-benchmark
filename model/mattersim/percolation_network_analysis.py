@@ -98,8 +98,9 @@ def build_oxygen_network(atoms, o_indices, network_cutoff=3.5):
     """
     G = nx.Graph()
     
-    # Store cell information in the graph
+    # Store cell information and cutoff in the graph
     G.graph['cell'] = atoms.get_cell()[:]
+    G.graph['network_cutoff'] = network_cutoff
     
     # Add nodes
     for o_idx in o_indices:
@@ -114,6 +115,68 @@ def build_oxygen_network(atoms, o_indices, network_cutoff=3.5):
                 G.add_edge(o1, o2, weight=dist)
     
     return G
+
+
+def check_percolation_pbc(positions, cell, cutoff=3.5):
+    """
+    Check if a set of positions forms a percolating network considering PBC
+    
+    Args:
+        positions: Array of positions for sites in component
+        cell: Cell vectors
+        cutoff: Distance cutoff for connectivity
+        
+    Returns:
+        is_percolating: Boolean indicating if network percolates
+        spanning_axes: List of axes (0,1,2) where percolation occurs
+    """
+    if len(positions) < 2:
+        return False, []
+    
+    # Convert to fractional coordinates
+    inv_cell = np.linalg.inv(cell)
+    frac_positions = np.dot(positions, inv_cell)
+    
+    # Check spanning in each direction
+    spanning_axes = []
+    
+    for axis in range(3):
+        # Find the range in this axis
+        frac_range = np.max(frac_positions[:, axis]) - np.min(frac_positions[:, axis])
+        
+        # Check if sites are connected across periodic boundary
+        # by looking for pairs of sites that are close when considering PBC
+        min_frac = np.min(frac_positions[:, axis])
+        max_frac = np.max(frac_positions[:, axis])
+        
+        # Sites near opposite boundaries
+        near_min = frac_positions[frac_positions[:, axis] < min_frac + 0.2]
+        near_max = frac_positions[frac_positions[:, axis] > max_frac - 0.2]
+        
+        if len(near_min) > 0 and len(near_max) > 0:
+            # Check if any pair is connected across PBC
+            for pos1 in near_min:
+                for pos2 in near_max:
+                    # Calculate PBC distance
+                    frac_diff = pos2 - pos1
+                    frac_diff[axis] -= 1.0  # Account for PBC in this axis
+                    # Wrap other axes
+                    frac_diff = frac_diff - np.round(frac_diff)
+                    cart_diff = np.dot(frac_diff, cell)
+                    dist = np.linalg.norm(cart_diff)
+                    
+                    if dist < cutoff:
+                        spanning_axes.append(axis)
+                        break
+                if axis in spanning_axes:
+                    break
+        
+        # Alternative check: if the span is > 80% of cell, likely percolating
+        elif frac_range > 0.8:
+            spanning_axes.append(axis)
+    
+    is_percolating = len(spanning_axes) > 0
+    return is_percolating, spanning_axes
 
 
 def analyze_percolation(G, visited_sites, atoms=None):
@@ -135,38 +198,56 @@ def analyze_percolation(G, visited_sites, atoms=None):
     components = list(nx.connected_components(visited_subgraph))
     largest_component = max(components, key=len) if components else set()
     
-    # Calculate percolation metrics
+    # Initialize percolation data
     percolation_data = {
         'n_components': len(components),
         'largest_component_size': len(largest_component),
         'largest_component_fraction': len(largest_component) / len(G.nodes()),
         'visited_fraction': len(visited_sites) / len(G.nodes()),
-        'is_percolating': len(largest_component) > 0.5 * len(visited_sites),
         'components': components,
-        'largest_component': largest_component
+        'largest_component': largest_component,
+        'is_percolating': False,
+        'spanning_dimensions': 0,
+        'spanning_axes': []
     }
     
-    # Check if largest component spans the cell
+    # Check percolation with proper PBC handling
     if largest_component and atoms is not None:
         positions = np.array([G.nodes[node]['position'] for node in largest_component])
-        span = np.max(positions, axis=0) - np.min(positions, axis=0)
-        
-        # Get cell vectors correctly from atoms object
         cell = atoms.get_cell()
         cell_lengths = np.array([np.linalg.norm(cell[i]) for i in range(3)])
         
-        percolation_data['spanning_dimensions'] = np.sum(span > 0.8 * cell_lengths)
+        # Use improved percolation check
+        is_percolating, spanning_axes = check_percolation_pbc(
+            positions, cell, cutoff=G.graph.get('network_cutoff', 3.5)
+        )
+        
+        percolation_data['is_percolating'] = is_percolating
+        percolation_data['spanning_dimensions'] = len(spanning_axes)
+        percolation_data['spanning_axes'] = spanning_axes
         percolation_data['cell_lengths'] = cell_lengths
+        
+        # Also calculate simple span for reference
+        span = np.max(positions, axis=0) - np.min(positions, axis=0)
+        percolation_data['span'] = span
+        
     elif largest_component and 'cell' in G.graph:
         # Fallback to graph-stored cell if atoms not provided
         positions = np.array([G.nodes[node]['position'] for node in largest_component])
-        span = np.max(positions, axis=0) - np.min(positions, axis=0)
-        cell_lengths = np.array([np.linalg.norm(v) for v in G.graph['cell']])
-        percolation_data['spanning_dimensions'] = np.sum(span > 0.8 * cell_lengths)
+        cell = G.graph['cell']
+        cell_lengths = np.array([np.linalg.norm(cell[i]) for i in range(3)])
+        
+        is_percolating, spanning_axes = check_percolation_pbc(
+            positions, cell, cutoff=G.graph.get('network_cutoff', 3.5)
+        )
+        
+        percolation_data['is_percolating'] = is_percolating
+        percolation_data['spanning_dimensions'] = len(spanning_axes)
+        percolation_data['spanning_axes'] = spanning_axes
         percolation_data['cell_lengths'] = cell_lengths
-    else:
-        percolation_data['spanning_dimensions'] = 0
-        percolation_data['cell_lengths'] = None
+        
+        span = np.max(positions, axis=0) - np.min(positions, axis=0)
+        percolation_data['span'] = span
     
     return percolation_data
 
@@ -524,6 +605,10 @@ def main():
         
         if 'spanning_dimensions' in percolation_data:
             f.write(f"  Spanning dimensions: {percolation_data['spanning_dimensions']}/3\n")
+            if percolation_data.get('spanning_axes'):
+                axes_names = ['X', 'Y', 'Z']
+                spanning_names = [axes_names[i] for i in percolation_data['spanning_axes']]
+                f.write(f"  Spanning axes: {', '.join(spanning_names)}\n")
         
         if 'critical_sites' in bottlenecks:
             f.write(f"\nBottleneck Sites:\n")

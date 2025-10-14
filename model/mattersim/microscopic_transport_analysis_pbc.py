@@ -134,21 +134,33 @@ def identify_proton_hops(trajectory, oh_cutoff=1.2, hop_cutoff=2.0, time_step=0.
                         try:
                             angle1 = calculate_angle_with_pbc(trajectory[frame_idx-1], 
                                                             prev_host, h_idx, curr_host)
-                        except:
-                            angle1 = 180.0  # Default if calculation fails
+                        except Exception as e:
+                            print(f"Warning: Angle calculation failed for frame {frame_idx-1}: {e}")
+                            angle1 = None
                         
                         # Angle in current frame (O1-H-O2 where H is bonded to O2)
                         try:
                             angle2 = calculate_angle_with_pbc(trajectory[frame_idx], 
                                                             prev_host, h_idx, curr_host)
-                        except:
-                            angle2 = 180.0  # Default if calculation fails
+                        except Exception as e:
+                            print(f"Warning: Angle calculation failed for frame {frame_idx}: {e}")
+                            angle2 = None
                         
                         # Average angle as approximation of transition state
-                        angle = (angle1 + angle2) / 2
+                        if angle1 is not None and angle2 is not None:
+                            angle = (angle1 + angle2) / 2
+                        elif angle1 is not None:
+                            angle = angle1
+                        elif angle2 is not None:
+                            angle = angle2
+                        else:
+                            # Skip angle if both calculations failed
+                            print(f"Warning: Both angle calculations failed for hop at frame {frame_idx}")
+                            angle = None
                         
+                        if angle is not None:
+                            hop_event['angle'] = angle
                         # For Grotthuss mechanism, we expect angles close to 180°
-                        hop_event['angle'] = angle
                     
                     hop_events.append(hop_event)
     
@@ -222,15 +234,25 @@ def apply_mic(dr, cell):
     if cell is None:
         return dr
     
-    # Convert to fractional coordinates
-    inv_cell = np.linalg.inv(cell)
-    frac_dr = np.dot(dr, inv_cell)
-    
-    # Wrap to [-0.5, 0.5]
-    frac_dr = frac_dr - np.round(frac_dr)
-    
-    # Convert back to Cartesian
-    return np.dot(frac_dr, cell)
+    # Check if cell is valid (non-zero and non-singular)
+    try:
+        # Check for zero or near-zero cell
+        if np.allclose(cell, 0):
+            print("Warning: Zero cell detected, skipping PBC correction")
+            return dr
+        
+        # Convert to fractional coordinates
+        inv_cell = np.linalg.inv(cell)
+        frac_dr = np.dot(dr, inv_cell)
+        
+        # Wrap to [-0.5, 0.5]
+        frac_dr = frac_dr - np.round(frac_dr)
+        
+        # Convert back to Cartesian
+        return np.dot(frac_dr, cell)
+    except np.linalg.LinAlgError:
+        print("Warning: Singular cell matrix detected, skipping PBC correction")
+        return dr
 
 
 def analyze_msd_regimes(trajectory, time_step=0.5, save_freq=100):
@@ -255,16 +277,39 @@ def analyze_msd_regimes(trajectory, time_step=0.5, save_freq=100):
     # Extract positions and cells
     positions = np.zeros((n_frames, n_h, 3))
     cells = []
+    
+    # Check if trajectory has valid cell information
+    has_valid_cell = False
     for i, atoms in enumerate(trajectory):
         positions[i] = atoms.positions[h_indices]
-        cells.append(atoms.cell[:])
+        cell = atoms.get_cell()
+        
+        # Check if cell is valid
+        if cell is not None and not np.allclose(cell, 0):
+            cells.append(cell[:])
+            has_valid_cell = True
+        else:
+            # Try to get cell from the first valid frame
+            if has_valid_cell and len(cells) > 0:
+                cells.append(cells[-1])  # Use last valid cell
+            else:
+                cells.append(np.eye(3) * 100)  # Large dummy cell
+    
+    if not has_valid_cell:
+        print("Warning: No valid cell information found in trajectory")
+        print("MSD calculation will proceed without PBC correction")
     
     # Calculate MSD for different time lags
     max_lag = min(n_frames // 2, 1000)  # Limit for efficiency
     msd_data = []
     time_points = []
     
-    print("Calculating MSD with PBC correction...")
+    print("Calculating MSD...")
+    if has_valid_cell:
+        print("  Using PBC correction")
+    else:
+        print("  No PBC correction (invalid cell)")
+    
     for lag in range(1, max_lag, 5):  # Sample every 5 lags
         displacements = []
         
@@ -273,7 +318,8 @@ def analyze_msd_regimes(trajectory, time_step=0.5, save_freq=100):
             for h_idx in range(n_h):
                 dr = positions[t0 + lag, h_idx] - positions[t0, h_idx]
                 # Use cell at t0 for consistency
-                dr = apply_mic(dr, cells[t0])
+                if has_valid_cell:
+                    dr = apply_mic(dr, cells[t0])
                 displacements.append(np.sum(dr**2))
         
         msd = np.mean(displacements)
@@ -536,10 +582,11 @@ def main():
         with open(f"{args.output_dir}/hop_events_{args.temperature}K.txt", 'w') as f:
             f.write("# Frame Time(ps) Proton From_O To_O Distance(Å) Angle(deg)\n")
             for hop in hop_events:
-                angle = hop.get('angle', 0)
+                angle = hop.get('angle', None)
+                angle_str = f"{angle:8.1f}" if angle is not None else "     N/A"
                 f.write(f"{hop['frame']:6d} {hop['time']:8.3f} {hop['proton']:6d} "
                        f"{hop['from_oxygen']:6d} {hop['to_oxygen']:6d} "
-                       f"{hop['distance']:8.3f} {angle:8.1f}\n")
+                       f"{hop['distance']:8.3f} {angle_str}\n")
     
     # Save summary
     with open(f"{args.output_dir}/transport_summary_{args.temperature}K_pbc.txt", 'w') as f:
@@ -551,7 +598,10 @@ def main():
         f.write(f"  Total hops: {len(hop_events)}\n")
         f.write(f"  Hop rate: {stats['hop_rate']:.4f} hops/ps/proton\n")
         f.write(f"  Mean hop distance: {stats['mean_distance']:.3f} ± {stats['std_distance']:.3f} Å\n")
-        f.write(f"  Mean O-H-O angle: {stats['mean_angle']:.1f} ± {stats['std_angle']:.1f}°\n")
+        if stats['mean_angle'] > 0:
+            f.write(f"  Mean O-H-O angle: {stats['mean_angle']:.1f} ± {stats['std_angle']:.1f}°\n")
+        else:
+            f.write(f"  Mean O-H-O angle: N/A (calculation failed)\n")
         
         if stats['waiting_times']:
             f.write(f"  Mean waiting time: {np.mean(stats['waiting_times']):.3f} ps\n")
