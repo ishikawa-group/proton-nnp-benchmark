@@ -61,12 +61,24 @@ log "Output directory: $OUTPUT_DIR"
 if [ "$PREPARE_MODEL" = true ]; then
     log "Converting MACE model to LAMMPS format..."
     cp $MACE_MODEL .
-    python create_lammps_model.py $(basename $MACE_MODEL) -o $OUTPUT_DIR/mace_model-lammps.pt
+    
+    # Run the official create_lammps_model.py
+    # Note: The official script automatically generates output filename
+    python create_lammps_model.py $(basename $MACE_MODEL)
     if [ $? -ne 0 ]; then
         log "ERROR: Model conversion failed"
         exit 1
     fi
-    log "✓ MACE model converted to LAMMPS format"
+    
+    # Find and move the generated file
+    GENERATED_MODEL=$(basename $MACE_MODEL)-lammps.pt
+    if [ -f "$GENERATED_MODEL" ]; then
+        mv $GENERATED_MODEL $OUTPUT_DIR/mace_model-lammps.pt
+        log "✓ MACE model converted to LAMMPS format"
+    else
+        log "ERROR: Generated model file not found: $GENERATED_MODEL"
+        exit 1
+    fi
 else
     # Copy pre-converted model
     MODEL_NAME=$(basename $MACE_MODEL .model)-lammps.pt
