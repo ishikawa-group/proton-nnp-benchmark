@@ -20,13 +20,33 @@ log() {
 module purge
 module load lammps
 
+# Activate MACE Python environment
+log "Activating MACE environment..."
+module load miniconda/24.1.2
+eval "$(/apps/t4/rhel9/free/miniconda/24.1.2/bin/conda shell.bash hook)"
+
+# Check if mace_env exists, if not try to activate it or create it
+if conda env list | grep -q "^mace_env "; then
+    conda activate mace_env
+    log "✓ Activated mace_env"
+else
+    log "WARNING: mace_env not found, trying to create..."
+    conda create -y -n mace_env python=3.10
+    conda activate mace_env
+    pip install mace-torch numpy matplotlib ase scipy MDAnalysis
+    log "✓ Created and activated mace_env"
+fi
+
 # Configuration
 TEMPS=(400 550 700 850 1000)
 STEPS=100000  # 50 ps with 0.5 fs timestep
-MACE_MODEL="../mace_finetune_results/latest/MACE_models/finetuned_MACE_compiled.model"
+MACE_MODEL="../mace_results/latest/MACE_models/finetuned_MACE_compiled.model"
 STRUCTURE="../optimized_structure.cif"  # Input structure with protons
 NCORES=4  # Number of cores for MPI
 USE_GPU=true  # Enable GPU acceleration
+
+# Script directory (where this script is located)
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
 
 # Model preparation flag
 PREPARE_MODEL=true  # Set to false if model is already converted
@@ -42,29 +62,24 @@ if [ ! -f "$STRUCTURE" ]; then
     exit 1
 fi
 
-# Use TSUBAME temporary directory for better I/O performance
-WORK_DIR=$T4TMPDIR/mace_lammps_$(date +%Y%m%d_%H%M%S)
+# Create output directory in home
+OUTPUT_DIR="$HOME/mace_lammps_results/$(date +%Y%m%d_%H%M%S)"
+mkdir -p $OUTPUT_DIR
+log "Output directory: $OUTPUT_DIR"
+log "Script directory: $SCRIPT_DIR"
+
+# Create a working directory for the simulations
+WORK_DIR=$OUTPUT_DIR/work
 mkdir -p $WORK_DIR
 cd $WORK_DIR
-
-# Copy necessary files to temporary directory
-cp $HOME/Documents/proton_nnp_benchmark/model/mace/mace_lammps/*.py .
-cp $HOME/Documents/proton_nnp_benchmark/model/mace/mace_lammps/mace_md.in .
-
-# Create main output directory
-OUTPUT_DIR="lammps_results_$(date +%Y%m%d_%H%M%S)"
-mkdir -p $OUTPUT_DIR
-log "Working directory: $WORK_DIR"
-log "Output directory: $OUTPUT_DIR"
 
 # Prepare MACE model for LAMMPS
 if [ "$PREPARE_MODEL" = true ]; then
     log "Converting MACE model to LAMMPS format..."
     cp $MACE_MODEL .
     
-    # Run the official create_lammps_model.py
-    # Note: The official script automatically generates output filename
-    python create_lammps_model.py $(basename $MACE_MODEL)
+    # Run the official create_lammps_model.py from the script directory
+    python $SCRIPT_DIR/create_lammps_model.py $(basename $MACE_MODEL)
     if [ $? -ne 0 ]; then
         log "ERROR: Model conversion failed"
         exit 1
@@ -95,7 +110,7 @@ fi
 # Convert structure to LAMMPS format
 log "Converting structure to LAMMPS format..."
 cp $STRUCTURE .
-python convert_to_lammps.py $(basename $STRUCTURE) -o $OUTPUT_DIR/bzy.data
+python $SCRIPT_DIR/convert_to_lammps.py $(basename $STRUCTURE) -o bzy.data
 
 # Run MD at each temperature
 for TEMP in ${TEMPS[@]}; do
@@ -114,7 +129,7 @@ for TEMP in ${TEMPS[@]}; do
     cp ../mace_model-lammps.pt .
     
     # Create LAMMPS input from template
-    cat ../../mace_md.in | sed "s/TEMP_REPLACE/${TEMP}/g" | sed "s/STEPS_REPLACE/${STEPS}/g" > md_${TEMP}K.in
+    cat $SCRIPT_DIR/mace_md.in | sed "s/TEMP_REPLACE/${TEMP}/g" | sed "s/STEPS_REPLACE/${STEPS}/g" > md_${TEMP}K.in
     
     # Run LAMMPS with appropriate options
     log "Starting LAMMPS for ${TEMP}K..."
@@ -177,10 +192,6 @@ echo "Output copied to: $HOME/mace_lammps_results/" >> $OUTPUT_DIR/summary.txt
 
 log "Summary saved to $OUTPUT_DIR/summary.txt"
 
-# Copy results back to home directory
-FINAL_DIR=$HOME/mace_lammps_results/$(date +%Y%m%d_%H%M%S)
-mkdir -p $FINAL_DIR
-cp -rp $OUTPUT_DIR/* $FINAL_DIR/
-log "Results copied to: $FINAL_DIR"
-
+log ""
 log "All simulations completed!"
+log "Results are in: $OUTPUT_DIR"
