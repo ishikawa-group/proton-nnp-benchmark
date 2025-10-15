@@ -1,0 +1,25 @@
+Percolation Network Analysis Summary
+==================================================
+
+Temperature: 850 K
+Total oxygen sites: 192
+Visited sites: 60 (31.2%)
+
+Network Properties:
+  Connected components: 1
+  Largest component: 60 sites
+  Is percolating: True
+  Spanning dimensions: 2/3
+  Spanning axes: X, Z
+
+Bottleneck Sites:
+  Critical sites (articulation points): 1
+  Site indices: [297]
+
+Path Statistics:
+  Number of effective paths: 8
+  Mean path length: 15.92 Å
+  Path length range: 5.57 - 32.87 Å
+  Mean tortuosity: 2.20
+  Tortuosity range: 0.93 - 3.93
+  Median tortuosity: 2.22

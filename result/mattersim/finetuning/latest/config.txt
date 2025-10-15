@@ -1,0 +1,19 @@
+MatterSim Training Configuration
+===============================
+Timestamp: 20251001_103307
+Output directory: ./mattersim_results/20251001_103307
+Train data: ./data/train.xyz
+Validation data: ./data/valid.xyz
+Test data: ./data/test.xyz
+Model path: mattersim-v1.0.0-5m
+Batch size: 32
+Learning rate: 1e-5
+Step size: 30
+Epochs: 200
+Checkpoint interval: 15
+Force loss ratio: 30.0
+Stress loss ratio: 0.1
+Early stop patience: 10
+Re-normalize: Enabled
+Trainable scale: Enabled
+Trainable shift: Enabled

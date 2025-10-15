@@ -1,0 +1,15 @@
+Microscopic Transport Analysis Summary (PBC Corrected)
+Temperature: 1000 K
+Total simulation time: 550.05 ps
+Number of protons: 8
+
+Hop Statistics:
+  Total hops: 31
+  Hop rate: 0.0070 hops/ps/proton
+  Mean hop distance: 2.522 ± 0.101 Å
+  Mean O-H-O angle: 149.9 ± 5.8°
+  Mean waiting time: 82.893 ps
+
+MSD Regime Analysis (PBC Corrected):
+  subdiffusive: α = 0.602 (expected: 0.5)
+  diffusive: α = 0.785 (expected: 1.0)
