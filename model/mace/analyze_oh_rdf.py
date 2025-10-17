@@ -20,7 +20,7 @@ from scipy.signal import find_peaks
 
 
 def parse_arguments():
-    parser = argparse.ArgumentParser(description='O-H RDF analysis for MACE trajectories')
+    parser = argparse.ArgumentParser(description='O-H RDF analysis for mace trajectories')
     parser.add_argument('--traj_dir', required=True, help='Directory containing trajectories')
     parser.add_argument('--pattern', default='md_*K.traj', help='File pattern')
     parser.add_argument('--output_dir', default='./oh_rdf_analysis', help='Output directory')
@@ -304,7 +304,7 @@ def save_results(all_results, output_dir):
 
 def main():
     args = parse_arguments()
-
+    
     print("MACE O-H RDF Analysis")
     print("Focus on O-H interactions for proton transport studies")
     print("=" * 60)
