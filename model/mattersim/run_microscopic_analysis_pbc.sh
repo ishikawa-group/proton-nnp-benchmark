@@ -1,7 +1,7 @@
 #!/bin/bash
 #$ -cwd
 #$ -l gpu_1=1
-#$ -l h_rt=02:00:00
+#$ -l h_rt=24:00:00
 #$ -N mattersim_microscopic
 #$ -j y
 #$ -o mattersim_microscopic.log
