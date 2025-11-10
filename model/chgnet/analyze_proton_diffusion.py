@@ -131,7 +131,10 @@ def analyze_trajectory(traj_file, args, temp_dir):
     
     # Load trajectory
     universe = mda.Universe(xyz_file)
+    # Set the correct time step to avoid MDAnalysis warning
+    universe.trajectory.dt = args.time_step
     print(f"  Loaded {len(universe.trajectory)} frames, {len(universe.atoms)} atoms")
+    print(f"  Set time step to {args.time_step} ps")
     
     # Select protons
     protons = select_protons(universe, args.proton_selection)
