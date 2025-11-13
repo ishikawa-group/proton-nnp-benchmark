@@ -29,7 +29,7 @@ pip install --quiet numpy matplotlib ase scipy mdanalysis tidynamics
 # CONFIGURATION
 # =============================================
 
-RESULTS_DIR="./mace_md_results/latest"
+RESULTS_DIR="./result/mace/md/latest"
 START_FRACTION=0.1          # Skip first 10% of trajectory for equilibration
 MSD_TYPE="xyz"              # 3D diffusion analysis
 USE_FFT=true                # Use FFT acceleration
@@ -92,7 +92,7 @@ if [ -f "$PROTON_INDICES_FILE" ]; then
     PROTON_INDICES=$(cat ${PROTON_INDICES_FILE})
     log "Found proton indices: ${PROTON_INDICES}"
     
-    python analyze_proton_diffusion.py \
+    python ../../analysis/analyze_proton_diffusion.py \
         --traj_dir "${TRAJ_DIR}" \
         --pattern "${TRAJ_PATTERN}" \
         --start_fraction ${START_FRACTION} \
@@ -107,7 +107,7 @@ if [ -f "$PROTON_INDICES_FILE" ]; then
 else
     log "Using default proton selection: ${PROTON_SELECTION}"
     
-    python analyze_proton_diffusion.py \
+    python ../../analysis/analyze_proton_diffusion.py \
         --traj_dir "${TRAJ_DIR}" \
         --pattern "${TRAJ_PATTERN}" \
         --start_fraction ${START_FRACTION} \
@@ -163,7 +163,7 @@ else
     log "========================================="
     
     # Simple fallback with mass-based selection
-    python analyze_proton_diffusion.py \
+    python ../../analysis/analyze_proton_diffusion.py \
         --traj_dir "${TRAJ_DIR}" \
         --pattern "${TRAJ_PATTERN}" \
         --start_fraction ${START_FRACTION} \

@@ -7,7 +7,7 @@ import logging
 from pathlib import Path
 
 # Import logging utility
-from utils import setup_logging
+from ..common.utils import setup_logging
 
 # Suppress warnings
 warnings.filterwarnings("ignore")

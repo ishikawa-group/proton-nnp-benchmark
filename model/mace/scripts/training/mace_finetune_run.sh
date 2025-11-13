@@ -42,7 +42,7 @@ log "Set OMP_NUM_THREADS=${OMP_NUM_THREADS}"
 TRAIN_FILE="./data/train.xyz"
 TEST_FILE="./data/test.xyz"
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
-OUTPUT_DIR="./mace_results/${TIMESTAMP}"
+OUTPUT_DIR="./result/mace/finetune/${TIMESTAMP}"
 FOUNDATION_MODEL="mace_pretrain_model/mace-mpa-0-medium.model"
 BATCH_SIZE=32
 EPOCHS=200
@@ -58,7 +58,7 @@ mkdir -p ${OUTPUT_DIR}
 
 # Run finetuning
 log "Starting MACE finetuning..."
-python mace_finetune.py \
+python ../../finetune/mace_finetune.py \
     --train-file ${TRAIN_FILE} \
     --test-file ${TEST_FILE} \
     --valid-fraction ${VALID_FRACTION} \
@@ -84,14 +84,14 @@ fi
 
 # Run evaluation
 log "Evaluating model ${MODEL_PATH}"
-python mace_evaluate.py \
+python ../../finetune/mace_evaluate.py \
     --model-path ${MODEL_PATH} \
     --test-file ${TEST_FILE} \
     --output-dir ${OUTPUT_DIR} \
     --device ${DEVICE}
 
 # Create a symlink to the latest run for easy access
-LATEST_LINK="./mace_results/latest"
+LATEST_LINK="./result/mace/finetune/latest"
 log "Creating symlink to latest run at ${LATEST_LINK}"
 rm -f ${LATEST_LINK}
 ln -s ${TIMESTAMP} ${LATEST_LINK}

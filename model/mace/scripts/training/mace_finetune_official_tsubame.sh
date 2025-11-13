@@ -49,7 +49,7 @@ log "Set OMP_NUM_THREADS=${OMP_NUM_THREADS}"
 TRAIN_FILE="./data/train.xyz"
 TEST_FILE="./data/test.xyz"
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
-OUTPUT_DIR="./mace_finetune_results/${TIMESTAMP}"
+OUTPUT_DIR="./result/mace/finetune_official/${TIMESTAMP}"
 CHECKPOINT_DIR="${OUTPUT_DIR}/checkpoints"
 RESULTS_DIR="${OUTPUT_DIR}/results"
 LOG_DIR="${OUTPUT_DIR}/logs"
@@ -162,7 +162,7 @@ else
 fi
 
 # Create a symlink to the latest run
-LATEST_LINK="./mace_finetune_results/latest"
+LATEST_LINK="./result/mace/finetune_official/latest"
 log "Creating symlink to latest run..."
 rm -f ${LATEST_LINK}
 ln -s ${TIMESTAMP} ${LATEST_LINK}

@@ -10,7 +10,7 @@ from mace.calculators import MACECalculator
 from sklearn.metrics import mean_absolute_error, r2_score
 
 # Import logging utility
-from utils import setup_logging
+from ..common.utils import setup_logging
 
 
 def parse_args():
