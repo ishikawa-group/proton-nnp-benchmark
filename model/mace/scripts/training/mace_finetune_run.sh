@@ -39,11 +39,11 @@ export OMP_NUM_THREADS=24
 log "Set OMP_NUM_THREADS=${OMP_NUM_THREADS}"
 
 # Configuration parameters
-TRAIN_FILE="./data/train.xyz"
-TEST_FILE="./data/test.xyz"
+TRAIN_FILE="../../data/train.xyz"
+TEST_FILE="../../data/test.xyz"
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
 OUTPUT_DIR="./result/mace/finetune/${TIMESTAMP}"
-FOUNDATION_MODEL="mace_pretrain_model/mace-mpa-0-medium.model"
+FOUNDATION_MODEL="../../mace_pretrain_model/mace-mpa-0-medium.model"
 BATCH_SIZE=32
 EPOCHS=200
 LEARNING_RATE=0.001
@@ -98,3 +98,11 @@ ln -s ${TIMESTAMP} ${LATEST_LINK}
 
 log "Job completed successfully!"
 log "Results are available in: ${OUTPUT_DIR}"
+
+# Clean up conda environment
+log ""
+log "Cleaning up conda environment..."
+conda deactivate
+conda remove -n ${CONDA_ENV_NAME} --all -y
+log "Conda environment ${CONDA_ENV_NAME} has been removed"
+
