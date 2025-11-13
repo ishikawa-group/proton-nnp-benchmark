@@ -23,12 +23,16 @@ CONDA_ENV_NAME="mace_env"
 if ! conda info --envs | grep -q ${CONDA_ENV_NAME}; then
     log "Creating conda environment..."
     conda create -y -n ${CONDA_ENV_NAME} python=3.10
-    conda activate ${CONDA_ENV_NAME}
-    pip install --upgrade pip
-    pip install mace-torch matplotlib numpy ase scikit-learn
-else
-    conda activate ${CONDA_ENV_NAME}
 fi
+
+# Activate environment
+log "Activating conda environment..."
+conda activate ${CONDA_ENV_NAME}
+
+# Always install/update packages to ensure mace_run_train is available
+log "Installing MACE and dependencies..."
+pip install --upgrade pip
+pip install --upgrade mace-torch matplotlib numpy ase scikit-learn
 
 # Set environment variables
 export OMP_NUM_THREADS=24
