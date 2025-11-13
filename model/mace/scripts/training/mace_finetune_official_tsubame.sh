@@ -41,13 +41,18 @@ export OMP_NUM_THREADS=24
 TRAIN_FILE="../../data/train.xyz"
 TEST_FILE="../../data/test.xyz"
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
-OUTPUT_DIR="./result/finetune_official/${TIMESTAMP}"
+
+# Use unified result directory structure
+BASE_RESULT_DIR="../../../result/mace"
+OUTPUT_DIR="${BASE_RESULT_DIR}/finetune/${TIMESTAMP}"
+MODEL_DIR="${OUTPUT_DIR}/model"
+LOGS_DIR="${OUTPUT_DIR}/logs"
+METRICS_DIR="${OUTPUT_DIR}/metrics"
+PLOTS_DIR="${OUTPUT_DIR}/plots"
 CHECKPOINT_DIR="${OUTPUT_DIR}/checkpoints"
-RESULTS_DIR="${OUTPUT_DIR}/results"
-LOG_DIR="${OUTPUT_DIR}/logs"
 
 # Create directories
-mkdir -p ${CHECKPOINT_DIR} ${RESULTS_DIR} ${LOG_DIR}
+mkdir -p ${MODEL_DIR} ${LOGS_DIR} ${METRICS_DIR} ${PLOTS_DIR} ${CHECKPOINT_DIR}
 
 # Run MACE training
 log "Starting MACE finetuning..."
@@ -75,49 +80,53 @@ mace_run_train \
     --seed=123 \
     --plot_frequency=10 \
     --checkpoints_dir="${CHECKPOINT_DIR}" \
-    --results_dir="${RESULTS_DIR}" \
-    --log_dir="${LOG_DIR}" \
+    --results_dir="${OUTPUT_DIR}" \
+    --log_dir="${OUTPUT_DIR}" \
     --model_dir="${OUTPUT_DIR}" \
-    2>&1 | tee ${OUTPUT_DIR}/training.log
+    2>&1 | tee ${LOGS_DIR}/training.log
 
 if [ $? -ne 0 ]; then
     log "Training failed"
     exit 1
 fi
 
-# Find and evaluate model
+# Find and organize model
 MODEL_PATH=$(find ${OUTPUT_DIR} -name "*.model" -type f | head -1)
 if [ -n "${MODEL_PATH}" ]; then
-    log "Evaluating model..."
-    PLOTS_DIR="${RESULTS_DIR}/plots"
-    mkdir -p ${PLOTS_DIR}
+    # Move model to dedicated directory
+    mv "${MODEL_PATH}" "${MODEL_DIR}/MACE_finetuned.model"
+    MODEL_PATH="${MODEL_DIR}/MACE_finetuned.model"
+    log "Model saved to: ${MODEL_PATH}"
     
     # Run official MACE evaluation
+    log "Running MACE evaluation..."
     mace_eval_configs \
         --configs="${TEST_FILE}" \
         --model="${MODEL_PATH}" \
-        --output="${RESULTS_DIR}/test_predictions.xyz" \
-        2>&1 | tee ${OUTPUT_DIR}/evaluation.log
+        --output="${METRICS_DIR}/test_predictions.xyz" \
+        2>&1 | tee ${LOGS_DIR}/evaluation.log
     
-    # Run visualization scripts
+    # Run visualization scripts with proper output directories
+    log "Generating evaluation plots..."
     python ../../analysis/plot_evaluate.py \
         --model-path "${MODEL_PATH}" \
         --test-file "${TEST_FILE}" \
-        --output-dir "${RESULTS_DIR}" \
+        --output-dir "${OUTPUT_DIR}" \
         --device cuda \
-        2>&1 | tee -a ${OUTPUT_DIR}/evaluation.log
+        2>&1 | tee -a ${LOGS_DIR}/evaluation.log
     
+    log "Generating training curves..."
     python ../../analysis/plot_training_loss.py \
-        --log-file "${OUTPUT_DIR}/training.log" \
+        --log-file "${LOGS_DIR}/training.log" \
         --output-dir "${PLOTS_DIR}" \
-        2>&1 | tee -a ${OUTPUT_DIR}/evaluation.log
+        2>&1 | tee -a ${LOGS_DIR}/evaluation.log
 else
     log "Error: Model not found"
     exit 1
 fi
 
-# Create symlink
-LATEST_LINK="./result/finetune_official/latest"
+# Create symlink in result/mace/finetune/
+LATEST_LINK="${BASE_RESULT_DIR}/finetune/latest"
 rm -f ${LATEST_LINK}
 ln -s ${TIMESTAMP} ${LATEST_LINK}
 
