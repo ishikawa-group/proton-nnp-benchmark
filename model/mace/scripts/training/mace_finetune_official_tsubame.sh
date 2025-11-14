@@ -43,7 +43,7 @@ TEST_FILE="../../data/test.xyz"
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
 
 # Use unified result directory structure
-BASE_RESULT_DIR="../../../result/mace"
+BASE_RESULT_DIR="../../../../result/mace"
 OUTPUT_DIR="${BASE_RESULT_DIR}/finetune/${TIMESTAMP}"
 MODEL_DIR="${OUTPUT_DIR}/model"
 LOGS_DIR="${OUTPUT_DIR}/logs"
