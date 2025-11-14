@@ -31,7 +31,7 @@ conda activate ${CONDA_ENV_NAME} || {
 export OMP_NUM_THREADS=8
 
 # =============================================
-# Core Configuration
+# Configuration
 # =============================================
 
 # Basic parameters
@@ -42,7 +42,6 @@ TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
 BASE_RESULT_DIR="../../../../result/mace"
 OUTPUT_DIR="${BASE_RESULT_DIR}/md/${TIMESTAMP}"
 TRAJ_DIR="${OUTPUT_DIR}/trajectories"
-DEVICE="cuda"
 
 # MD parameters
 TIME_STEPS=20000
@@ -79,12 +78,9 @@ python ../../md/mace_md.py \
     --time ${TIME_STEPS} \
     --time_step ${TIME_STEP} \
     --save_interval ${SAVE_INTERVAL} \
-    --n_protons 0 \
-    --opt_method FIRE \
     --opt_steps 200 \
     --opt_fmax 0.1 \
     --output_dir ${OUTPUT_DIR} \
-    --device ${DEVICE} \
     2>&1 | tee ${OUTPUT_DIR}/md_simulation.log
 
 if [ $? -ne 0 ]; then

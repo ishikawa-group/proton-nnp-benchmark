@@ -15,7 +15,7 @@ def extract_temperature(filename):
     return int(match.group(1)) if match else None
 
 
-def analyze_trajectory(traj_file, timestep_fs=0.5):
+def analyze_trajectory(traj_file, timestep_fs=0.5, output_dir=None):
     """Analyze single trajectory: load → MSD → diffusion coefficient."""
     temperature = extract_temperature(traj_file)
     if not temperature:
@@ -75,7 +75,13 @@ def analyze_trajectory(traj_file, timestep_fs=0.5):
     plt.title(f'{temperature}K: D = {D:.2e} cm²/s (R² = {r_squared:.3f})')
     plt.grid(True, alpha=0.3)
     plt.legend()
-    plt.savefig(f'msd_{temperature}K.png', dpi=300, bbox_inches='tight')
+    
+    # Save to output directory if provided, otherwise current directory
+    output_path = f'msd_{temperature}K.png'
+    if output_dir and os.path.exists(os.path.dirname(output_dir)):
+        output_path = os.path.join(output_dir, f'msd_{temperature}K.png')
+    
+    plt.savefig(output_path, dpi=300, bbox_inches='tight')
     plt.close()
     
     # Cleanup temp file
@@ -85,7 +91,7 @@ def analyze_trajectory(traj_file, timestep_fs=0.5):
     return temperature, D, r_squared
 
 
-def plot_arrhenius(results):
+def plot_arrhenius(results, output_dir=None):
     """Create simple Arrhenius plot."""
     if len(results) < 2:
         print("Need at least 2 temperatures for Arrhenius plot")
@@ -122,8 +128,24 @@ def plot_arrhenius(results):
     plt.title('Arrhenius Plot')
     plt.legend()
     plt.grid(True, alpha=0.3)
-    plt.savefig('arrhenius.png', dpi=300, bbox_inches='tight')
+    
+    # Save plot
+    output_path = 'arrhenius_plot.png'
+    if output_dir and os.path.exists(os.path.dirname(output_dir)):
+        output_path = os.path.join(output_dir, 'arrhenius_plot.png')
+    
+    plt.savefig(output_path, dpi=300, bbox_inches='tight')
     plt.close()
+    
+    # Save parameters
+    param_path = 'arrhenius_parameters.txt'
+    if output_dir and os.path.exists(os.path.dirname(output_dir)):
+        param_path = os.path.join(output_dir, 'arrhenius_parameters.txt')
+        
+    with open(param_path, 'w') as f:
+        f.write(f"Activation energy: {Ea:.4f} eV\n")
+        f.write(f"Pre-exponential factor: {D0:.6e} cm²/s\n")
+        f.write(f"Temperature range: {temperatures.min()}-{temperatures.max()} K\n")
 
 
 def parse_args():
@@ -152,6 +174,10 @@ def main():
     print("MACE Proton Diffusion Analysis")
     print("=" * 40)
     
+    # Create output directory for analysis results
+    output_dir = os.path.join(args.traj_dir, 'diffusion_analysis', 'data') if args.traj_dir != '.' else 'diffusion_analysis/data'
+    os.makedirs(output_dir, exist_ok=True)
+    
     # Find trajectory files
     if args.traj_dir != ".":
         traj_pattern = os.path.join(args.traj_dir, args.pattern)
@@ -178,7 +204,7 @@ def main():
     results = []
     for traj_file in sorted(traj_files):
         try:
-            result = analyze_trajectory(traj_file, args.time_step)
+            result = analyze_trajectory(traj_file, args.time_step, output_dir)
             if result:
                 results.append(result)
         except Exception as e:
@@ -198,13 +224,17 @@ def main():
         print(f"{temp:4d}     {D:.3e}  {r2:.3f}")
     
     # Save results
-    with open('results.txt', 'w') as f:
+    results_path = 'diffusion_results.txt'
+    if output_dir and os.path.exists(os.path.dirname(output_dir)):
+        results_path = os.path.join(output_dir, 'diffusion_results.txt')
+        
+    with open(results_path, 'w') as f:
         f.write("# Temp(K) D(cm²/s) R²\n")
         for temp, D, r2 in results:
             f.write(f"{temp} {D:.6e} {r2:.4f}\n")
     
     # Arrhenius plot
-    plot_arrhenius(results)
+    plot_arrhenius(results, output_dir)
     
     print(f"\nDone! Generated {len(results)} MSD plots + arrhenius.png")
 

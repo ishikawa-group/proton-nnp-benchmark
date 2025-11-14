@@ -1,9 +1,4 @@
 #!/usr/bin/env python3
-"""
-MACE Training Visualization Script
-Generates loss curves from training.log
-"""
-
 import os
 import re
 import numpy as np
