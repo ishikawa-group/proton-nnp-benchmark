@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
+
 import os
 import sys
+import re
 import argparse
 import numpy as np
 import matplotlib.pyplot as plt
@@ -30,15 +32,69 @@ def parse_args():
     return parser.parse_args()
 
 
+def extract_extxyz_data(file_path, logger):
+    """Extract energy and forces from extended XYZ file"""
+    energies = []
+    all_forces = []
+    
+    logger.info(f"Parsing extended XYZ file: {file_path}")
+    
+    with open(file_path, 'r') as f:
+        lines = f.readlines()
+    
+    i = 0
+    while i < len(lines):
+        # Read number of atoms
+        n_atoms = int(lines[i].strip())
+        
+        # Parse comment line for energy
+        comment = lines[i+1].strip()
+        energy_match = re.search(r'energy=(-?\d+\.?\d*(?:[eE][+-]?\d+)?)', comment)
+        if energy_match:
+            energies.append(float(energy_match.group(1)))
+        else:
+            energies.append(None)
+        
+        # Read atomic data and extract forces
+        forces = []
+        for j in range(i+2, i+2+n_atoms):
+            parts = lines[j].strip().split()
+            # Assume format: element x y z fx fy fz
+            if len(parts) >= 7:
+                fx, fy, fz = float(parts[4]), float(parts[5]), float(parts[6])
+                forces.append([fx, fy, fz])
+        
+        if len(forces) == n_atoms:
+            all_forces.append(np.array(forces))
+        else:
+            all_forces.append(None)
+        
+        i += n_atoms + 2
+    
+    logger.info(f"Extracted {len(energies)} structures from XYZ file")
+    return energies, all_forces
+
+
 def evaluate_model(test_file, model_path, device, logger):
     """
     Evaluate the MACE model on test data
     
     Returns: dict with predictions and metrics
     """
-    logger.info(f"Loading test data from {test_file}")
+    # First extract reference data from extended XYZ
+    energies_ref, forces_ref = extract_extxyz_data(test_file, logger)
+    
+    # Load structures with ASE
+    logger.info(f"Loading structures with ASE")
     test_data = read(test_file, ":")
     logger.info(f"Loaded {len(test_data)} structures")
+    
+    # Attach reference values to atoms objects
+    for i, atoms in enumerate(test_data):
+        if i < len(energies_ref) and energies_ref[i] is not None:
+            atoms.info['energy'] = energies_ref[i]
+        if i < len(forces_ref) and forces_ref[i] is not None:
+            atoms.arrays['forces'] = forces_ref[i]
     
     # Load model
     logger.info(f"Loading MACE model from {model_path}")
@@ -46,13 +102,15 @@ def evaluate_model(test_file, model_path, device, logger):
     
     # Collect predictions
     energies_pred = []
-    energies_ref = []
+    energies_ref_valid = []
     forces_pred_list = []
     forces_ref_list = []
     
     logger.info("Running model evaluation...")
+    valid_count = 0
+    
     for i, atoms in enumerate(test_data):
-        # Get reference values from ASE atoms object
+        # Get reference values
         energy_ref = atoms.info.get("energy", None)
         forces_ref = atoms.arrays.get("forces", None)
         
@@ -65,9 +123,15 @@ def evaluate_model(test_file, model_path, device, logger):
         forces_pred = atoms.get_forces()
         
         energies_pred.append(energy_pred)
-        energies_ref.append(energy_ref)
+        energies_ref_valid.append(energy_ref)
         forces_pred_list.append(forces_pred)
         forces_ref_list.append(forces_ref)
+        valid_count += 1
+        
+        if valid_count % 100 == 0:
+            logger.info(f"Processed {valid_count} valid structures...")
+    
+    logger.info(f"Total valid structures: {valid_count}/{len(test_data)}")
     
     if not energies_pred:
         logger.error("No valid data found for evaluation")
@@ -75,7 +139,7 @@ def evaluate_model(test_file, model_path, device, logger):
         
     # Convert to arrays
     energies_pred = np.array(energies_pred)
-    energies_ref = np.array(energies_ref)
+    energies_ref = np.array(energies_ref_valid)
     forces_pred_all = np.concatenate(forces_pred_list, axis=0)
     forces_ref_all = np.concatenate(forces_ref_list, axis=0)
     
