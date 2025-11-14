@@ -15,8 +15,9 @@ from ase.io.trajectory import Trajectory
 # Import the MACE calculator
 from mace.calculators import MACECalculator
 
-# Import logging utility
-from utils import setup_logging
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from common.utils import setup_logging
+
 
 
 def create_directories(output_dir):

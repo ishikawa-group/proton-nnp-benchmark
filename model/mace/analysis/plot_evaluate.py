@@ -12,7 +12,6 @@ from ase.io import read
 from mace.calculators import MACECalculator
 from sklearn.metrics import r2_score
 
-# Fix import path for direct script execution
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from common.utils import setup_logging
 
