@@ -45,7 +45,7 @@ TRAJ_DIR="${OUTPUT_DIR}/trajectories"
 DEVICE="cuda"
 
 # MD parameters
-TIME_STEPS=1000
+TIME_STEPS=20000
 TIME_STEP=0.5
 SAVE_INTERVAL=100
 TEMP_RANGE="500,750,1000,1250"
@@ -111,13 +111,7 @@ mkdir -p ${ANALYSIS_DIR}
 python ../../analysis/analyze_proton_diffusion.py \
     --traj_dir "${OUTPUT_DIR}/trajectories" \
     --pattern "md_*K.xyz" \
-    --proton_selection "name H" \
-    --start_fraction 0.1 \
-    --msd_type xyz \
     --time_step ${TIME_STEP} \
-    --fit_range "0.3,0.8" \
-    --use_fft \
-    --output_dir "${ANALYSIS_DIR}" \
     2>&1 | tee ${OUTPUT_DIR}/diffusion_analysis.log
 
 if [ $? -eq 0 ]; then
