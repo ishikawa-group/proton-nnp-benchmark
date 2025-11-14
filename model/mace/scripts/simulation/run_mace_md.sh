@@ -46,7 +46,7 @@ DEVICE="cuda"
 
 # MD parameters
 TIME_STEPS=1000
-TIME_STEP=0.0005
+TIME_STEP=0.5
 SAVE_INTERVAL=100
 TEMP_RANGE="500,750,1000,1250"
 
@@ -135,14 +135,14 @@ fi
 # Generate Summary
 # =============================================
 
-TOTAL_TIME_PS=$(echo "${TIME_STEPS} * ${TIME_STEP} / 1000" | bc)
+TOTAL_TIME_FS=$(echo "${TIME_STEPS} * ${TIME_STEP}" | bc)
 
 echo "MACE MD Simulation Results" > "${OUTPUT_DIR}/summary.txt"
 echo "=========================" >> "${OUTPUT_DIR}/summary.txt"
 echo "Date: $(date)" >> "${OUTPUT_DIR}/summary.txt"
 echo "Model: ${MODEL_PATH}" >> "${OUTPUT_DIR}/summary.txt"
 echo "Temperature range: ${TEMP_RANGE} K" >> "${OUTPUT_DIR}/summary.txt"
-echo "Total simulation time: ${TOTAL_TIME_PS} fs" >> "${OUTPUT_DIR}/summary.txt"
+echo "Total simulation time: ${TOTAL_TIME_FS} fs" >> "${OUTPUT_DIR}/summary.txt"
 echo "" >> "${OUTPUT_DIR}/summary.txt"
 
 # Extract activation energy if available
