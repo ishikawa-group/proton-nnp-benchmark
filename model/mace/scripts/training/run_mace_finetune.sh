@@ -1,6 +1,6 @@
 #!/bin/bash
 #$ -cwd
-#$ -l node_q=1
+#$ -l gpu_1=1
 #$ -l h_rt=24:00:00
 #$ -N mace_finetune
 #$ -j y
@@ -35,7 +35,7 @@ pip install --upgrade pip
 pip install --upgrade mace-torch matplotlib numpy ase scikit-learn
 
 # Set environment variables
-export OMP_NUM_THREADS=24
+export OMP_NUM_THREADS=8
 
 # Configuration
 TRAIN_FILE="../../data/train.xyz"
