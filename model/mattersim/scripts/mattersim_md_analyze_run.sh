@@ -243,10 +243,10 @@ fi
 
 # Determine trajectory pattern based on temperature mode
 if [ "${TEMP_MODE}" = "single" ]; then
-    TRAJ_PATTERN="md_${SINGLE_TEMP}K.xyz"  # 使用 XYZ 格式
+    TRAJ_PATTERN="md_${SINGLE_TEMP}K.xyz"  
     log "Using trajectory pattern: ${TRAJ_PATTERN}"
 else
-    TRAJ_PATTERN="md_*K.xyz"  # 使用 XYZ 格式
+    TRAJ_PATTERN="md_*K.xyz" 
     log "Using trajectory pattern: ${TRAJ_PATTERN}"
 fi
 
