@@ -35,7 +35,7 @@ export OMP_NUM_THREADS=96
 # =============================================
 
 # Basic parameters
-STRUCTURE_FILE="../../../../data/strcture/bzy.cif"
+STRUCTURE_FILE="../../../../data/structure/bzy.cif"
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
 
 # Use unified result directory structure
