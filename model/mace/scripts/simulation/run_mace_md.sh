@@ -35,7 +35,7 @@ export OMP_NUM_THREADS=96
 # =============================================
 
 # Basic parameters
-STRUCTURE_FILE="../../../../data/strcture/bzy.xyz"
+STRUCTURE_FILE="../../../../data/strcture/bzy.cif"
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
 
 # Use unified result directory structure
@@ -142,7 +142,7 @@ echo "=========================" >> "${OUTPUT_DIR}/summary.txt"
 echo "Date: $(date)" >> "${OUTPUT_DIR}/summary.txt"
 echo "Model: ${MODEL_PATH}" >> "${OUTPUT_DIR}/summary.txt"
 echo "Temperature range: ${TEMP_RANGE} K" >> "${OUTPUT_DIR}/summary.txt"
-echo "Total simulation time: ${TOTAL_TIME_PS} ps" >> "${OUTPUT_DIR}/summary.txt"
+echo "Total simulation time: ${TOTAL_TIME_PS} fs" >> "${OUTPUT_DIR}/summary.txt"
 echo "" >> "${OUTPUT_DIR}/summary.txt"
 
 # Extract activation energy if available
