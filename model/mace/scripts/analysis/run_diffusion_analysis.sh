@@ -82,7 +82,7 @@ if [ $? -eq 0 ]; then
     log "Analysis completed successfully"
     
     # Show diffusion coefficients if available
-    RESULTS_FILE="${ANALYSIS_DIR}/diffusion_analysis/data/diffusion_results.txt"
+    RESULTS_FILE="${TRAJ_DIR}/diffusion_analysis/data/diffusion_results.txt"
     if [ -f "${RESULTS_FILE}" ]; then
         log ""
         log "Diffusion Coefficients:"
@@ -96,7 +96,7 @@ if [ $? -eq 0 ]; then
     fi
     
     # Show activation energy if available
-    ARRHENIUS_FILE="${ANALYSIS_DIR}/diffusion_analysis/data/arrhenius_parameters.txt"
+    ARRHENIUS_FILE="${TRAJ_DIR}/diffusion_analysis/data/arrhenius_parameters.txt"
     if [ -f "${ARRHENIUS_FILE}" ] && grep -q "Activation energy" "${ARRHENIUS_FILE}"; then
         ea_line=$(grep "Activation energy" "${ARRHENIUS_FILE}")
         log "  ${ea_line}"
@@ -107,10 +107,10 @@ else
 fi
 
 log ""
-log "Full results saved in: ${ANALYSIS_DIR}/"
+log "Full results saved in: ${TRAJ_DIR}/diffusion_analysis/"
 log "  - Analysis log: ${ANALYSIS_DIR}/diffusion_analysis.log"
-log "  - MSD plots: ${ANALYSIS_DIR}/diffusion_analysis/data/"
-log "  - Diffusion data: ${ANALYSIS_DIR}/diffusion_analysis/data/"
+log "  - MSD plots: ${TRAJ_DIR}/diffusion_analysis/data/"
+log "  - Diffusion data: ${TRAJ_DIR}/diffusion_analysis/data/"
 
 log ""
 log "========================================="
