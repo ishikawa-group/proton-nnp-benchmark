@@ -71,7 +71,7 @@ log "Running Diffusion Analysis"
 log "========================================="
 
 # Run analysis using simplified script
-python ../../analysis/diffusion_analysis.py \
+python ../../analysis/analyze_proton_diffusion.py \
     --traj_dir "${TRAJ_DIR}" \
     --pattern "${TRAJ_PATTERN}" \
     --time_step ${TIME_STEP} \
