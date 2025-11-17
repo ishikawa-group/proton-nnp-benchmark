@@ -47,13 +47,10 @@ if [ ! -d "${TRAJ_DIR}" ]; then
 fi
 
 # Run O-H RDF analysis
-cd "${TRAJ_DIR}"
-python ../../../../../model/mace/analysis/analyze_oh_rdf.py save
-cd - > /dev/null
-
-# Move results to analysis directory if any were generated
-mv "${TRAJ_DIR}"/oh_rdf_*.png "${ANALYSIS_DIR}/" 2>/dev/null || true
-mv "${TRAJ_DIR}"/oh_rdf_*.txt "${ANALYSIS_DIR}/" 2>/dev/null || true
+python ../../analysis/analyze_oh_rdf.py \
+    --traj_dir "${TRAJ_DIR}" \
+    --output_dir "${ANALYSIS_DIR}" \
+    --save
 
 log "O-H RDF analysis complete. Results in: ${ANALYSIS_DIR}/"
 

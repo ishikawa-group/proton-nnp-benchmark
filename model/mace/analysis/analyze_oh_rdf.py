@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+"""
+O-H RDF analysis script with command line argument support.
+"""
+
 import numpy as np
 import matplotlib.pyplot as plt
 import MDAnalysis as mda
@@ -8,6 +12,7 @@ import sys
 import os
 import glob
 import re
+import argparse
 
 
 def extract_temperature(filename):
@@ -16,26 +21,25 @@ def extract_temperature(filename):
     return int(match.group(1)) if match else None
 
 
-def analyze_oh_rdf(traj_file, save_plots=False):
+def analyze_oh_rdf(traj_file, save_plots=False, output_dir='.'):
     """Analyze O-H RDF for a single trajectory."""
-    temperature = extract_temperature(traj_file)
-    print(f"\nAnalyzing {temperature}K: {os.path.basename(traj_file)}")
     
-    # Convert .traj to .xyz if needed
+    temperature = extract_temperature(traj_file)
+    if not temperature:
+        print(f"Cannot extract temperature from {traj_file}")
+        return None
+    
+    print(f"\nProcessing {temperature}K: {os.path.basename(traj_file)}")
+    
+    # Convert ASE trajectory to XYZ if needed
     if traj_file.endswith('.traj'):
         atoms_list = read(traj_file, index=':')
         xyz_file = f"temp_{temperature}K.xyz"
         write(xyz_file, atoms_list)
         traj_file = xyz_file
     
-    # Load with MDAnalysis
+    # Load trajectory
     u = mda.Universe(traj_file)
-    
-    # Set timestep
-    for ts in u.trajectory:
-        ts.dt = 0.5
-    
-    # Select atoms
     h_atoms = u.select_atoms('name H')
     o_atoms = u.select_atoms('name O')
     
@@ -48,7 +52,7 @@ def analyze_oh_rdf(traj_file, save_plots=False):
     r = rdf_analysis.bins
     g_r = rdf_analysis.rdf
     
-    # Find O-H peak (around 0.98 Å)
+    # Find O-H peak
     peak_region = (r > 0.8) & (r < 1.2)
     peak_idx = np.argmax(g_r[peak_region])
     peak_pos = r[peak_region][peak_idx]
@@ -56,68 +60,95 @@ def analyze_oh_rdf(traj_file, save_plots=False):
     
     print(f"  O-H peak: {peak_pos:.3f} Å, height: {peak_height:.1f}")
     
-    # Simple plot
-    if save_plots:
-        plt.figure(figsize=(6, 4))
-        plt.plot(r, g_r, 'b-', linewidth=2, label=f'{temperature}K')
-        plt.axvline(peak_pos, color='red', linestyle='--', alpha=0.7, 
-                   label=f'Peak: {peak_pos:.3f} Å')
-        plt.axvline(0.98, color='gray', linestyle=':', alpha=0.5, 
-                   label='Expected: 0.98 Å')
-        plt.xlabel('Distance (Å)')
-        plt.ylabel('g(r)')
-        plt.title(f'O-H RDF at {temperature}K')
-        plt.xlim(0.5, 2.0)
-        plt.grid(True, alpha=0.3)
-        plt.legend()
-        plt.savefig(f'oh_rdf_{temperature}K.png', dpi=300, bbox_inches='tight')
-        plt.close()
+    # Plot
+    plt.figure(figsize=(8, 6))
+    plt.plot(r, g_r, 'b-', linewidth=2)
+    plt.xlabel('Distance (Å)')
+    plt.ylabel('g(r)')
+    plt.title(f'O-H RDF at {temperature}K')
+    plt.grid(True, alpha=0.3)
+    plt.xlim(0, 3)
     
-    # Cleanup temp file
-    if os.path.exists(f"temp_{temperature}K.xyz"):
-        os.remove(f"temp_{temperature}K.xyz")
+    if save_plots:
+        output_file = os.path.join(output_dir, f'oh_rdf_{temperature}K.png')
+        plt.savefig(output_file, dpi=300, bbox_inches='tight')
+        plt.close()
+    else:
+        plt.show()
+    
+    # Clean up temp file
+    if f"temp_{temperature}K.xyz" in locals():
+        try:
+            os.remove(f"temp_{temperature}K.xyz")
+        except:
+            pass
     
     return temperature, peak_pos, peak_height, r, g_r
 
 
-def plot_all_temperatures(results, save=False):
+def plot_all_temperatures(results, save_plots=False, output_dir='.'):
     """Plot RDF for all temperatures."""
-    plt.figure(figsize=(8, 6))
     
-    colors = plt.cm.coolwarm(np.linspace(0, 1, len(results)))
+    plt.figure(figsize=(10, 8))
+    colors = plt.cm.viridis(np.linspace(0, 1, len(results)))
     
-    for i, (temp, peak_pos, peak_height, r, g_r) in enumerate(results):
-        plt.plot(r, g_r, color=colors[i], linewidth=2, label=f'{temp}K')
+    for (temp, peak_pos, peak_height, r, g_r), color in zip(results, colors):
+        plt.plot(r, g_r, color=color, linewidth=2, 
+                label=f'{temp}K (peak: {peak_pos:.3f} Å)')
     
-    plt.axvline(0.98, color='gray', linestyle='--', alpha=0.5, label='Expected: 0.98 Å')
     plt.xlabel('Distance (Å)')
     plt.ylabel('g(r)')
-    plt.title('O-H RDF - All Temperatures')
-    plt.xlim(0.5, 2.0)
-    plt.grid(True, alpha=0.3)
+    plt.title('O-H RDF at Different Temperatures')
     plt.legend()
+    plt.grid(True, alpha=0.3)
+    plt.xlim(0, 3)
     
-    if save:
-        plt.savefig('oh_rdf_all.png', dpi=300, bbox_inches='tight')
+    if save_plots:
+        summary_file = os.path.join(output_dir, 'oh_rdf_summary.png')
+        plt.savefig(summary_file, dpi=300, bbox_inches='tight')
+        plt.close()
     else:
         plt.show()
 
 
+def parse_args():
+    """Parse command line arguments."""
+    parser = argparse.ArgumentParser(
+        description='Analyze O-H radial distribution functions',
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter
+    )
+    parser.add_argument('--traj_dir', type=str, default='.',
+                        help='Directory containing trajectory files')
+    parser.add_argument('--output_dir', type=str, default='.',
+                        help='Output directory for results')
+    parser.add_argument('--save', action='store_true',
+                        help='Save plots (default: only display)')
+    return parser.parse_args()
+
+
 def main():
     """Main analysis function."""
-    print("Simple MACE O-H RDF Analysis")
-    print("=" * 40)
+    args = parse_args()
     
-    # Parse simple arguments
-    save_plots = 'save' in sys.argv
+    print("MACE O-H RDF Analysis")
+    print("=" * 40)
+    print(f"Trajectory dir: {args.traj_dir}")
+    print(f"Output dir: {args.output_dir}")
+    print(f"Save plots: {args.save}")
+    
+    # Create output directory
+    os.makedirs(args.output_dir, exist_ok=True)
     
     # Find trajectory files
-    traj_files = glob.glob("md_*K.xyz")
+    traj_pattern_xyz = os.path.join(args.traj_dir, "md_*K.xyz")
+    traj_pattern_traj = os.path.join(args.traj_dir, "md_*K.traj")
+    
+    traj_files = glob.glob(traj_pattern_xyz)
     if not traj_files:
-        traj_files = glob.glob("md_*K.traj")
+        traj_files = glob.glob(traj_pattern_traj)
     
     if not traj_files:
-        print("No trajectory files found! (looking for md_*K.xyz or md_*K.traj)")
+        print("No trajectory files found!")
         return
     
     print(f"Found {len(traj_files)} files")
@@ -126,7 +157,7 @@ def main():
     results = []
     for traj_file in sorted(traj_files):
         try:
-            result = analyze_oh_rdf(traj_file, save_plots)
+            result = analyze_oh_rdf(traj_file, args.save, args.output_dir)
             if result:
                 results.append(result)
         except Exception as e:
@@ -136,7 +167,7 @@ def main():
         print("No successful analyses")
         return
     
-    # Sort by temperature and display summary
+    # Display results
     results.sort()
     print(f"\nSummary:")
     print("Temp(K)  Peak(Å)   Height")
@@ -144,18 +175,19 @@ def main():
     for temp, peak_pos, peak_height, _, _ in results:
         print(f"{temp:4d}     {peak_pos:.3f}    {peak_height:.1f}")
     
-    # Save results to text file
-    with open('oh_rdf_results.txt', 'w') as f:
+    # Save results
+    results_file = os.path.join(args.output_dir, 'oh_rdf_summary.txt')
+    with open(results_file, 'w') as f:
         f.write("# Temp(K) Peak(Å) Height\n")
         for temp, peak_pos, peak_height, _, _ in results:
             f.write(f"{temp} {peak_pos:.4f} {peak_height:.2f}\n")
     
     # Plot all temperatures
-    plot_all_temperatures(results, save_plots)
+    plot_all_temperatures(results, args.save, args.output_dir)
     
     print(f"\nDone! Processed {len(results)} temperatures")
-    if save_plots:
-        print("Individual plots and summary saved")
+    if args.save:
+        print(f"Results saved to: {args.output_dir}/")
 
 
 if __name__ == "__main__":
