@@ -11,10 +11,10 @@
 # =============================================
 # Analyzes:
 # 1. Proton hopping events and statistics
-# 2. MSD regime transitions (ballistic → diffusive)
-# 3. Percolation network formation
-# 4. O-H-O angular distributions
-# 5. Waiting time distributions
+# 2. MSD regime transitions (ballistic → diffusive)  
+# 3. O-H-O angular distributions
+# 4. Waiting time distributions
+# 5. PBC-corrected calculations
 # =============================================
 
 log() {
@@ -51,20 +51,19 @@ ANALYSIS_DIR="${RESULTS_DIR}/microscopic_analysis_${TIMESTAMP}"
 mkdir -p "${ANALYSIS_DIR}"
 
 # Analysis parameters
-OH_CUTOFF=1.0           # O-H bond cutoff (Å) - reduced to avoid counting vibrations
+OH_CUTOFF=1.0           # O-H bond cutoff (Å)
+NETWORK_CUTOFF=3.5      # O-O network cutoff (Å) for percolation analysis
+SKIP_FRAMES=10          # Skip frames for percolation analysis efficiency
 SAVE_FREQ=100           # Trajectory save frequency (steps between frames)
-HOP_CUTOFF=2.0          # Hop detection cutoff (Å)
-NETWORK_CUTOFF=3.5      # O-O network cutoff (Å)
-SKIP_FRAMES=10          # Skip frames for percolation analysis
 TIME_STEP=0.5           # Time step in fs (default for mace MD)
 
 log "Configuration:"
 log "  Trajectory dir: ${TRAJ_DIR}"
 log "  Output dir: ${ANALYSIS_DIR}"
 log "  O-H cutoff: ${OH_CUTOFF} Å"
-log "  Save frequency: ${SAVE_FREQ} steps/frame"
-log "  Hop cutoff: ${HOP_CUTOFF} Å"
 log "  Network cutoff: ${NETWORK_CUTOFF} Å"
+log "  Skip frames: ${SKIP_FRAMES}"
+log "  Save frequency: ${SAVE_FREQ} steps/frame"
 log "  Time step: ${TIME_STEP} fs"
 
 # =============================================
@@ -113,13 +112,12 @@ for TRAJ in ${TRAJ_FILES}; do
     # =============================================
     log "  Running microscopic transport analysis..."
     
-    python microscopic_transport_analysis_pbc.py \
+    python ../../analysis/microscopic_transport_analysis_pbc.py \
         --traj_file "${TRAJ}" \
         --temperature "${TEMP}" \
         --time_step "${TIME_STEP}" \
         --save_freq "${SAVE_FREQ}" \
         --oh_cutoff "${OH_CUTOFF}" \
-        --hop_cutoff "${HOP_CUTOFF}" \
         --output_dir "${TEMP_DIR}/transport" \
         2>&1 | tee "${TEMP_DIR}/transport_analysis.log"
     
@@ -134,7 +132,7 @@ for TRAJ in ${TRAJ_FILES}; do
     # =============================================
     log "  Running percolation network analysis..."
     
-    python percolation_network_analysis.py \
+    python ../../analysis/percolation_network_analysis.py \
         --traj_file "${TRAJ}" \
         --temperature "${TEMP}" \
         --oh_cutoff "${OH_CUTOFF}" \
@@ -174,14 +172,14 @@ for TEMP_DIR in ${ANALYSIS_DIR}/[0-9]*K; do
         echo "Temperature: ${TEMP}" >> "${ANALYSIS_DIR}/analysis_summary.txt"
         
         # Check transport analysis (PBC version)
-        if [ -f "${TEMP_DIR}/transport/transport_summary_${TEMP}_pbc.txt" ]; then
+        if [ -f "${TEMP_DIR}/transport/transport_summary_${TEMP%K}_pbc.txt" ]; then
             echo "  ✓ Transport analysis completed (PBC)" >> "${ANALYSIS_DIR}/analysis_summary.txt"
         else
             echo "  ✗ Transport analysis missing" >> "${ANALYSIS_DIR}/analysis_summary.txt"
         fi
         
         # Check percolation analysis
-        if [ -f "${TEMP_DIR}/percolation/percolation_summary_${TEMP}.txt" ]; then
+        if [ -f "${TEMP_DIR}/percolation/percolation_summary_${TEMP%K}K.txt" ]; then
             echo "  ✓ Percolation analysis completed" >> "${ANALYSIS_DIR}/analysis_summary.txt"
         else
             echo "  ✗ Percolation analysis missing" >> "${ANALYSIS_DIR}/analysis_summary.txt"
@@ -203,17 +201,26 @@ log "Analysis complete!"
 log "Results saved to: ${ANALYSIS_DIR}"
 log ""
 log "Generated analyses:"
-log "  Transport analysis:"
-log "    - hop_analysis_*K.png        : Hop statistics and distributions"
-log "    - msd_regimes_*K_pbc.png    : MSD regime analysis (with PBC)"
-log "    - hop_events_*K.txt         : Detailed hop event data"
-log "    - transport_summary_*K_pbc.txt  : Summary statistics (with PBC)"
+log "  Transport analysis (with 5 key features):"
+log "    - hop_events_*K.txt               : Detailed hop event data"
+log "    - transport_summary_*K_pbc.txt    : Analysis summary"
+log "    - transport_analysis_*K.png       : Comprehensive analysis plots"
+log "    - msd_regimes_*K_pbc.png          : MSD regime analysis"
 log ""
-log "  Percolation analysis:"
-log "    - percolation_network_3d_*K.png  : 3D network visualization"
-log "    - percolation_analysis_*K.png    : Network statistics"
-log "    - proton_paths_*K.png            : Path analysis"
-log "    - percolation_summary_*K.txt     : Summary statistics"
+log "  Percolation network analysis:"
+log "    - percolation_summary_*K.txt      : Network analysis summary"
+log "    - percolation_network_3d_*K.png   : 3D network visualization"
+log "    - percolation_analysis_*K.png     : Component analysis plots"
+log "    - proton_paths_*K.png             : Path length distribution"
+log ""
+log "  Features analyzed:"
+log "    1. Proton hopping events and statistics"
+log "    2. MSD regime transitions (ballistic → diffusive)"
+log "    3. O-H-O angular distributions"
+log "    4. Waiting time distributions"
+log "    5. PBC-corrected calculations"
+log "    6. Percolation network connectivity"
+log "    7. Proton transport pathways"
 log ""
 log "  Overall summary:"
-log "    - microscopic_analysis_summary.txt"
+log "    - analysis_summary.txt"

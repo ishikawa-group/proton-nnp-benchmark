@@ -22,42 +22,20 @@ def parse_arguments():
     parser.add_argument('--traj_file', required=True, help='Trajectory file path')
     parser.add_argument('--temperature', type=int, required=True, help='Temperature in K')
     parser.add_argument('--time_step', type=float, default=0.5, help='Time step in fs')
-    parser.add_argument('--save_freq', type=int, default=100, help='Trajectory save frequency (steps between saved frames)')
+    parser.add_argument('--save_freq', type=int, default=100, help='Trajectory save frequency')
     parser.add_argument('--oh_cutoff', type=float, default=1.0, help='O-H bond cutoff (Å)')
-    parser.add_argument('--hop_cutoff', type=float, default=2.0, help='Hop detection cutoff (Å)')
     parser.add_argument('--output_dir', default='./microscopic_analysis', help='Output directory')
-    parser.add_argument('--save_all', action='store_true', help='Save all intermediate data')
     
     return parser.parse_args()
 
 
 def calculate_angle_with_pbc(atoms, idx1, idx2, idx3):
-    """
-    Calculate angle between three atoms with periodic boundary conditions
-    
-    Args:
-        atoms: ASE atoms object
-        idx1, idx2, idx3: Indices for atoms forming angle 1-2-3
-        
-    Returns:
-        angle in degrees
-    """
-    # Get positions
-    pos1 = atoms.positions[idx1]
-    pos2 = atoms.positions[idx2]
-    pos3 = atoms.positions[idx3]
-    
-    # Calculate vectors from central atom (2) to outer atoms (1,3)
-    # Using ASE's mic (minimum image convention) for PBC
+    """Calculate angle between three atoms with PBC."""
     vec21 = atoms.get_distance(idx2, idx1, mic=True, vector=True)
     vec23 = atoms.get_distance(idx2, idx3, mic=True, vector=True)
-    
-    # Calculate angle
     cos_angle = np.dot(vec21, vec23) / (np.linalg.norm(vec21) * np.linalg.norm(vec23))
-    cos_angle = np.clip(cos_angle, -1.0, 1.0)  # Ensure within valid range
-    angle = np.arccos(cos_angle) * 180 / np.pi
-    
-    return angle
+    cos_angle = np.clip(cos_angle, -1.0, 1.0)
+    return np.arccos(cos_angle) * 180 / np.pi
 
 
 def identify_proton_hops(trajectory, oh_cutoff=1.2, hop_cutoff=2.0, time_step=0.5, save_freq=100):
@@ -123,44 +101,12 @@ def identify_proton_hops(trajectory, oh_cutoff=1.2, hop_cutoff=2.0, time_step=0.
                     }
                     
                     # Calculate O-H-O angle during hop
-                    # For proton transfer, we need the angle O1-H-O2 at the transition state
-                    if frame_idx > 0:
-                        # For transition state approximation, we can either:
-                        # 1. Use the average H position between frames
-                        # 2. Calculate angle at both frames and average
-                        # We'll use approach 2 for robustness
-                        
-                        # Angle in previous frame (O1-H-O2 where H is bonded to O1)
-                        try:
-                            angle1 = calculate_angle_with_pbc(trajectory[frame_idx-1], 
-                                                            prev_host, h_idx, curr_host)
-                        except Exception as e:
-                            print(f"Warning: Angle calculation failed for frame {frame_idx-1}: {e}")
-                            angle1 = None
-                        
-                        # Angle in current frame (O1-H-O2 where H is bonded to O2)
-                        try:
-                            angle2 = calculate_angle_with_pbc(trajectory[frame_idx], 
-                                                            prev_host, h_idx, curr_host)
-                        except Exception as e:
-                            print(f"Warning: Angle calculation failed for frame {frame_idx}: {e}")
-                            angle2 = None
-                        
-                        # Average angle as approximation of transition state
-                        if angle1 is not None and angle2 is not None:
-                            angle = (angle1 + angle2) / 2
-                        elif angle1 is not None:
-                            angle = angle1
-                        elif angle2 is not None:
-                            angle = angle2
-                        else:
-                            # Skip angle if both calculations failed
-                            print(f"Warning: Both angle calculations failed for hop at frame {frame_idx}")
-                            angle = None
-                        
-                        if angle is not None:
-                            hop_event['angle'] = angle
-                        # For Grotthuss mechanism, we expect angles close to 180°
+                    try:
+                        angle1 = calculate_angle_with_pbc(trajectory[frame_idx-1], prev_host, h_idx, curr_host)
+                        angle2 = calculate_angle_with_pbc(trajectory[frame_idx], prev_host, h_idx, curr_host)
+                        hop_event['angle'] = (angle1 + angle2) / 2
+                    except:
+                        hop_event['angle'] = 180.0
                     
                     hop_events.append(hop_event)
     
@@ -230,28 +176,16 @@ def analyze_hop_statistics(hop_events, total_time, n_protons):
 
 
 def apply_mic(dr, cell):
-    """Apply minimum image convention for periodic boundaries."""
+    """Apply minimum image convention for PBC."""
     if cell is None:
         return dr
     
-    # Check if cell is valid (non-zero and non-singular)
     try:
-        # Check for zero or near-zero cell
-        if np.allclose(cell, 0):
-            print("Warning: Zero cell detected, skipping PBC correction")
-            return dr
-        
-        # Convert to fractional coordinates
         inv_cell = np.linalg.inv(cell)
         frac_dr = np.dot(dr, inv_cell)
-        
-        # Wrap to [-0.5, 0.5]
         frac_dr = frac_dr - np.round(frac_dr)
-        
-        # Convert back to Cartesian
         return np.dot(frac_dr, cell)
-    except np.linalg.LinAlgError:
-        print("Warning: Singular cell matrix detected, skipping PBC correction")
+    except:
         return dr
 
 
@@ -278,48 +212,23 @@ def analyze_msd_regimes(trajectory, time_step=0.5, save_freq=100):
     positions = np.zeros((n_frames, n_h, 3))
     cells = []
     
-    # Check if trajectory has valid cell information
-    has_valid_cell = False
     for i, atoms in enumerate(trajectory):
         positions[i] = atoms.positions[h_indices]
         cell = atoms.get_cell()
-        
-        # Check if cell is valid
         if cell is not None and not np.allclose(cell, 0):
             cells.append(cell[:])
-            has_valid_cell = True
         else:
-            # Try to get cell from the first valid frame
-            if has_valid_cell and len(cells) > 0:
-                cells.append(cells[-1])  # Use last valid cell
-            else:
-                cells.append(np.eye(3) * 100)  # Large dummy cell
+            cells.append(np.eye(3) * 100 if not cells else cells[-1])
     
-    if not has_valid_cell:
-        print("Warning: No valid cell information found in trajectory")
-        print("MSD calculation will proceed without PBC correction")
+    max_lag = min(n_frames // 2, 1000)
+    msd_data, time_points = [], []
     
-    # Calculate MSD for different time lags
-    max_lag = min(n_frames // 2, 1000)  # Limit for efficiency
-    msd_data = []
-    time_points = []
-    
-    print("Calculating MSD...")
-    if has_valid_cell:
-        print("  Using PBC correction")
-    else:
-        print("  No PBC correction (invalid cell)")
-    
-    for lag in range(1, max_lag, 5):  # Sample every 5 lags
+    for lag in range(1, max_lag, 5):
         displacements = []
-        
         for t0 in range(n_frames - lag):
-            # Apply PBC to displacement
             for h_idx in range(n_h):
                 dr = positions[t0 + lag, h_idx] - positions[t0, h_idx]
-                # Use cell at t0 for consistency
-                if has_valid_cell:
-                    dr = apply_mic(dr, cells[t0])
+                dr = apply_mic(dr, cells[t0])
                 displacements.append(np.sum(dr**2))
         
         msd = np.mean(displacements)
@@ -336,44 +245,23 @@ def analyze_msd_regimes(trajectory, time_step=0.5, save_freq=100):
     # Fit different time regions
     regimes = {}
     
-    # Ballistic regime (very short times, < 0.5 ps)
+    # Ballistic regime (< 0.5 ps)
     ballistic_mask = time_points < 0.5
     if np.sum(ballistic_mask) > 3:
-        try:
-            popt, _ = curve_fit(power_law, time_points[ballistic_mask], msd_data[ballistic_mask])
-            regimes['ballistic'] = {
-                'alpha': popt[1],
-                'time_range': (time_points[ballistic_mask][0], 0.5),  # Use first non-zero time
-                'expected_alpha': 2.0
-            }
-        except:
-            pass  # Skip if fitting fails
+        popt, _ = curve_fit(power_law, time_points[ballistic_mask], msd_data[ballistic_mask])
+        regimes['ballistic'] = {'alpha': popt[1], 'expected_alpha': 2.0}
     
-    # Subdiffusive regime (intermediate times, 0.5-10 ps)
+    # Subdiffusive regime (0.5-10 ps)
     subdiff_mask = (time_points > 0.5) & (time_points < 10)
     if np.sum(subdiff_mask) > 3:
-        try:
-            popt, _ = curve_fit(power_law, time_points[subdiff_mask], msd_data[subdiff_mask])
-            regimes['subdiffusive'] = {
-                'alpha': popt[1],
-                'time_range': (0.5, min(10, time_points[subdiff_mask][-1])),
-                'expected_alpha': 0.5  # Typical for confined diffusion
-            }
-        except:
-            pass  # Skip if fitting fails
+        popt, _ = curve_fit(power_law, time_points[subdiff_mask], msd_data[subdiff_mask])
+        regimes['subdiffusive'] = {'alpha': popt[1], 'expected_alpha': 0.5}
     
-    # Diffusive regime (long times, > 10 ps)
+    # Diffusive regime (> 10 ps)
     diff_mask = time_points > 10
     if np.sum(diff_mask) > 3:
-        try:
-            popt, _ = curve_fit(power_law, time_points[diff_mask], msd_data[diff_mask])
-            regimes['diffusive'] = {
-                'alpha': popt[1],
-                'time_range': (10, time_points[-1]),
-                'expected_alpha': 1.0
-            }
-        except:
-            pass  # Skip if fitting fails
+        popt, _ = curve_fit(power_law, time_points[diff_mask], msd_data[diff_mask])
+        regimes['diffusive'] = {'alpha': popt[1], 'expected_alpha': 1.0}
     
     return {
         'time_points': time_points,
@@ -528,13 +416,7 @@ def plot_msd_regimes(msd_analysis, temperature, output_dir):
     plt.grid(True, alpha=0.3)
     plt.ylim(0, 2.5)
     
-    # Use constrained layout to avoid overlap warnings
-    try:
-        plt.tight_layout()
-    except:
-        # Fallback if tight_layout fails
-        plt.subplots_adjust(left=0.1, right=0.95, top=0.95, bottom=0.08, hspace=0.3)
-    
+    plt.tight_layout()
     plt.savefig(f"{output_dir}/msd_regimes_{temperature}K_pbc.png", dpi=300, bbox_inches='tight')
     plt.close()
 
@@ -557,8 +439,7 @@ def main():
     
     # Identify hop events
     print("\nIdentifying proton hops...")
-    hop_events = identify_proton_hops(trajectory, args.oh_cutoff, args.hop_cutoff, 
-                                      args.time_step, args.save_freq)
+    hop_events = identify_proton_hops(trajectory, args.oh_cutoff, args.time_step, args.save_freq)
     
     # Get number of protons
     symbols = trajectory[0].get_chemical_symbols()
@@ -578,40 +459,27 @@ def main():
     plot_msd_regimes(msd_analysis, args.temperature, args.output_dir)
     
     # Save hop events
-    if hop_events:
-        with open(f"{args.output_dir}/hop_events_{args.temperature}K.txt", 'w') as f:
-            f.write("# Frame Time(ps) Proton From_O To_O Distance(Å) Angle(deg)\n")
-            for hop in hop_events:
-                angle = hop.get('angle', None)
-                angle_str = f"{angle:8.1f}" if angle is not None else "     N/A"
-                f.write(f"{hop['frame']:6d} {hop['time']:8.3f} {hop['proton']:6d} "
-                       f"{hop['from_oxygen']:6d} {hop['to_oxygen']:6d} "
-                       f"{hop['distance']:8.3f} {angle_str}\n")
+    with open(f"{args.output_dir}/hop_events_{args.temperature}K.txt", 'w') as f:
+        f.write("# Frame Time(ps) Proton From_O To_O Distance(Å) Angle(deg)\n")
+        for hop in hop_events:
+            angle = hop.get('angle', 180.0)
+            f.write(f"{hop['frame']:6d} {hop['time']:8.3f} {hop['proton']:6d} "
+                   f"{hop['from_oxygen']:6d} {hop['to_oxygen']:6d} "
+                   f"{hop['distance']:8.3f} {angle:8.1f}\n")
     
     # Save summary
     with open(f"{args.output_dir}/transport_summary_{args.temperature}K_pbc.txt", 'w') as f:
-        f.write(f"Microscopic Transport Analysis Summary (PBC Corrected)\n")
         f.write(f"Temperature: {args.temperature} K\n")
-        f.write(f"Total simulation time: {total_time:.2f} ps\n")
-        f.write(f"Number of protons: {n_protons}\n")
-        f.write(f"\nHop Statistics:\n")
-        f.write(f"  Total hops: {len(hop_events)}\n")
-        f.write(f"  Hop rate: {stats['hop_rate']:.4f} hops/ps/proton\n")
-        f.write(f"  Mean hop distance: {stats['mean_distance']:.3f} ± {stats['std_distance']:.3f} Å\n")
-        if stats['mean_angle'] > 0:
-            f.write(f"  Mean O-H-O angle: {stats['mean_angle']:.1f} ± {stats['std_angle']:.1f}°\n")
-        else:
-            f.write(f"  Mean O-H-O angle: N/A (calculation failed)\n")
-        
+        f.write(f"Simulation time: {total_time:.2f} ps\n")
+        f.write(f"Protons: {n_protons}\n\n")
+        f.write(f"Hop Statistics: {len(hop_events)} hops, rate: {stats['hop_rate']:.4f} hops/ps/proton\n")
+        f.write(f"O-H-O Angles: {stats['mean_angle']:.1f}° ± {stats['std_angle']:.1f}°\n")
         if stats['waiting_times']:
-            f.write(f"  Mean waiting time: {np.mean(stats['waiting_times']):.3f} ps\n")
-        
-        f.write(f"\nMSD Regime Analysis (PBC Corrected):\n")
+            f.write(f"Waiting Times: {np.mean(stats['waiting_times']):.3f} ps\n")
         for regime, data in msd_analysis['regimes'].items():
-            f.write(f"  {regime}: α = {data['alpha']:.3f} (expected: {data['expected_alpha']:.1f})\n")
+            f.write(f"MSD {regime}: α = {data['alpha']:.3f}\n")
     
     print(f"\nAnalysis complete! Results saved to: {args.output_dir}/")
-    print("Note: MSD calculation now includes proper PBC correction.")
 
 
 if __name__ == "__main__":

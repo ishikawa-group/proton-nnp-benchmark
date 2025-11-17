@@ -17,35 +17,27 @@ module load cuda/12.1.0
 module load miniconda/24.1.2
 eval "$(/apps/t4/rhel9/free/miniconda/24.1.2/bin/conda shell.bash hook)"
 
-# Setup environment
-conda activate mace_env 2>/dev/null || {
-    conda create -y -n mace_env python=3.10
-    conda activate mace_env
+# Setup conda environment
+CONDA_ENV_NAME="mace_env"
+conda activate ${CONDA_ENV_NAME} || {
+    log "Creating conda environment..."
+    conda create -y -n ${CONDA_ENV_NAME} python=3.10
+    conda activate ${CONDA_ENV_NAME}
+    pip install numpy matplotlib ase scipy mdanalysis
 }
-
-pip install --quiet numpy matplotlib ase scipy mdanalysis tidynamics
 
 # =============================================
 # CONFIGURATION
 # =============================================
 
-RESULTS_DIR="./result/mace/md/latest"
-START_FRACTION=0.1          # Skip first 10% of trajectory for equilibration
-MSD_TYPE="xyz"              # 3D diffusion analysis
-USE_FFT=true                # Use FFT acceleration
-TIME_STEP=0.0005            # Time step in ps (0.5 fs)
-FIT_RANGE="0.3,0.8"         # Fitting range (30-80% of MSD curve)
-PROTON_SELECTION="name H"   # Proton selection strategy
-MIN_FIT_POINTS=10           # Minimum points for fitting
+# Use unified result directory structure
+BASE_RESULT_DIR="../../../../result/mace"
+RESULTS_DIR="${BASE_RESULT_DIR}/md/latest"
+TIME_STEP=0.5  # in fs
 
 log "Configuration:"
 log "  Results dir: ${RESULTS_DIR}"
-log "  Start fraction: ${START_FRACTION}"
-log "  MSD type: ${MSD_TYPE}"
-log "  Time step: ${TIME_STEP} ps (= 0.5 fs)"
-log "  Fit range: ${FIT_RANGE}"
-log "  Proton selection: ${PROTON_SELECTION}"
-log "  Min fit points: ${MIN_FIT_POINTS}"
+log "  Time step: ${TIME_STEP} fs"
 
 # =============================================
 # RUN ANALYSIS
@@ -73,138 +65,52 @@ TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 ANALYSIS_DIR="${RESULTS_DIR}/diffusion_analysis_${TIMESTAMP}"
 mkdir -p ${ANALYSIS_DIR}
 
-# Extract proton indices if available
-PROTON_INDICES_FILE="${RESULTS_DIR}/proton_indices.txt"
-
-# Prepare FFT flag
-FFT_FLAG=""
-if [ "$USE_FFT" = true ]; then
-    FFT_FLAG="--use_fft"
-fi
-
 log ""
 log "========================================="
-log "Running MSD Analysis"
+log "Running Diffusion Analysis"
 log "========================================="
 
-# Run analysis
-if [ -f "$PROTON_INDICES_FILE" ]; then
-    PROTON_INDICES=$(cat ${PROTON_INDICES_FILE})
-    log "Found proton indices: ${PROTON_INDICES}"
-    
-    python ../../analysis/analyze_proton_diffusion.py \
-        --traj_dir "${TRAJ_DIR}" \
-        --pattern "${TRAJ_PATTERN}" \
-        --start_fraction ${START_FRACTION} \
-        --msd_type ${MSD_TYPE} \
-        --time_step ${TIME_STEP} \
-        --fit_range "${FIT_RANGE}" \
-        --min_fit_points ${MIN_FIT_POINTS} \
-        ${FFT_FLAG} \
-        --proton_indices ${PROTON_INDICES} \
-        --output_dir "${ANALYSIS_DIR}" \
-        2>&1 | grep -v "it/s" | grep -v "%" | sed 's/\r//g' | tee /tmp/analysis_output.log
-else
-    log "Using default proton selection: ${PROTON_SELECTION}"
-    
-    python ../../analysis/analyze_proton_diffusion.py \
-        --traj_dir "${TRAJ_DIR}" \
-        --pattern "${TRAJ_PATTERN}" \
-        --start_fraction ${START_FRACTION} \
-        --msd_type ${MSD_TYPE} \
-        --time_step ${TIME_STEP} \
-        --fit_range "${FIT_RANGE}" \
-        --min_fit_points ${MIN_FIT_POINTS} \
-        ${FFT_FLAG} \
-        --proton_selection "${PROTON_SELECTION}" \
-        --output_dir "${ANALYSIS_DIR}" \
-        2>&1 | grep -v "it/s" | grep -v "%" | sed 's/\r//g' | tee /tmp/analysis_output.log
-fi
+# Run analysis using simplified script
+python ../../analysis/diffusion_analysis.py \
+    --traj_dir "${TRAJ_DIR}" \
+    --pattern "${TRAJ_PATTERN}" \
+    --time_step ${TIME_STEP} \
+    2>&1 | tee ${ANALYSIS_DIR}/diffusion_analysis.log
 
-# Check if analysis was successful
-if grep -q "Analysis complete!" /tmp/analysis_output.log 2>/dev/null; then
-    log ""
-    log "========================================="
-    log "Analysis Results"
-    log "========================================="
+# Check analysis results and display summary
+if [ $? -eq 0 ]; then
+    log "Analysis completed successfully"
     
-    # Display diffusion coefficients
-    if [ -f "${ANALYSIS_DIR}/diffusion_data/diffusion_coefficients.txt" ]; then
+    # Show diffusion coefficients if available
+    RESULTS_FILE="${ANALYSIS_DIR}/diffusion_analysis/data/diffusion_results.txt"
+    if [ -f "${RESULTS_FILE}" ]; then
         log ""
         log "Diffusion Coefficients:"
-        log "-----------------------"
         while read line; do
             if [[ ! "$line" =~ ^# ]] && [[ ! -z "$line" ]]; then
                 temp=$(echo "$line" | awk '{print $1}')
                 d_value=$(echo "$line" | awk '{printf "%.2e", $2}')
-                d_error=$(echo "$line" | awk '{printf "%.2e", $3}')
-                r_squared=$(echo "$line" | awk '{printf "%.3f", $4}')
-                log "  ${temp} K: D = ${d_value} ± ${d_error} cm²/s (R² = ${r_squared})"
+                log "  ${temp}K: ${d_value} cm²/s"
             fi
-        done < "${ANALYSIS_DIR}/diffusion_data/diffusion_coefficients.txt"
+        done < "${RESULTS_FILE}"
     fi
     
-    # Display Arrhenius results if available
-    if [ -f "${ANALYSIS_DIR}/diffusion_data/arrhenius_parameters.txt" ]; then
-        log ""
-        log "Arrhenius Analysis:"
-        log "-------------------"
-        while IFS= read -r line; do
-            if [[ "$line" =~ "Pre-exponential" ]] || [[ "$line" =~ "Activation energy" ]]; then
-                log "  ${line}"
-            fi
-        done < "${ANALYSIS_DIR}/diffusion_data/arrhenius_parameters.txt"
+    # Show activation energy if available
+    ARRHENIUS_FILE="${ANALYSIS_DIR}/diffusion_analysis/data/arrhenius_parameters.txt"
+    if [ -f "${ARRHENIUS_FILE}" ] && grep -q "Activation energy" "${ARRHENIUS_FILE}"; then
+        ea_line=$(grep "Activation energy" "${ARRHENIUS_FILE}")
+        log "  ${ea_line}"
     fi
-    
 else
-    log ""
-    log "========================================="
-    log "Analysis Failed - Trying Fallback"
-    log "========================================="
-    
-    # Simple fallback with mass-based selection
-    python ../../analysis/analyze_proton_diffusion.py \
-        --traj_dir "${TRAJ_DIR}" \
-        --pattern "${TRAJ_PATTERN}" \
-        --start_fraction ${START_FRACTION} \
-        --msd_type ${MSD_TYPE} \
-        --time_step ${TIME_STEP} \
-        --fit_range "${FIT_RANGE}" \
-        --min_fit_points ${MIN_FIT_POINTS} \
-        --proton_selection "mass < 2.0" \
-        --output_dir "${ANALYSIS_DIR}" \
-        2>&1 | grep -v "it/s" | grep -v "%" | sed 's/\r//g' | tee /tmp/fallback_output.log
-    
-    if grep -q "Analysis complete!" /tmp/fallback_output.log 2>/dev/null; then
-        log "Fallback analysis completed"
-        
-        # Display results from fallback
-        if [ -f "${ANALYSIS_DIR}/diffusion_data/diffusion_coefficients.txt" ]; then
-            log ""
-            log "Diffusion Coefficients (Fallback):"
-            log "---------------------------------"
-            while read line; do
-                if [[ ! "$line" =~ ^# ]] && [[ ! -z "$line" ]]; then
-                    temp=$(echo "$line" | awk '{print $1}')
-                    d_value=$(echo "$line" | awk '{printf "%.2e", $2}')
-                    log "  ${temp} K: D = ${d_value} cm²/s"
-                fi
-            done < "${ANALYSIS_DIR}/diffusion_data/diffusion_coefficients.txt"
-        fi
-    else
-        log "ERROR: Both primary and fallback analyses failed"
-        log "Please check the trajectory files and analysis parameters"
-    fi
+    log "ERROR: Analysis failed"
+    exit 1
 fi
 
 log ""
 log "Full results saved in: ${ANALYSIS_DIR}/"
-log "  - MSD plots: ${ANALYSIS_DIR}/msd_plots/"
-log "  - Diffusion data: ${ANALYSIS_DIR}/diffusion_data/"
-log "  - Summary: ${ANALYSIS_DIR}/analysis_summary.txt"
-
-# Clean up temporary files
-rm -f /tmp/analysis_output.log /tmp/fallback_output.log
+log "  - Analysis log: ${ANALYSIS_DIR}/diffusion_analysis.log"
+log "  - MSD plots: ${ANALYSIS_DIR}/diffusion_analysis/data/"
+log "  - Diffusion data: ${ANALYSIS_DIR}/diffusion_analysis/data/"
 
 log ""
 log "========================================="
