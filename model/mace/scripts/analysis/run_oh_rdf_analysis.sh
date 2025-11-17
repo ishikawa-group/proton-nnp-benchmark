@@ -47,11 +47,7 @@ if [ ! -d "${TRAJ_DIR}" ]; then
 fi
 
 # Run O-H RDF analysis
-python ../../analysis/analyze_oh_rdf.py \
-    --traj_dir "${TRAJ_DIR}" \
-    --output_dir "${ANALYSIS_DIR}" \
-    --rmax 3.0 \
-    --nbins 300
+python ../../analysis/analyze_oh_rdf.py
 
 log "O-H RDF analysis complete. Results in: ${ANALYSIS_DIR}/"
 
