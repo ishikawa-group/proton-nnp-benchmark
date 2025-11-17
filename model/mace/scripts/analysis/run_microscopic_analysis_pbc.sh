@@ -41,13 +41,14 @@ pip install --quiet numpy matplotlib ase scipy networkx
 # CONFIGURATION
 # =============================================
 
-# Input trajectories
-RESULTS_DIR="./mace_md_results/latest"
+# Use unified result directory structure
+BASE_RESULT_DIR="../../../../result/mace"
+RESULTS_DIR="${BASE_RESULT_DIR}/md/latest"
 TRAJ_DIR="${RESULTS_DIR}/trajectories"
 
 # Output directory with timestamp
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
-ANALYSIS_DIR="${RESULTS_DIR}/microscopic_analysis_${TIMESTAMP}"
+ANALYSIS_DIR="${BASE_RESULT_DIR}/analysis/microscopic_analysis_${TIMESTAMP}"
 mkdir -p "${ANALYSIS_DIR}"
 
 # Analysis parameters
