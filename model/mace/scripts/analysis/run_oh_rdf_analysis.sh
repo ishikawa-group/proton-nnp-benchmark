@@ -27,13 +27,18 @@ conda activate mace_env 2>/dev/null || {
 pip install --quiet numpy matplotlib ase scipy mdanalysis
 
 # Configuration
-RESULTS_DIR="./mace_md_results/latest"
+# Use unified result directory structure matching MD script
+BASE_RESULT_DIR="../../../../result/mace"
+RESULTS_DIR="${BASE_RESULT_DIR}/md/latest"
 TRAJ_DIR="${RESULTS_DIR}/trajectories"
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
-ANALYSIS_DIR="${RESULTS_DIR}/oh_rdf_analysis_${TIMESTAMP}"
+ANALYSIS_DIR="${BASE_RESULT_DIR}/analysis/oh_rdf_${TIMESTAMP}"
 
 log "Trajectory dir: ${TRAJ_DIR}"
 log "Output dir: ${ANALYSIS_DIR}"
+
+# Create analysis output directory
+mkdir -p "${ANALYSIS_DIR}"
 
 # Check trajectories
 if [ ! -d "${TRAJ_DIR}" ]; then
