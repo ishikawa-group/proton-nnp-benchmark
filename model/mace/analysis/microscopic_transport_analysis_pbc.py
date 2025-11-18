@@ -139,13 +139,13 @@ def analyze_hop_statistics(hop_events, total_time, n_protons):
     
     # Distance statistics
     distances = [hop['distance'] for hop in hop_events]
-    mean_distance = np.mean(distances)
-    std_distance = np.std(distances)
+    mean_distance = np.mean(distances) if distances else np.nan
+    std_distance = np.std(distances) if distances else np.nan
     
     # Angle statistics
     angles = [hop['angle'] for hop in hop_events if 'angle' in hop]
-    mean_angle = np.mean(angles) if angles else 0
-    std_angle = np.std(angles) if angles else 0
+    mean_angle = np.mean(angles) if angles else np.nan
+    std_angle = np.std(angles) if angles else np.nan
     
     # Waiting time analysis
     waiting_times = defaultdict(list)
@@ -171,7 +171,8 @@ def analyze_hop_statistics(hop_events, total_time, n_protons):
         'std_angle': std_angle,
         'waiting_times': all_waiting_times,
         'distances': distances,
-        'angles': angles
+        'angles': angles,
+        'total_hops': len(hop_events)
     }
 
 
@@ -249,19 +250,31 @@ def analyze_msd_regimes(trajectory, time_step=0.5, save_freq=100):
     ballistic_mask = time_points < 0.5
     if np.sum(ballistic_mask) > 3:
         popt, _ = curve_fit(power_law, time_points[ballistic_mask], msd_data[ballistic_mask])
-        regimes['ballistic'] = {'alpha': popt[1], 'expected_alpha': 2.0}
+        regimes['ballistic'] = {
+            'alpha': popt[1], 
+            'expected_alpha': 2.0,
+            'time_range': (time_points[ballistic_mask].min(), time_points[ballistic_mask].max())
+        }
     
     # Subdiffusive regime (0.5-10 ps)
     subdiff_mask = (time_points > 0.5) & (time_points < 10)
     if np.sum(subdiff_mask) > 3:
         popt, _ = curve_fit(power_law, time_points[subdiff_mask], msd_data[subdiff_mask])
-        regimes['subdiffusive'] = {'alpha': popt[1], 'expected_alpha': 0.5}
+        regimes['subdiffusive'] = {
+            'alpha': popt[1], 
+            'expected_alpha': 0.5,
+            'time_range': (time_points[subdiff_mask].min(), time_points[subdiff_mask].max())
+        }
     
     # Diffusive regime (> 10 ps)
     diff_mask = time_points > 10
     if np.sum(diff_mask) > 3:
         popt, _ = curve_fit(power_law, time_points[diff_mask], msd_data[diff_mask])
-        regimes['diffusive'] = {'alpha': popt[1], 'expected_alpha': 1.0}
+        regimes['diffusive'] = {
+            'alpha': popt[1], 
+            'expected_alpha': 1.0,
+            'time_range': (time_points[diff_mask].min(), time_points[diff_mask].max())
+        }
     
     return {
         'time_points': time_points,
@@ -365,6 +378,8 @@ def plot_msd_regimes(msd_analysis, temperature, output_dir):
     colors = {'ballistic': 'red', 'subdiffusive': 'orange', 'diffusive': 'green'}
     
     for regime_name, regime_data in msd_analysis['regimes'].items():
+        if 'time_range' not in regime_data:
+            continue
         t_start, t_end = regime_data['time_range']
         mask = (msd_analysis['time_points'] >= t_start) & (msd_analysis['time_points'] <= t_end)
         
@@ -373,7 +388,6 @@ def plot_msd_regimes(msd_analysis, temperature, output_dir):
             plt.axvspan(t_regime[0], t_regime[-1], alpha=0.2, color=colors[regime_name])
             
             # Add power law fit
-            # Avoid log(0) by ensuring positive values
             if t_start > 0 and t_end > 0:
                 mid_point = np.exp((np.log(t_start) + np.log(t_end)) / 2)
             else:
