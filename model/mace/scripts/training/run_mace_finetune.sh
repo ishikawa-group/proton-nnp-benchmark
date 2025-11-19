@@ -68,9 +68,9 @@ mace_run_train \
     --lr=0.01 \
     --scaling="rms_forces_scaling" \
     --batch_size=32 \
-    --max_num_epochs=10 \
+    --max_num_epochs=100 \
     --stage_two \
-    --start_stage_two=6 \
+    --start_stage_two=60 \
     --ema \
     --ema_decay=0.99 \
     --amsgrad \
