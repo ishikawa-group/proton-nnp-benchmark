@@ -1,0 +1,22 @@
+Microscopic Transport Mechanism Analysis (PBC Corrected)
+==================================================
+Temperature: 1000 K
+Trajectory: ./mattersim_md_results/latest/trajectories/md_1000K.traj
+
+Reading trajectory...
+Loaded 11001 frames (550.0 ps)
+
+Identifying proton hops...
+Tracking 8 protons across 192 oxygen atoms
+Detected 31 hop events
+
+Analyzing hop statistics...
+
+Analyzing MSD regimes with PBC correction...
+Calculating MSD...
+  Using PBC correction
+
+Generating plots...
+
+Analysis complete! Results saved to: ./mattersim_md_results/latest/microscopic_analysis_20251014_150547/1000K/transport/
+Note: MSD calculation now includes proper PBC correction.
