@@ -4,8 +4,8 @@ from pathlib import Path
 from ase.io import read, write
 
 # Paths
-RELAX_DIR = Path("../1_relax/tasks")
-OUTPUT_DIR = Path("tasks")
+RELAX_DIR = Path("1_relax_tasks")
+OUTPUT_DIR = Path("2_aimd_tasks")
 
 # AIMD temperatures (K)
 TEMPERATURES = [700, 800, 900, 1000, 1100, 1200]

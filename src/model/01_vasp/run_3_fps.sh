@@ -1,0 +1,24 @@
+#!/bin/bash
+#$ -cwd
+#$ -l cpu_160=1
+#$ -l h_rt=12:00:00
+#$ -N fps_sampling
+
+module purge
+module load python/3.11
+
+# Run FPS sampling
+echo "Running FPS sampling..."
+python 3_fps_soap.py \
+    --ref '' \
+    --cand 2_aimd_merged.xyz \
+    --n_jobs 160 \
+    --batch_size 100 \
+    --r_cut 6.0 \
+    --n_max 8 \
+    --l_max 6 \
+    --threshold 0.95 \
+    --dynamic_species \
+    --save_dir 3_fps_results
+
+echo "FPS sampling completed"

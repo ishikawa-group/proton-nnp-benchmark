@@ -4,8 +4,8 @@ from pathlib import Path
 from ase.io import read, write
 
 # Paths
-POSCAR_DIR = Path("../../../data/aimd_structures")
-OUTPUT_DIR = Path("tasks")
+POSCAR_DIR = Path("../../data/aimd_structures")
+OUTPUT_DIR = Path("1_relax_tasks")
 
 # INCAR content
 INCAR_CONTENT = """# Geometry optimization for Y-doped BaZrO3 (+H)
