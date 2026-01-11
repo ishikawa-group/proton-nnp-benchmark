@@ -390,12 +390,12 @@ if __name__ == "__main__":
     """Usage:
     python generate_bulk_doped_structures.py \
   --input BaZrO3.cif \
-  --supercell 3 3 3 \
+  --supercell 2 2 2 \
   --dopant Y \
   --host Zr \
   --ratio 0.125 \
   --n_candidates 4 \
   --seed 42 \
-  --output_dir training_structures_bulk
+  --output_dir aimd_structures \
 
     """
