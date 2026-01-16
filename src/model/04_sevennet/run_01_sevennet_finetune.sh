@@ -1,7 +1,10 @@
 #!/bin/bash
-
-# SevenNet Fine-tuning Script
-# Usage: ./run_finetune.sh
+#$ -cwd
+#$ -l gpu_1=1
+#$ -l h_rt=24:00:00
+#$ -N sevennet_finetune
+#$ -j y
+#$ -o sevennet_ft_output.log
 
 # Configuration
 DATA_DIR="./data/train"
@@ -30,3 +33,17 @@ python train_finetune.py \
 
 echo "Fine-tuning completed!"
 echo "Checkpoint saved to: ${WORK_DIR}/checkpoint_fine_tuned.pth"
+
+# Configuration
+TEST_TRAJECTORY="./data/evaluation/test_md.extxyz"
+CHECKPOINT="./sevennet_finetune/checkpoint_fine_tuned.pth"
+OUTPUT_DIR="./evaluation_results"
+
+# Run evaluation
+python evaluate_model.py \
+    --trajectory ${TEST_TRAJECTORY} \
+    --checkpoint ${CHECKPOINT} \
+    --output_dir ${OUTPUT_DIR}
+
+echo "Evaluation completed!"
+echo "Results saved to: ${OUTPUT_DIR}"

@@ -1,18 +1,16 @@
 #!/bin/bash
 #$ -cwd
-#$ -l h_rt=2:00:00
-#$ -l cpu_40=1
+#$ -l h_rt=01:00:00
+#$ -l cpu_4=1
 #$ -N extract_dft
-#$ -o extract_dft.out
-#$ -e extract_dft.err
 
 module purge
+module load python/3.11
 
-WORK_DIR="/gs/fs/tga-ishikawalab/yang/surface-diffusion-nnp/src/fine_tune"
-OUTCAR_PATH="$WORK_DIR/results_modelA/03_vasp/tasks"
-OUT_DIR="$WORK_DIR/results_modelA/04_dft"
+# Paths
+OUTCAR_PATH="../01_vasp/4_single_point_tasks"
 
-cd "$WORK_DIR"
-python 04_extract_dft_data.py "$OUTCAR_PATH" "train.xyz"
-mkdir -p "$OUT_DIR"
-mv train.xyz "$OUT_DIR/"
+echo "Extracting DFT data from VASP OUTCAR files..."
+python 00_get_nep_dataset.py "$OUTCAR_PATH" "train.xyz"
+
+echo "Extraction completed. train.xyz created in current directory."

@@ -9,7 +9,7 @@ CHECKPOINT="./sevennet_finetune/checkpoint_fine_tuned.pth"
 OUTPUT_DIR="./evaluation_results"
 
 # Run evaluation
-python evaluate_model.py \
+python 02_plot_evaluate.py \
     --trajectory ${TEST_TRAJECTORY} \
     --checkpoint ${CHECKPOINT} \
     --output_dir ${OUTPUT_DIR}
