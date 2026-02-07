@@ -6,6 +6,7 @@ import glob
 
 # Paths
 FPS_RESULTS_DIR = Path("3_fps_results")
+SELECTED_EXTXYZ = Path("selected.extxyz")
 OUTPUT_DIR = Path("4_single_point_tasks")
 
 # INCAR for single point calculation
@@ -55,22 +56,26 @@ def setup_single_point_task(atoms, task_dir: Path):
     print(f"✓ {task_dir.name}")
 
 def main():
-    # Find FPS selected structures
-    fps_xyz_files = list(FPS_RESULTS_DIR.glob("*/updated_ref_structures_*.xyz"))
-    
-    if not fps_xyz_files:
-        print("Error: No FPS selected structures found")
-        print(f"Looking in: {FPS_RESULTS_DIR}")
-        return
-    
-    print(f"Found {len(fps_xyz_files)} FPS result files")
-    
-    # Read all selected structures
-    all_structures = []
-    for fps_file in fps_xyz_files:
-        structures = read(fps_file, index=':')
-        all_structures.extend(structures)
-        print(f"Read {len(structures)} structures from {fps_file.name}")
+    # Prefer selected.extxyz if present (FPS + event pool merged)
+    if SELECTED_EXTXYZ.exists():
+        all_structures = read(SELECTED_EXTXYZ, index=':')
+        if not isinstance(all_structures, list):
+            all_structures = [all_structures]
+        print(f"Using {SELECTED_EXTXYZ} with {len(all_structures)} structures")
+    else:
+        # Fallback: find FPS selected structures
+        fps_xyz_files = list(FPS_RESULTS_DIR.glob("*/updated_ref_structures_*.xyz"))
+        if not fps_xyz_files:
+            print("Error: No FPS selected structures found")
+            print(f"Looking in: {FPS_RESULTS_DIR} or {SELECTED_EXTXYZ}")
+            return
+
+        print(f"Found {len(fps_xyz_files)} FPS result files")
+        all_structures = []
+        for fps_file in fps_xyz_files:
+            structures = read(fps_file, index=':')
+            all_structures.extend(structures)
+            print(f"Read {len(structures)} structures from {fps_file.name}")
     
     print(f"\nTotal structures for single point calculation: {len(all_structures)}")
     print("=" * 60)

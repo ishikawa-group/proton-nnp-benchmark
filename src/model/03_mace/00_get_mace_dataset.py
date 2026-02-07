@@ -3,6 +3,7 @@ import sys
 import glob
 import logging
 import random
+import argparse
 import subprocess
 import numpy as np
 from ase.io import read, write
@@ -395,22 +396,34 @@ def process_trajectories(config):
         return False
 
 
-def main():
-    """Main entry point for MACE dataset generation script.
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Build MACE dataset from VASP outputs",
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
+    )
+    parser.add_argument("--input", required=True, help="Base directory containing VASP outputs")
+    parser.add_argument("--pattern", default="task_*", help="Directory glob pattern")
+    parser.add_argument("--output_dir", default="data", help="Output directory for datasets")
+    parser.add_argument("--sample_interval", type=int, default=1, help="Sampling interval")
+    parser.add_argument("--train_ratio", type=float, default=0.9, help="Train ratio")
+    parser.add_argument("--valid_ratio", type=float, default=0.0, help="Validation ratio")
+    parser.add_argument("--test_ratio", type=float, default=0.1, help="Test ratio")
+    parser.add_argument("--seed", type=int, default=42, help="Random seed")
+    return parser.parse_args()
 
-    Sets up configuration parameters and processes VASP AIMD trajectories
-    to generate MACE-compatible training datasets.
-    """
+
+def main():
+    args = parse_args()
     config = {
-        'base_directory': '/gs/fs/tga-ishikawalab/yang/aimd_cal',
-        'directory_pattern': '*aimd*',
-        'output_directory': 'mace_dataset',
-        'output_file': 'BaZrO3_Y10_trajectory.xyz',
-        'sample_interval': 100,
-        'train_ratio': 0.9,
-        'valid_ratio': 0.0,
-        'test_ratio': 0.1,
-        'random_seed': 42
+        'base_directory': args.input,
+        'directory_pattern': args.pattern,
+        'output_directory': args.output_dir,
+        'output_file': 'trajectory.xyz',
+        'sample_interval': args.sample_interval,
+        'train_ratio': args.train_ratio,
+        'valid_ratio': args.valid_ratio,
+        'test_ratio': args.test_ratio,
+        'random_seed': args.seed
     }
 
     logger = setup_logging()

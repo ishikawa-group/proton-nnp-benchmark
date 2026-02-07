@@ -11,7 +11,7 @@ module load python/3.11
 echo "Running FPS sampling..."
 python 3_fps_soap.py \
     --ref '' \
-    --cand 2_aimd_merged.xyz \
+    --cand 2_aimd_merged.extxyz \
     --n_jobs 160 \
     --batch_size 100 \
     --r_cut 6.0 \

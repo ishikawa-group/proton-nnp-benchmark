@@ -7,7 +7,7 @@ Complete workflow for Y-doped BaZrO3 (+H) system: relaxation → AIMD → FPS sa
 ```
 1_relax → 2_aimd → 2.5_merge → 3_fps_soap → 4_single_point
    ↓         ↓         ↓            ↓            ↓
- CONTCAR   XDATCAR  merged.xyz  selected    DFT dataset
+ CONTCAR   XDATCAR  merged.extxyz  selected    DFT dataset
                                 structures
 ```
 
@@ -34,7 +34,7 @@ Complete workflow for Y-doped BaZrO3 (+H) system: relaxation → AIMD → FPS sa
 │   ├── task_001_700K/
 │   ├── task_001_800K/
 │   └── ...
-├── 2_aimd_merged.xyz           # Merged AIMD trajectories
+├── 2_aimd_merged.extxyz        # Merged AIMD trajectories
 ├── 3_fps_results/              # FPS selected structures
 │   └── YYYY-MM-DD-HH-MM-SS/
 │       └── BaZrYOH/
@@ -77,14 +77,26 @@ qsub run_1_relax.sh
 qsub run_2_aimd.sh
 ```
 
+**Config-driven options**:
+
+`2_aimd.py` can read `configs/metadata.yaml` for temperatures, timestep, duration, and save interval:
+
+```bash
+python 2_aimd.py --config ../../configs/metadata.yaml
+```
+
 **Parameters**:
 
-- 6 temperatures: 700, 800, 900, 1000, 1100, 1200 K
-- 24 tasks total (4 structures × 6 temperatures)
+- 8 temperatures: 500, 600, 700, 800, 900, 1000, 1100, 1200 K
+- 32 tasks total (4 structures × 8 temperatures)
 - 10 ps per simulation (20,000 steps × 0.5 fs)
 - NVT ensemble (Nosé-Hoover thermostat)
 - ENCUT = 400 eV
 - K-points: Γ-point only
+
+**Trajectory save interval**:
+
+- 5 fs (via `NBLOCK`, derived from `POTIM`)
 
 ---
 
@@ -92,7 +104,7 @@ qsub run_2_aimd.sh
 
 **Purpose**: Combine all AIMD trajectories into single file  
 **Input**: `2_aimd_tasks/task_*/XDATCAR`  
-**Output**: `2_aimd_merged.xyz`
+**Output**: `2_aimd_merged.extxyz`
 
 ```bash
 qsub run_2.5_merge.sh
@@ -102,6 +114,8 @@ Or run directly:
 
 ```bash
 python 2.5_merge_aimd.py
+```
+
 ```
 
 **Details**:
@@ -116,7 +130,7 @@ python 2.5_merge_aimd.py
 ### Step 3: Farthest Point Sampling (FPS)
 
 **Purpose**: Select diverse structures from merged AIMD trajectories  
-**Input**: `2_aimd_merged.xyz`  
+**Input**: `2_aimd_merged.extxyz`  
 **Output**: `3_fps_results/*/updated_ref_structures_*.xyz`
 
 ```bash
@@ -140,11 +154,11 @@ qsub run_3_fps.sh
 ### Step 4: Single Point Calculations
 
 **Purpose**: Calculate accurate energies and forces for training dataset  
-**Input**: `3_fps_results/*/updated_ref_structures_*.xyz`  
+**Input**: `selected.extxyz` (recommended) or `3_fps_results/*/updated_ref_structures_*.xyz`  
 **Output**: `4_single_point_tasks/task_*/OUTCAR`
 
 ```bash
-# First, run 4_single_point.py to determine number of tasks
+# Use selected.extxyz if present (preferred), otherwise FPS results
 python 4_single_point.py
 
 # Then update NTASKS in run_4_single_point.sh and submit
@@ -157,6 +171,10 @@ qsub run_4_single_point.sh
 - NSW = 0 (no ionic steps)
 - ENCUT = 520 eV
 - K-points: 2×2×2 Γ-centered
+
+**Extract labeled dataset**:
+
+(To be added when model-specific extraction is finalized)
 
 ---
 

@@ -11,8 +11,8 @@ ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/model/02_nep/GPUMD"
 GPUMD_ARCH="${GPUMD_ARCH:-sm_90}"
 
 echo "[INFO] nvcc : $(which nvcc)"; nvcc --version
-echo "[INFO] g++  : $(which g++)" ; g++ --version
-echo "[INFO] ROOT : $ROOT"
+ echo "[INFO] g++  : $(which g++)" ; g++ --version
+ echo "[INFO] ROOT : $ROOT"
 
 set -euo pipefail
 cd "$ROOT/src"

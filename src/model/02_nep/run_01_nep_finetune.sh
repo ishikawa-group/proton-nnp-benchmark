@@ -4,55 +4,44 @@
 #$ -l h_rt=24:00:00
 #$ -N nep_finetune
 
+module purge
 module load cuda/11.8.0 gcc/14.2.0
 
-curl -LsSf https://astral.sh/uv/install.sh | sh
-export PATH="$HOME/.local/bin:$PATH"
+ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
+NEP_BIN="$ROOT/src/model/02_nep/GPUMD/src/nep"
 
-uv venv
-source .venv/bin/activate
-uv pip install ase
+# Provide your pretrained NEP model paths here
+NEP_MODEL="/path/to/nep_model.txt"
+NEP_RESTART="/path/to/nep_model.restart"
 
-NEP_MODEL="/gs/fs/tga-ishikawalab/yang/surface-diffusion-nnp/GPUMD/potentials/nep/nep89_20250409/nep89_20250409.txt"
-NEP_RESTART="/gs/fs/tga-ishikawalab/yang/surface-diffusion-nnp/GPUMD/potentials/nep/nep89_20250409/nep89_20250409.restart"
-NEP_BIN="/gs/fs/tga-ishikawalab/yang/surface-diffusion-nnp/GPUMD/src/nep"
+TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
+OUT_DIR="$ROOT/result/nep/finetune/$TIMESTAMP"
+mkdir -p "$OUT_DIR"
 
-python 05_nep_finetune_only_train.py results_modelA/04_dft/train.xyz "$NEP_MODEL" "$NEP_RESTART"
+cp train.xyz "$OUT_DIR"/train.xyz
+cd "$OUT_DIR" || exit 1
 
-mkdir -p results_modelA/05_finetune
-mv train.xyz test.xyz model.xyz nep.in nep.restart results_modelA/05_finetune/
+# Prepare train.xyz + nep.in
+python "$ROOT/src/model/02_nep/01_nep_finetune.py" train.xyz "$NEP_MODEL" "$NEP_RESTART"
 
-cd results_modelA/05_finetune
+# Run NEP
 "$NEP_BIN" > nep.log 2>&1
 
-deactivate
-rm -rf .venv
-
+# Plot results (GPUMDkit)
 module load gcc/14.2.0
-
-# Set paths
-ROOT="/gs/fs/tga-ishikawalab/yang/surface-diffusion-nnp/GPUMD"
-WORK_DIR="/gs/fs/tga-ishikawalab/yang/surface-diffusion-nnp/src/fine_tune"
-
-# Create temporary directory and install GPUMDkit
-TMP_DIR=$(mktemp -d -p "$WORK_DIR" gpumdkit_XXXXXX)
+TMP_DIR=$(mktemp -d -p "$OUT_DIR" gpumdkit_XXXXXX)
 cd "$TMP_DIR"
 git clone --depth 1 https://github.com/zhyan0603/GPUMDkit.git
-
-# Set environment
-export GPUMD_path="$ROOT"
+export GPUMD_path="$ROOT/src/model/02_nep/GPUMD"
 export GPUMDkit_path="$TMP_DIR/GPUMDkit"
 export PATH="${GPUMDkit_path}:${PATH}"
 chmod +x "${GPUMDkit_path}/gpumdkit.sh"
 
-# Generate plots
-PLOT_DIR="$WORK_DIR/results_modelA/06_plot"
-cd "$WORK_DIR/results_modelA/05_finetune" || exit 1
-mkdir -p "$PLOT_DIR"
+cd "$OUT_DIR" || exit 1
+mkdir -p plots
 
 gpumdkit.sh -plt train save
 gpumdkit.sh -plt train_test save
 
-# Move images and cleanup
-mv -f *.png "$PLOT_DIR"/
+mv -f *.png plots/
 rm -rf "$TMP_DIR"

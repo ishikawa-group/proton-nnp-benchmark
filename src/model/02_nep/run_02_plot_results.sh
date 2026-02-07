@@ -6,9 +6,8 @@
 
 module load gcc/14.2.0
 
-# Set paths
-ROOT="/gs/fs/tga-ishikawalab/yang/surface-diffusion-nnp/GPUMD"
-WORK_DIR="/gs/fs/tga-ishikawalab/yang/surface-diffusion-nnp/src/fine_tune"
+ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/model/02_nep/GPUMD"
+WORK_DIR="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/model/02_nep"
 
 # Create temporary directory and install GPUMDkit
 TMP_DIR=$(mktemp -d -p "$WORK_DIR" gpumdkit_XXXXXX)
@@ -21,10 +20,16 @@ export GPUMDkit_path="$TMP_DIR/GPUMDkit"
 export PATH="${GPUMDkit_path}:${PATH}"
 chmod +x "${GPUMDkit_path}/gpumdkit.sh"
 
-# Generate plots
-PLOT_DIR="$WORK_DIR/results_bulk/06_plot"
-cd "$WORK_DIR/results_bulk/05_finetune" || exit 1
+# Generate plots (run inside a finetune result directory)
+if [ -z "$1" ]; then
+  echo "Usage: $0 <finetune_result_dir>"
+  exit 1
+fi
+TARGET_DIR="$1"
+PLOT_DIR="$TARGET_DIR/plots"
 mkdir -p "$PLOT_DIR"
+
+cd "$TARGET_DIR" || exit 1
 
 gpumdkit.sh -plt train save
 gpumdkit.sh -plt train_test save

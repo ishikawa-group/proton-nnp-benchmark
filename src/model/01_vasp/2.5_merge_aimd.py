@@ -1,14 +1,24 @@
 #!/usr/bin/env python3
-"""Merge AIMD trajectories from XDATCAR files."""
+"""Merge AIMD trajectories from XDATCAR files into extxyz."""
 from pathlib import Path
 from ase.io import read, write
 
 # Paths
 AIMD_DIR = Path("2_aimd_tasks")
-OUTPUT_FILE = "2_aimd_merged.xyz"
+OUTPUT_FILE = "2_aimd_merged.extxyz"
+
+def _extract_temperature(task_dir: Path) -> int | None:
+    name = task_dir.name
+    if "K" not in name:
+        return None
+    try:
+        temp_str = name.split("_")[-1].replace("K", "")
+        return int(temp_str)
+    except Exception:
+        return None
 
 def main():
-    """Merge all XDATCAR files into single XYZ file."""
+    """Merge all XDATCAR files into single extxyz file."""
     aimd_dirs = sorted(AIMD_DIR.glob("task_*"))
     
     if not aimd_dirs:
@@ -29,6 +39,12 @@ def main():
         
         try:
             structures = read(xdatcar, index=":")
+            temperature = _extract_temperature(aimd_dir)
+            for i, atoms in enumerate(structures):
+                atoms.info["source"] = str(xdatcar)
+                atoms.info["frame"] = i
+                if temperature is not None:
+                    atoms.info["temperature"] = temperature
             all_structures.extend(structures)
             print(f"✓ {aimd_dir.name}: {len(structures)} frames")
         except Exception as e:

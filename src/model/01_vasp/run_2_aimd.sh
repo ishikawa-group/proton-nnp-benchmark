@@ -3,7 +3,7 @@
 #$ -l cpu_80=1
 #$ -l h_rt=48:00:00
 #$ -N vasp_aimd
-#$ -t 1-24
+#$ -t 1-32
 #$ -tc 6
 
 module purge

@@ -17,11 +17,12 @@ Fine-tune NEP potential using DFT data from VASP calculations.
 
 ## Files
 
-- `00_extract_dft_data.py` - Extract DFT data from OUTCAR to XYZ format
+- `00_get_nep_dataset.py` - Extract DFT data from OUTCAR to XYZ format
 - `run_00_extract_dft.sh` - Run extraction
 - `01_nep_finetune.py` - Prepare NEP training files (nep.in, train.xyz)
-- `run_01_nep_finetune.sh` - Run NEP fine-tuning
-- `run_00_build_gpumd.sh` - Build GPUMD from source (optional)
+- `run_01_nep_finetune.sh` - Run NEP fine-tuning (timestamped output)
+- `run_02_plot_results.sh` - Plot with GPUMDkit (takes result dir)
+- `run_00_bulid_gpumd.sh` - Build GPUMD from source (optional)
 
 ## Usage
 
@@ -36,27 +37,36 @@ qsub run_00_extract_dft.sh
 
 ---
 
-### Step 1: NEP Fine-tuning
+### Step 1: NEP Fine-tuning (timestamped)
 
 ```bash
 qsub run_01_nep_finetune.sh
 ```
 
-**Requires**:
+This creates:
 
-- Pretrained NEP model file (e.g., `nep89_20250409.txt`)
-- NEP restart file (e.g., `nep89_20250409.restart`)
+```
+/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/result/nep/finetune/<timestamp>/
+  train.xyz
+  nep.in
+  nep.restart
+  nep.log
+  nep.txt
+```
 
-**Process**:
+---
 
-1. Prepare training files (train.xyz, nep.in)
-2. Fine-tune NEP using GPU
-3. Generate plots
+### Step 2: Plot Results
 
-**Output**:
+```bash
+qsub run_02_plot_results.sh /gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/result/nep/finetune/<timestamp>
+```
 
-- `nep.txt` - Finetuned NEP potential
-- Training curves and analysis plots
+Plots are saved under:
+
+```
+<timestamp>/plots/
+```
 
 ---
 
@@ -64,7 +74,7 @@ qsub run_01_nep_finetune.sh
 
 ### Extraction Settings
 
-In `00_extract_dft_data.py`:
+In `00_get_nep_dataset.py`:
 
 ```python
 dataset = vasp2nep(
@@ -106,17 +116,16 @@ generation 30000
 
 ---
 
-## Output Structure
+## Output Structure (per run)
 
 ```
-02_nep/
-├── train.xyz              # Extracted DFT data
-├── test.xyz               # (empty if test_data_frames=0)
-├── nep.in                 # NEP training input
-├── nep.txt                # Trained potential
-├── nep.restart            # Restart file
-├── train.out              # Training output
-└── plots/                 # Training analysis
+result/nep/finetune/<timestamp>/
+├── train.xyz
+├── nep.in
+├── nep.txt
+├── nep.restart
+├── nep.log
+└── plots/
     ├── train_energy.png
     ├── train_force.png
     └── train_virial.png
