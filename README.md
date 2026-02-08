@@ -19,12 +19,13 @@ src/
     01_vasp/              # DFT workflow: relax → AIMD → FPS+SOAP → single-point
     02_nep/               # NEP dataset extraction + finetune
     03_mace/              # MACE dataset extraction + finetune
-    04_sevennet/          # SevenNet finetune + evaluation + LAMMPS deploy
+    04_sevennet/          # SevenNet finetune + evaluation
   simulation/
-    03_mace_md/           # MD analysis scripts
-    04_sevennet_md/       # LAMMPS deploy helper
+    02_nep_gpumd/         # GPUMD runs for NEP
+    03_mace_md/           # LAMMPS (ML-IAP) runs for MACE
+    04_sevennet_md/       # LAMMPS (e3gnn) runs for SevenNet
+  mdkit/                  # Postprocessing utilities
 result/                   # Outputs, plots, analyses
-docs/manuscript/          # Paper draft and figures
 ```
 
 ---
@@ -61,25 +62,23 @@ Convert VASP outputs to model-specific datasets.
 
 - NEP: `src/model/02_nep/00_get_nep_dataset.py`
 - MACE: `src/model/03_mace/00_get_mace_dataset.py`
-- Dataset split: (to be added when model-specific extraction is finalized)
-- SevenNet: use extxyz/OUTCAR directly as needed
+- SevenNet: reuse MACE dataset generator (extxyz)
 
 ### 3. Finetune NNPs
 
 Model-specific finetuning scripts:
 
-- NEP: `src/model/02_nep/01_nep_finetune.py`
+- NEP: `src/model/02_nep/run_01_nep_finetune.sh`
 - MACE: `src/model/03_mace/run_01_mace_finetune.sh`
-- SevenNet: `src/model/04_sevennet/01_sevennet_finetune.py`
+- SevenNet: `src/model/04_sevennet/run_01_sevennet_finetune.sh`
 
 ### 4. MD Simulations
 
-Use finetuned models for MD runs (LAMMPS or native).
+Use finetuned models for MD runs.
 
-Helpers:
-
-- SevenNet deploy: `src/simulation/04_sevennet_md/deploy_lammps.sh`
-- MACE analysis: `src/simulation/03_mace_md/analyze_proton_diffusion.py`
+- NEP/GPUMD: `src/simulation/02_nep_gpumd/`
+- MACE/LAMMPS (ML-IAP): `src/simulation/03_mace_md/`
+- SevenNet/LAMMPS (e3gnn): `src/simulation/04_sevennet_md/`
 
 ### 5. Benchmark Analysis
 
@@ -87,8 +86,9 @@ Compare across VASP/NEP/SevenNet/MACE:
 
 - Energy/force parity
 - Diffusion coefficients and Arrhenius fits
-- MSD/VACF/RDF and microscopic transport analysis
-- Temperature dependence and model-to-model ranking
+- MSD/RDF and microscopic transport analysis
+
+Postprocessing helpers: `src/mdkit/`
 
 Outputs are stored under `result/`.
 
