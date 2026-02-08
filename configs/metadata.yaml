@@ -1,0 +1,26 @@
+# System and AIMD settings
+system:
+  material: BaZrO3
+  supercell: [2, 2, 2]
+  dopant:
+    element: Y
+    site: B
+    fraction: 0.125
+    rule: H_count_equals_Y_count
+  proton:
+    count_per_supercell: auto   # derived from dopant count
+    placement_variants: 2       # number of initial H positions/orientations
+  element_order: [Ba, Zr, Y, O, H]
+
+aimd:
+  temperatures_K: [500, 600, 700, 800, 900, 1000, 1100, 1200]
+  timestep_fs: 0.5
+  duration_ps: 10
+  ensemble: NVT
+  save_interval_fs: 5
+
+vasp:
+  encut_relax_eV: 520
+  encut_aimd_eV: 400
+  kpoints_relax: [2, 2, 2]
+  kpoints_aimd: [1, 1, 1]
