@@ -13,7 +13,7 @@ system:
   element_order: [Ba, Zr, Y, O, H]
 
 aimd:
-  temperatures_K: [500, 600, 700, 800, 900, 1000, 1100, 1200]
+  temperatures_K: [550, 700, 850, 1000, 1150]
   timestep_fs: 0.5
   duration_ps: 10
   ensemble: NVT
