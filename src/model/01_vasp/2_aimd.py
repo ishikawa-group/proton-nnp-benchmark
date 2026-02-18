@@ -20,10 +20,10 @@ DEFAULT_SAVE_INTERVAL_FS = 5.0
 # INCAR template (TEBEG/TEEND, NSW, POTIM, NBLOCK will be replaced)
 INCAR_TEMPLATE = """# Y-doped BaZrO3 proton diffusion AIMD
 PREC = Normal
-ENCUT = 400
-EDIFF = 1E-4
+ENCUT = 520
+EDIFF = 1E-5
 NELM = 40
-ALGO = VeryFast
+ALGO = Fast
 LREAL = Auto
 
 GGA = PE

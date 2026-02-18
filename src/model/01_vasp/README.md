@@ -91,7 +91,7 @@ python 2_aimd.py --config ../../configs/metadata.yaml
 - 32 tasks total (4 structures × 8 temperatures)
 - 10 ps per simulation (20,000 steps × 0.5 fs)
 - NVT ensemble (Nosé-Hoover thermostat)
-- ENCUT = 400 eV
+- ENCUT = 520 eV
 - K-points: Γ-point only
 
 **Trajectory save interval**:

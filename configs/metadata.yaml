@@ -21,6 +21,6 @@ aimd:
 
 vasp:
   encut_relax_eV: 520
-  encut_aimd_eV: 400
+  encut_aimd_eV: 520
   kpoints_relax: [2, 2, 2]
   kpoints_aimd: [1, 1, 1]
