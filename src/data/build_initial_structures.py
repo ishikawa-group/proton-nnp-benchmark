@@ -79,6 +79,9 @@ def main() -> None:
     supercell = system.get("supercell", [2, 2, 2])
     dopant = system.get("dopant", {}).get("element", "Y")
     host = system.get("dopant", {}).get("site", "Zr")
+    # Accept perovskite sublattice notation from config (B-site -> Zr in BaZrO3).
+    if isinstance(host, str) and host.upper() == "B":
+        host = "Zr"
     ratio = system.get("dopant", {}).get("fraction", 0.125)
 
     # Rule: H count equals Y count (auto)
