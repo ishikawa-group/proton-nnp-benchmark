@@ -17,7 +17,8 @@ python 3_fps_soap.py \
     --r_cut 6.0 \
     --n_max 8 \
     --l_max 6 \
-    --threshold 0.95 \
+    --threshold 0.94 \
+    --max_fps_rounds 400 \
     --dynamic_species \
     --save_dir 3_fps_results
 

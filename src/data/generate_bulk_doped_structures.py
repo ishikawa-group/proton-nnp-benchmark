@@ -94,6 +94,30 @@ def check_proton_distances(structure: Atoms, min_hh_distance: float = 2.0) -> bo
     return True
 
 
+def check_new_proton_environment(
+    structure: Atoms,
+    proton_index: int,
+    min_hh_distance: float = 2.0,
+    min_h_cation_distances: Optional[Dict[str, float]] = None,
+) -> bool:
+    """Validate local environment around a newly added proton using MIC distances."""
+    if min_h_cation_distances is None:
+        min_h_cation_distances = {"Zr": 1.20, "Y": 1.20, "Ba": 1.80}
+
+    symbols = structure.get_chemical_symbols()
+    distances = structure.get_distances(proton_index, list(range(len(structure))), mic=True)
+
+    for idx, (sym, dist) in enumerate(zip(symbols, distances)):
+        if idx == proton_index:
+            continue
+        if sym == "H" and dist < min_hh_distance:
+            return False
+        min_dist = min_h_cation_distances.get(sym)
+        if min_dist is not None and dist < min_dist:
+            return False
+    return True
+
+
 def add_protons_with_constraints(
     structure: Atoms,
     n_protons: int,
@@ -101,6 +125,7 @@ def add_protons_with_constraints(
     oh_distance: float = 0.98,
     screening_radius: float = 4.0,
     min_hh_distance: float = 2.0,
+    min_h_cation_distances: Optional[Dict[str, float]] = None,
     max_attempts: int = 100,
 ) -> Atoms:
     new_structure = structure.copy()
@@ -141,12 +166,29 @@ def add_protons_with_constraints(
                 unit_vec = np.random.randn(3)
                 unit_vec /= np.linalg.norm(unit_vec)
 
-            proton_pos = o_pos - unit_vec * oh_distance
-            temp_structure.append(Atom("H", position=proton_pos))
-            if check_proton_distances(temp_structure, min_hh_distance):
-                added_protons += 1
-            else:
+            trial_dirs = [-unit_vec]
+            for _ in range(24):
+                rand = np.random.randn(3)
+                rand /= np.linalg.norm(rand)
+                trial_dirs.append(rand)
+
+            placed = False
+            for direction in trial_dirs:
+                proton_pos = o_pos + direction * oh_distance
+                temp_structure.append(Atom("H", position=proton_pos))
+                proton_index = len(temp_structure) - 1
+                if check_new_proton_environment(
+                    temp_structure,
+                    proton_index,
+                    min_hh_distance=min_hh_distance,
+                    min_h_cation_distances=min_h_cation_distances,
+                ):
+                    added_protons += 1
+                    placed = True
+                    break
                 temp_structure.pop()
+            if not placed:
+                continue
 
         if added_protons == n_protons:
             temp_structure.wrap()
@@ -155,7 +197,14 @@ def add_protons_with_constraints(
     if min_hh_distance > 1.5:
         print(f"[warn] Relaxing H-H distance to 1.5 Å from {min_hh_distance} Å and retrying.")
         return add_protons_with_constraints(
-            new_structure, n_protons, dopant, oh_distance, screening_radius, 1.5, max_attempts // 2
+            new_structure,
+            n_protons,
+            dopant,
+            oh_distance,
+            screening_radius,
+            1.5,
+            min_h_cation_distances,
+            max_attempts // 2,
         )
 
     raise ValueError(
@@ -232,6 +281,11 @@ def validate_structure(structure: Atoms, expected_composition: Optional[Dict[str
         print("[warn] Y-Y distance constraint violated")
     if not check_proton_distances(structure, 2.0):
         print("[warn] H-H distance constraint violated")
+    for i, atom in enumerate(structure):
+        if atom.symbol != "H":
+            continue
+        if not check_new_proton_environment(structure, i):
+            print(f"[warn] Proton local environment constraint violated around atom index {i}")
 
     print("Structure validation passed")
     return True
@@ -250,6 +304,7 @@ def generate_doped_structure(
     min_yy_distance: float = 5.0,
     screening_radius: float = 4.0,
     min_hh_distance: float = 2.0,
+    min_h_cation_distances: Optional[Dict[str, float]] = None,
 ) -> Tuple[Atoms, Dict[str, Any]]:
     if random_seed is not None:
         random.seed(random_seed)
@@ -285,6 +340,7 @@ def generate_doped_structure(
                     oh_distance=0.98,
                     screening_radius=screening_radius,
                     min_hh_distance=min_hh_distance,
+                    min_h_cation_distances=min_h_cation_distances,
                 )
             else:
                 supercell = add_protons_simple(supercell, proton_count, dopant, oh_distance=0.98)
@@ -311,6 +367,9 @@ def generate_doped_structure(
             "min_hh_distance": min_hh_distance,
             "min_yy_distance": min_yy_distance,
             "oh_distance": 0.98,
+            "min_h_cation_distances": min_h_cation_distances
+            if min_h_cation_distances is not None
+            else {"Zr": 1.20, "Y": 1.20, "Ba": 1.80},
         },
     }
     return supercell, metadata

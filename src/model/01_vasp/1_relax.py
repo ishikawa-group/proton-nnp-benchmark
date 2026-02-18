@@ -57,7 +57,8 @@ def setup_task(poscar: Path, task_dir: Path):
     print(f"✓ {task_dir.name}")
 
 def main():
-    poscar_files = sorted(POSCAR_DIR.glob("POSCAR_*"))
+    # Ignore metadata sidecars such as POSCAR_001.json
+    poscar_files = sorted(p for p in POSCAR_DIR.glob("POSCAR_*") if p.suffix == "")
     print(f"Found {len(poscar_files)} structures in {POSCAR_DIR}")
     
     for i, poscar in enumerate(poscar_files, 1):
