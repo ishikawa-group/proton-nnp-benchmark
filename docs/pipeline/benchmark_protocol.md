@@ -19,63 +19,79 @@ Output per run:
 
 ---
 
-## 2. Core Metrics
+## 2. Required Benchmark Metrics
 
-### A. Diffusion (Primary)
+These metrics are the mandatory comparison set for this project.
 
-- MSD(t) for each seed
-- Diffusion coefficient D(T) from linear fit in the diffusive regime
-- Arrhenius fit: ln(D) vs 1/T to extract activation energy Ea
+### A. Static Accuracy (single-point vs DFT)
+
+- Energy MAE/RMSE (meV/atom)
+- Force MAE/RMSE (eV/Angstrom)
+- Stress MAE (GPa, required when discussing cell/pressure behavior)
+
+Notes:
+
+- Report on a held-out test set and keep the same split for all models.
+- Provide both overall values and per-temperature subsets when possible.
+
+### B. MD Structural and Transport Consistency (AIMD vs NNP-MD)
+
+- RDF g(r): peak position and peak height deviations
+- MSD(t) and diffusion coefficient D(T)
+- Arrhenius fit from D(T): ln(D) vs 1/T to extract Ea
+- Key bond-length distribution (especially O-H)
+- Coordination-number distribution (for relevant local environments)
 
 Scripts:
+
 - `src/simulation/03_mace_md/plot_msd.py`
 - `src/simulation/03_mace_md/plot_diffusion.py`
-- `src/simulation/03_mace_md/plot_arrhenius.py`
+- `src/simulation/03_mace_md/analyze_rdf.py`
 
-Recommendation:
+### C. Stability and Practical Usability
 
-- Use 900-1200 K for main Arrhenius fit
-- 500-700 K data used for structural comparison unless enough hop events
-
-### B. Mechanism Statistics
-
-- Transfer count per time
-- Waiting time distribution
-- Reorientation vs transfer ratios (if reorientation is tracked)
-
-### C. Structural Consistency
-
-- RDF: O-O, O-H, H...O
-- O-H bond length distribution
-- Hydrogen bond angle distribution
-
-Script:
-- `src/simulation/analyze_rdf.py`
-### D. Stability and Efficiency
-
-- Energy drift
-- Temperature stability
-- Walltime performance (ns/day) for each model
+- Long-run stability (whether MD crashes: atom overlap, energy blow-up)
+- Stable trajectory length before failure (steps or ps)
+- Runtime cost (steps/s or ns/day)
+- Resource usage (GPU memory, device type)
 
 ---
 
-## 3. Output Layout
+## 3. Optional (Nice-to-Have) Metrics
+
+- Transfer count and waiting-time statistics
+- Reorientation vs transfer ratios (if tracked)
+- Energy drift and temperature stability diagnostics
+
+Recommendation:
+
+- Use 900-1200 K for main Arrhenius fit.
+- Use 500-700 K mainly for structural comparison unless hop statistics are sufficient.
+
+---
+
+## 4. Output Layout
 
 Suggested structure:
 
 - `result/<model>/md/` for raw MD output
 - `result/<model>/analysis/` for plots and summary files
 
-Summary tables:
+Required summary tables:
 
-- `benchmark_matrix.csv` (RMSE, D(T), Ea, stability)
-- `diffusion_coefficients.txt`
-- `arrhenius_parameters.txt`
+- `result/benchmark/table_01_static_accuracy.csv`
+- `result/benchmark/table_02_md_behavior_and_cost.csv`
+- `result/benchmark/arrhenius_parameters.txt`
+
+Optional summary tables:
+
+- `result/benchmark/diffusion_coefficients.txt`
 
 ---
 
-## 4. Reporting Notes
+## 5. Reporting Notes
 
-- Always report temperature grid and MD length for each model
-- Report error bars from multiple seeds
-- For any low-temperature points with insufficient hops, mark as not used in Arrhenius fit
+- Always report temperature grid and MD length for each model.
+- Report error bars from multiple seeds where available.
+- For low-temperature points with insufficient hops, mark as excluded from Arrhenius fitting.
+- Report Arrhenius fitting range (recommended: 900-1200 K), R^2, and uncertainty of Ea.
