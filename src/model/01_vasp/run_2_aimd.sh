@@ -1,9 +1,9 @@
 #!/bin/bash
 #$ -cwd
 #$ -l cpu_80=1
-#$ -l h_rt=48:00:00
+#$ -l h_rt=24:00:00
 #$ -N vasp_aimd
-#$ -t 1-32
+#$ -t 1-20
 #$ -tc 6
 
 module purge
