@@ -8,6 +8,6 @@ module purge
 module load python/3.11
 
 echo "Merging AIMD trajectories..."
-python 2.5_merge_aimd.py
+python3 2.5_merge_aimd.py
 
 echo "Merge completed"

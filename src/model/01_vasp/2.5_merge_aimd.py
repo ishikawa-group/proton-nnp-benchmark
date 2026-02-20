@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Merge AIMD trajectories from XDATCAR files into extxyz."""
 from pathlib import Path
+from typing import Optional
+
 from ase.io import read, write
 
 # Paths
 AIMD_DIR = Path("2_aimd_tasks")
 OUTPUT_FILE = "2_aimd_merged.extxyz"
 
-def _extract_temperature(task_dir: Path) -> int | None:
+def _extract_temperature(task_dir: Path) -> Optional[int]:
     name = task_dir.name
     if "K" not in name:
         return None

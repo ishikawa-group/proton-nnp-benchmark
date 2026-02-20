@@ -3,11 +3,10 @@ import os
 import time
 from datetime import datetime
 from collections import defaultdict
-from itertools import compress
 
 import numpy as np
 import numba
-from ase import Atoms
+import matplotlib.pyplot as plt
 from ase.io import read, write
 from dscribe.descriptors import SOAP
 from numba import njit, prange
@@ -195,6 +194,54 @@ def compute_similarity_numpy(cand_soap, ref_soap=None, gamma=1.0):
     re = AverageLaplacianKernel(gamma=gamma)
     return re.create(cand_soap, ref_soap)
 
+
+def _pca_2d(X):
+    Xc = X - X.mean(axis=0, keepdims=True)
+    U, S, Vt = np.linalg.svd(Xc, full_matrices=False)
+    comp = Vt[:2].T
+    Z = Xc @ comp
+    var = (S ** 2) / max(1, X.shape[0] - 1)
+    var_ratio = var[:2] / var.sum()
+    return Z, var_ratio
+
+
+def _soap_struct_features(structures, n_jobs, species, r_cut, n_max, l_max):
+    soap_per_atom = compute_soap_descriptors(structures, n_jobs, species, r_cut, n_max, l_max)
+    if soap_per_atom.size == 0:
+        return np.array([])
+    features = []
+    for x in soap_per_atom:
+        features.append(np.hstack([x.mean(axis=0), x.std(axis=0)]))
+    return np.array(features, dtype=np.float64)
+
+
+def plot_soap_pca_2d(cand_structures, selected_structures, n_jobs, species, r_cut, n_max, l_max, stride, out_path):
+    if len(cand_structures) == 0 or len(selected_structures) == 0:
+        return
+    cand_sub = cand_structures[::max(1, stride)]
+    feat_c = _soap_struct_features(cand_sub, n_jobs, species, r_cut, n_max, l_max)
+    feat_s = _soap_struct_features(selected_structures, n_jobs, species, r_cut, n_max, l_max)
+    if feat_c.size == 0 or feat_s.size == 0:
+        return
+
+    X = np.vstack([feat_c, feat_s])
+    Z, var_ratio = _pca_2d(X)
+    n_c = len(feat_c)
+    Zc = Z[:n_c]
+    Zs = Z[n_c:]
+
+    plt.figure(figsize=(7, 6))
+    plt.scatter(Zc[:, 0], Zc[:, 1], s=6, c="#c7c7c7", alpha=0.45, label=f"AIMD (subsampled, n={n_c})")
+    plt.scatter(Zs[:, 0], Zs[:, 1], s=16, c="#d62728", alpha=0.85, label=f"FPS selected (n={len(Zs)})")
+    plt.xlabel(f"PC1 ({var_ratio[0] * 100:.1f}%)")
+    plt.ylabel(f"PC2 ({var_ratio[1] * 100:.1f}%)")
+    plt.title("FPS Coverage in SOAP-PCA Space")
+    plt.legend(frameon=False)
+    plt.tight_layout()
+    plt.savefig(out_path, dpi=220)
+    plt.close()
+
+
 def compare_and_update_structures(ref_structures, cand_structures, n_jobs=None, batch_size=50, species=["H", "C", "O", "N"], r_cut=10.0, n_max=6, l_max=4, 
                                   threshold=0.9, max_fps_rounds=None, save_soap=False, logger=None):
     round_num = 0
@@ -316,7 +363,7 @@ def compare_and_update_structures(ref_structures, cand_structures, n_jobs=None, 
 
 
 # Main function
-def main(ref_file, cand_file, n_jobs, batch_size, r_cut, n_max, l_max, threshold, dynamic_species, max_fps_rounds, save_soap, save_dir):
+def main(ref_file, cand_file, n_jobs, batch_size, r_cut, n_max, l_max, threshold, dynamic_species, max_fps_rounds, save_soap, save_dir, plot_2d, plot_stride):
     now = datetime.now()
     formatted_time = now.strftime("%Y-%m-%d-%H-%M-%S")
     save_path = os.path.join(save_dir, formatted_time)
@@ -353,12 +400,12 @@ def main(ref_file, cand_file, n_jobs, batch_size, r_cut, n_max, l_max, threshold
     for key in cand_dict:
         all_species.update(cand_dict[key][0].get_chemical_symbols())
     for key in ref_dict:
-        try:
-            all_species.update(cand_dict[key][0].get_chemical_symbols())
-        except:
-            continue
+        if len(ref_dict[key]) > 0:
+            all_species.update(ref_dict[key][0].get_chemical_symbols())
     all_species = list(all_species)
     total_logger.info(f"All Species: {all_species}, Dynamic Species: {dynamic_species}")
+    if n_jobs is None:
+        n_jobs = psutil.cpu_count(logical=False)
     
     total_logger.info(f"n_jobs: {n_jobs}, batch_size: {batch_size}, max_fps_rounds: {max_fps_rounds}")
     total_logger.info(f"r_cut: {r_cut}, n_max: {n_max}, l_max: {l_max}, threshold: {threshold}")
@@ -409,6 +456,21 @@ def main(ref_file, cand_file, n_jobs, batch_size, r_cut, n_max, l_max, threshold
             save_soap_to_hdf5(soap_dict, os.path.join(formula_path, f"updated_ref_soap_descriptors_{formula}.h5"))
             logger.info(f"SOAP descriptors saved to '{formula}/updated_ref_soap_descriptors_{formula}.h5'")
 
+        if plot_2d:
+            plot_path = os.path.join(formula_path, f"soap_pca_2d_{formula}.png")
+            plot_soap_pca_2d(
+                cand_dict[formula],
+                updated_structures,
+                n_jobs=n_jobs,
+                species=species,
+                r_cut=r_cut,
+                n_max=n_max,
+                l_max=l_max,
+                stride=plot_stride,
+                out_path=plot_path,
+            )
+            logger.info(f"2D coverage plot saved to '{formula}/soap_pca_2d_{formula}.png'")
+
         formula_end_time = time.time()
         logger.info(f"Done! Total time elapsed: {formula_end_time - formula_start_time:.2f} seconds")
         logger.info('Log end')
@@ -436,6 +498,23 @@ if __name__ == "__main__":
     parser.add_argument('--max_fps_rounds', type=int, default=None, help='Maximum number of FPS rounds. None for unlimited')
     parser.add_argument('--save_soap', action='store_true', help='Save SOAP descriptor to .h5 file or not. True or False')
     parser.add_argument('--save_dir', type=str, default='fps_results', help='Save directory')
+    parser.add_argument('--plot_2d', action='store_true', help='Generate SOAP-PCA 2D coverage plot')
+    parser.add_argument('--plot_stride', type=int, default=20, help='Subsample stride for candidate structures in 2D plot')
     args = parser.parse_args()
 
-    main(args.ref, args.cand, args.n_jobs, args.batch_size, args.r_cut, args.n_max, args.l_max, args.threshold, args.dynamic_species, args.max_fps_rounds, args.save_soap, args.save_dir)
+    main(
+        args.ref,
+        args.cand,
+        args.n_jobs,
+        args.batch_size,
+        args.r_cut,
+        args.n_max,
+        args.l_max,
+        args.threshold,
+        args.dynamic_species,
+        args.max_fps_rounds,
+        args.save_soap,
+        args.save_dir,
+        args.plot_2d,
+        args.plot_stride,
+    )
