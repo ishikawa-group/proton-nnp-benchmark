@@ -1,15 +1,46 @@
 import argparse
 import os
 import time
-from datetime import datetime
 from collections import defaultdict
 
+import h5py
 import numpy as np
 import matplotlib.pyplot as plt
 from ase.io import read, write
 from dscribe.descriptors import SOAP
 import psutil
-from utils import save_soap_to_hdf5, setup_logging, setup_total_logging
+import logging
+
+
+def setup_logging(formula, save_path):
+    formula_path = os.path.join(save_path, formula)
+    os.makedirs(formula_path, exist_ok=True)
+    logger = logging.getLogger(f"fps.{formula}.{save_path}")
+    logger.setLevel(logging.INFO)
+    logger.handlers = []
+    fh = logging.FileHandler(os.path.join(formula_path, "log.txt"))
+    fh.setFormatter(logging.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
+    logger.addHandler(fh)
+    return logger
+
+
+def setup_total_logging(save_path):
+    os.makedirs(save_path, exist_ok=True)
+    logger = logging.getLogger(f"fps.total.{save_path}")
+    logger.setLevel(logging.INFO)
+    logger.handlers = []
+    fh = logging.FileHandler(os.path.join(save_path, "total.log"))
+    fh.setFormatter(logging.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
+    logger.addHandler(fh)
+    return logger
+
+
+def save_soap_to_hdf5(soap_dict, path):
+    with h5py.File(path, "w") as f:
+        for key, arr_list in soap_dict.items():
+            g = f.create_group(str(key))
+            for i, arr in enumerate(arr_list):
+                g.create_dataset(str(i), data=np.asarray(arr))
 
 def laplacian_kernel_numpy(X, Y=None, gamma=1.0):
     """
@@ -358,9 +389,8 @@ def compare_and_update_structures(ref_structures, cand_structures, n_jobs=None, 
 
 # Main function
 def main(ref_file, cand_file, n_jobs, batch_size, r_cut, n_max, l_max, threshold, dynamic_species, max_fps_rounds, save_soap, save_dir, plot_2d, plot_stride):
-    now = datetime.now()
-    formatted_time = now.strftime("%Y-%m-%d-%H-%M-%S")
-    save_path = os.path.join(save_dir, formatted_time)
+    save_path = save_dir
+    os.makedirs(save_path, exist_ok=True)
 
     total_logger = setup_total_logging(save_path)
     total_logger.info("Total Log begin")
