@@ -9,8 +9,8 @@ import numba
 import matplotlib.pyplot as plt
 from ase.io import read, write
 from dscribe.descriptors import SOAP
-from numba import njit, prange
 import psutil
+from numba import njit, prange
 
 from utils import save_soap_to_hdf5, setup_logging, setup_total_logging
 
