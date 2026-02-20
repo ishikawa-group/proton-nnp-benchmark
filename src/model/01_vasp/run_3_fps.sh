@@ -20,6 +20,8 @@ python 3_fps_soap.py \
     --threshold 0.94 \
     --max_fps_rounds 400 \
     --dynamic_species \
+    --plot_2d \
+    --plot_stride 20 \
     --save_dir 3_fps_results
 
 echo "FPS sampling completed"
