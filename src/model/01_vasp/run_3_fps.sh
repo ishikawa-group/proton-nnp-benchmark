@@ -9,7 +9,7 @@ module purge
 python3 -m venv .venv_fps
 source .venv_fps/bin/activate
 python -m pip install -U pip
-python -m pip install numpy scipy numba scikit-learn matplotlib ase dscribe psutil
+python -m pip install numpy scipy numba scikit-learn matplotlib ase dscribe psutil h5py
 
 # Run FPS sampling
 echo "Running FPS sampling..."

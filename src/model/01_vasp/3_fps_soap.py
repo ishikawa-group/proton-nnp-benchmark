@@ -9,7 +9,6 @@ import matplotlib.pyplot as plt
 from ase.io import read, write
 from dscribe.descriptors import SOAP
 import psutil
-
 from utils import save_soap_to_hdf5, setup_logging, setup_total_logging
 
 def laplacian_kernel_numpy(X, Y=None, gamma=1.0):
