@@ -5,17 +5,14 @@ from datetime import datetime
 from collections import defaultdict
 
 import numpy as np
-import numba
 import matplotlib.pyplot as plt
 from ase.io import read, write
 from dscribe.descriptors import SOAP
 import psutil
-from numba import njit, prange
 
 from utils import save_soap_to_hdf5, setup_logging, setup_total_logging
 
-@njit(fastmath=True, cache=True, parallel=True)
-def laplacian_kernel_numba(X, Y=None, gamma=1.0):
+def laplacian_kernel_numpy(X, Y=None, gamma=1.0):
     """
     Computes the Laplacian kernel matrix between two sets of atomic environments using Numba for acceleration.
     
@@ -51,7 +48,7 @@ def laplacian_kernel_numba(X, Y=None, gamma=1.0):
     # Compute L1 (Manhattan) distance between all pairs of atomic feature vectors
     for i in range(n_x):
         for j in range(n_y):
-            for k in prange(n_atoms_x):  # Parallel loop
+            for k in range(n_atoms_x):
                 for l in range(n_atoms_y): 
                     # Compute L1 distance between feature vectors of atom k in X and atom l in Y
                     d = 0.0
@@ -87,8 +84,7 @@ class AverageLaplacianKernel():
             np.ndarray: Array (n_x, n_y, n_atoms_x, n_atoms_y) representing the pairwise similarities between X and Y.
         """
 
-        # Numba accelerated version
-        return laplacian_kernel_numba(X, Y, self.gamma)
+        return laplacian_kernel_numpy(X, Y, self.gamma)
 
         # Numpy version
         # if self.metric == "laplacian":
@@ -248,7 +244,6 @@ def compare_and_update_structures(ref_structures, cand_structures, n_jobs=None, 
 
     if n_jobs is None:
         n_jobs = psutil.cpu_count(logical=False)
-    numba.set_num_threads(n_jobs)
 
     logger.info(f"n_jobs: {n_jobs}, batch_size: {batch_size}, max_fps_rounds: {max_fps_rounds}")
     logger.info(f"species: {species}, r_cut: {r_cut}, n_max: {n_max}, l_max: {l_max}, threshold: {threshold}")
