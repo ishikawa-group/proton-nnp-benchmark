@@ -26,13 +26,13 @@ WORK_DIR="$ROOT/src/model/03_mace"
 DATA_DIR="$WORK_DIR/data"
 RESULT_DIR="$ROOT/result/mace/finetune"
 LOCAL_RESULTS_DIR="$WORK_DIR/results"
-FOUNDATIONS_REPO="${FOUNDATIONS_REPO:-https://github.com/ACEsuit/mace-foundations.git}"
-FOUNDATIONS_DIR="${FOUNDATIONS_DIR:-$WORK_DIR/mace_foundations}"
 
 TRAIN_FILE="$DATA_DIR/train.xyz"
 TEST_FILE="$DATA_DIR/test.xyz"
 FOUNDATION_MODEL="$WORK_DIR/mace_pretrain_model/mace-mpa-0-medium.model"
 FOUNDATION_NAME="${FOUNDATION_NAME:-mace-mh-1}"
+MODEL_CACHE_DIR="$WORK_DIR/mace_pretrain_model"
+MH1_URL="${MH1_URL:-https://huggingface.co/mace-foundations/mace-mh-1/resolve/main/mace-mh-1.model}"
 
 if [ ! -f "$TRAIN_FILE" ] || [ ! -f "$TEST_FILE" ]; then
   echo "Error: missing dataset files:"
@@ -56,38 +56,22 @@ if [ -f "$FOUNDATION_MODEL" ]; then
   FOUNDATION_ARG="$FOUNDATION_MODEL"
   echo "Using local foundation model: $FOUNDATION_MODEL"
 else
-  if [ ! -d "$FOUNDATIONS_DIR/.git" ]; then
-    git clone --depth 1 "$FOUNDATIONS_REPO" "$FOUNDATIONS_DIR"
-  else
-    git -C "$FOUNDATIONS_DIR" pull --ff-only
+  mkdir -p "$MODEL_CACHE_DIR"
+  MH1_FILE="${MODEL_CACHE_DIR}/mace-mh-1.model"
+  if [ ! -f "$MH1_FILE" ]; then
+    curl -fL "$MH1_URL" -o "$MH1_FILE"
   fi
-
-  if command -v git-lfs >/dev/null 2>&1 || git lfs version >/dev/null 2>&1; then
-    git -C "$FOUNDATIONS_DIR" lfs pull
-  fi
-
-  MH1_MODEL=$(
-    find "$FOUNDATIONS_DIR" -type f \
-      \( -name "*mh-1*.model" -o -name "*mh_1*.model" -o -name "*mh-1*.pt" -o -name "*mh_1*.pt" \) \
-      | head -1
-  )
-
-  if [ -n "$MH1_MODEL" ] && [ -f "$MH1_MODEL" ]; then
-    if head -n 1 "$MH1_MODEL" | grep -q "git-lfs.github.com/spec"; then
-      if command -v git-lfs >/dev/null 2>&1 || git lfs version >/dev/null 2>&1; then
-        git -C "$FOUNDATIONS_DIR" lfs pull
-      fi
-    fi
-  fi
-
-  if [ -n "$MH1_MODEL" ] && [ -f "$MH1_MODEL" ] && ! head -n 1 "$MH1_MODEL" | grep -q "git-lfs.github.com/spec"; then
-    FOUNDATION_ARG="$MH1_MODEL"
-    echo "Using mace-foundations model path: $FOUNDATION_ARG"
-  else
-    echo "Error: mh-1 model file not found in $FOUNDATIONS_DIR"
-    echo "Tried repo: $FOUNDATIONS_REPO"
-    echo "Set FOUNDATION_MODEL=/abs/path/to/mace-mh-1.model and resubmit."
+  if [ ! -s "$MH1_FILE" ]; then
+    echo "Error: failed to download mh-1 model from $MH1_URL"
     exit 1
+  fi
+
+  if [ -f "$MH1_FILE" ]; then
+    FOUNDATION_ARG="$MH1_FILE"
+    echo "Using downloaded foundation model: $FOUNDATION_ARG"
+  else
+    FOUNDATION_ARG="$FOUNDATION_NAME"
+    echo "Download failed; fallback to foundation key: $FOUNDATION_ARG"
   fi
 fi
 
