@@ -90,6 +90,7 @@ unset TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD
 mace_run_train \
   --name="MACE_finetuned" \
   --foundation_model="$FOUNDATION_ARG" \
+  --multiheads_finetuning=False \
   --train_file="$TRAIN_FILE" \
   "${VALID_ARGS[@]}" \
   --test_file="$TEST_FILE" \
