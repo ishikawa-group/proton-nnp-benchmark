@@ -24,7 +24,6 @@ NEP_RESTART="/path/to/nep_model.restart"
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
 OUT_DIR="$ROOT/result/nep/finetune/$TIMESTAMP"
 mkdir -p "$OUT_DIR"
-
 cp train.xyz "$OUT_DIR"/train.xyz
 cd "$OUT_DIR" || exit 1
 
@@ -33,6 +32,12 @@ python3 "$ROOT/src/model/02_nep/01_nep_finetune.py" train.xyz "$NEP_MODEL" "$NEP
 
 # Run NEP
 "$NEP_BIN" > nep.log 2>&1
+
+# Stop early if NEP did not produce training outputs.
+if [ ! -f "loss.out" ]; then
+    echo "Error: NEP run did not produce loss.out. Check nep.log and model paths."
+    exit 1
+fi
 
 # Plot results (GPUMDkit)
 module load gcc/14.2.0
@@ -50,5 +55,7 @@ mkdir -p plots
 gpumdkit.sh -plt train save
 gpumdkit.sh -plt train_test save
 
-mv -f *.png plots/
+if ls *.png >/dev/null 2>&1; then
+    mv -f *.png plots/
+fi
 rm -rf "$TMP_DIR"

@@ -12,7 +12,6 @@ def create_nep_in(nep_model_path):
     nep_in = f"""# Fine-tuning NEP89 for BaZrO3+H surface
 fine_tune  {nep_model_path} {restart_file}
 type       5 Ba Zr Y O H
-#type       4 Ba Zr O H
 
 # Fixed parameters from NEP89 (cannot be changed)
 version    4
@@ -30,7 +29,7 @@ lambda_f   4
 lambda_v   0.05
 batch      5000
 population 50
-generation 30000
+generation 10000
 save_potential 5000 0 1
 """
     Path("nep.in").write_text(nep_in)
