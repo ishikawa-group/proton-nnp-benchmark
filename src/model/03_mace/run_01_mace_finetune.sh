@@ -30,13 +30,29 @@ TRAIN_FILE="$DATA_DIR/train.xyz"
 TEST_FILE="$DATA_DIR/test.xyz"
 FOUNDATION_MODEL="$WORK_DIR/mace_pretrain_model/mace-mpa-0-medium.model"
 
+if [ ! -f "$TRAIN_FILE" ] || [ ! -f "$TEST_FILE" ]; then
+  echo "Error: missing dataset files:"
+  echo "  $TRAIN_FILE"
+  echo "  $TEST_FILE"
+  echo "Run run_00_get_dataset.sh first."
+  exit 1
+fi
+
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
 OUT_DIR="$RESULT_DIR/$TIMESTAMP"
 mkdir -p "$OUT_DIR"
 
+if [ -f "$FOUNDATION_MODEL" ]; then
+  FOUNDATION_ARG="$FOUNDATION_MODEL"
+  echo "Using local foundation model: $FOUNDATION_MODEL"
+else
+  FOUNDATION_ARG="medium"
+  echo "Local foundation model not found, fallback to foundation name: $FOUNDATION_ARG"
+fi
+
 mace_run_train \
   --name="MACE_finetuned" \
-  --foundation_model="$FOUNDATION_MODEL" \
+  --foundation_model="$FOUNDATION_ARG" \
   --train_file="$TRAIN_FILE" \
   --valid_fraction=0.0 \
   --test_file="$TEST_FILE" \

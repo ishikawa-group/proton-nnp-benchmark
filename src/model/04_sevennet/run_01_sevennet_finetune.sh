@@ -19,12 +19,20 @@ fi
 conda activate ${CONDA_ENV_NAME}
 
 pip install --upgrade pip
-pip install --upgrade sevenn
+pip install "sevenn==0.11.0"
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 WORK_DIR="$ROOT/src/model/04_sevennet"
 DATASET="$WORK_DIR/data/train.xyz"
 TEST_DATA="$WORK_DIR/data/test.xyz"
+
+if [ ! -f "$DATASET" ] || [ ! -f "$TEST_DATA" ]; then
+  echo "Error: dataset files missing. Expected:"
+  echo "  $DATASET"
+  echo "  $TEST_DATA"
+  echo "Run run_00_get_dataset.sh first."
+  exit 1
+fi
 
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
 OUT_DIR="$ROOT/result/sevennet/finetune/$TIMESTAMP"
