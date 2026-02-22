@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
+import argparse
 from pathlib import Path
 
 ELEMENTS = ["Ba", "Zr", "Y", "O", "H"]
-CELL = 20.0
 
 INCAR = """SYSTEM = isolated_atom
 ENCUT  = 520
@@ -31,12 +31,12 @@ Gamma
 """
 
 
-def poscar(element: str) -> str:
+def poscar(element: str, cell: float) -> str:
     return f"""{element}_isolated
 1.0
-{CELL:.6f} 0.000000 0.000000
-0.000000 {CELL:.6f} 0.000000
-0.000000 0.000000 {CELL:.6f}
+{cell:.6f} 0.000000 0.000000
+0.000000 {cell:.6f} 0.000000
+0.000000 0.000000 {cell:.6f}
 {element}
 1
 Direct
@@ -45,8 +45,13 @@ Direct
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--cell", type=float, default=20.0, help="Cubic cell length in Angstrom")
+    parser.add_argument("--tasks-dir", default="tasks", help="Output tasks directory")
+    args = parser.parse_args()
+
     root = Path(__file__).resolve().parent
-    tasks = root / "tasks"
+    tasks = root / args.tasks_dir
     tasks.mkdir(parents=True, exist_ok=True)
 
     for i, element in enumerate(ELEMENTS, start=1):
@@ -54,11 +59,10 @@ def main() -> None:
         d.mkdir(parents=True, exist_ok=True)
         (d / "INCAR").write_text(INCAR)
         (d / "KPOINTS").write_text(KPOINTS)
-        (d / "POSCAR").write_text(poscar(element))
+        (d / "POSCAR").write_text(poscar(element, args.cell))
 
-    print(f"Prepared {len(ELEMENTS)} isolated-atom tasks in: {tasks}")
+    print(f"Prepared {len(ELEMENTS)} isolated-atom tasks in: {tasks} (cell={args.cell:.1f} A)")
 
 
 if __name__ == "__main__":
     main()
-
