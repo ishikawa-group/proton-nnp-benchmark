@@ -16,12 +16,11 @@ from dscribe.descriptors import SOAP
 
 
 def setup_logging(formula, save_path):
-    formula_path = os.path.join(save_path, formula)
-    os.makedirs(formula_path, exist_ok=True)
+    os.makedirs(save_path, exist_ok=True)
     logger = logging.getLogger(f"fps.{formula}.{save_path}")
     logger.setLevel(logging.INFO)
     logger.handlers = []
-    fh = logging.FileHandler(os.path.join(formula_path, "log.txt"))
+    fh = logging.FileHandler(os.path.join(save_path, f"log_{formula}.txt"))
     fh.setFormatter(logging.Formatter("%(asctime)s - %(levelname)s - %(message)s"))
     logger.addHandler(fh)
     return logger
@@ -176,7 +175,6 @@ def main(ref_file, cand_file, n_jobs, r_cut, n_max, l_max, threshold, dynamic_sp
     for i, formula in enumerate(cand_dict.keys()):
         total_logger.info(f"Processing formula {i+1}/{formula_num}: {formula}")
         logger = setup_logging(formula, save_path)
-        formula_path = os.path.join(save_path, formula)
         formula_start_time = time.time()
 
         ref_s = ref_dict[formula]
@@ -201,14 +199,14 @@ def main(ref_file, cand_file, n_jobs, r_cut, n_max, l_max, threshold, dynamic_sp
         selected_structures = list(ref_s) + [cand_s[j] for j in selected_idx]
         logger.info(f"FPS rounds: {rounds}, selected from cand: {len(selected_idx)}")
 
-        write(os.path.join(formula_path, f"updated_ref_structures_{formula}.xyz"), selected_structures)
+        write(os.path.join(save_path, f"updated_ref_structures_{formula}.xyz"), selected_structures)
         logger.info(f"Saved selected structures: {len(selected_structures)}")
 
         if save_soap:
-            save_soap_to_hdf5({formula: [cand_X[j] for j in selected_idx]}, os.path.join(formula_path, f"updated_ref_soap_descriptors_{formula}.h5"))
+            save_soap_to_hdf5({formula: [cand_X[j] for j in selected_idx]}, os.path.join(save_path, f"updated_ref_soap_descriptors_{formula}.h5"))
 
         if plot_2d and len(selected_idx) > 0:
-            plot_path = os.path.join(formula_path, f"soap_pca_2d_{formula}.png")
+            plot_path = os.path.join(save_path, f"soap_pca_2d_{formula}.png")
             plot_soap_pca_2d(cand_X, cand_X[selected_idx], plot_path)
             logger.info(f"Saved plot: {plot_path}")
 
