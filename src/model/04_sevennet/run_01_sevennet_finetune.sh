@@ -1,0 +1,83 @@
+#!/bin/bash
+#$ -cwd
+#$ -l gpu_1=1
+#$ -l h_rt=24:00:00
+#$ -N sevennet_finetune
+#$ -j y
+#$ -o sevennet_ft_output.log
+
+module purge
+module load cuda/12.1.0
+module load miniconda/24.1.2
+
+eval "$(/apps/t4/rhel9/free/miniconda/24.1.2/bin/conda shell.bash hook)"
+
+CONDA_ENV_NAME="sevennet_env"
+if ! conda info --envs | grep -q ${CONDA_ENV_NAME}; then
+    conda create -y -n ${CONDA_ENV_NAME} python=3.10
+fi
+conda activate ${CONDA_ENV_NAME}
+
+pip install --upgrade pip
+pip install "sevenn==0.11.0"
+
+ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
+WORK_DIR="$ROOT/src/model/04_sevennet"
+DATASET="$WORK_DIR/data/train.xyz"
+TEST_DATA="$WORK_DIR/data/test.xyz"
+LOCAL_RESULTS_DIR="$WORK_DIR/results"
+
+if [ ! -f "$DATASET" ] || [ ! -f "$TEST_DATA" ]; then
+  echo "Error: dataset files missing. Expected:"
+  echo "  $DATASET"
+  echo "  $TEST_DATA"
+  echo "Run run_00_get_dataset.sh first."
+  exit 1
+fi
+
+TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
+OUT_DIR="$ROOT/result/sevennet/finetune/$TIMESTAMP"
+LINK_DIR="$LOCAL_RESULTS_DIR/$TIMESTAMP"
+mkdir -p "$OUT_DIR"
+mkdir -p "$LOCAL_RESULTS_DIR"
+ln -sfn "$OUT_DIR" "$LINK_DIR"
+
+cd "$WORK_DIR" || exit 1
+
+# 1) Create preset config
+if [ ! -f input.yaml ]; then
+  sevenn preset fine_tune > input.yaml
+fi
+
+# Ensure graph path is set
+sed -i 's|^load_trainset_path:.*|load_trainset_path: sevenn_data/graph.pt|' input.yaml || true
+sed -i 's|^load_dataset_path:.*|load_trainset_path: sevenn_data/graph.pt|' input.yaml || true
+
+# 2) Build graphs
+sevenn graph_build "$DATASET" 6.0
+
+# 3) Train / finetune
+sevenn train input.yaml -s
+
+# Move outputs to timestamped dir
+if [ -d checkpoints ]; then
+  mv checkpoints "$OUT_DIR"/
+fi
+if [ -d sevenn_data ]; then
+  mv sevenn_data "$OUT_DIR"/
+fi
+if [ -d logs ]; then
+  mv logs "$OUT_DIR"/
+fi
+if [ -f input.yaml ]; then
+  cp input.yaml "$OUT_DIR"/
+fi
+
+# 4) Evaluate (inference)
+CHECKPOINT="$OUT_DIR/checkpoints/checkpoint_best.pth"
+if [ -f "$CHECKPOINT" ]; then
+  sevenn inference "$CHECKPOINT" "$TEST_DATA"
+  if [ -d inference_results ]; then
+    mv inference_results "$OUT_DIR"/
+  fi
+fi

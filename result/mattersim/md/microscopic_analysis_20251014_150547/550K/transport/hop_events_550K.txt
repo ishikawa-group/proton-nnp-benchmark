@@ -1,3 +1,0 @@
-# Frame Time(ps) Proton From_O To_O Distance(Å) Angle(deg)
-   184    9.200    326    222    247    2.448    147.1
-  3717  185.850    323    201    173    2.473    151.4

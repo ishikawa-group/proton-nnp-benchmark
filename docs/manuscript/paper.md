@@ -1,6 +1,6 @@
 ## Benchmarking the Neural-Network Potentials for the Proton Diffusion in BaZrO3
 
-#### Fine-Tuned Neural Network Potentials for Predicting Proton Transport in Y-Doped BaZrO₃: A Computational Framework for Fuel Cell Electrolyte Design
+#### A Benchmark Framework for Fine-Tuned Machine Learning Potentials in Proton Diffusion
 
 ### 1. Introduction
 

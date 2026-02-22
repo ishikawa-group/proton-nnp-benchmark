@@ -1,0 +1,36 @@
+# LAMMPS input for MACE (ML-IAP) with MSD/RDF outputs
+units       metal
+atom_style  atomic
+boundary    p p p
+
+read_data   structure.data
+
+pair_style  mliap unified model.mliap.pt 0
+pair_coeff  * * Ba Zr Y O H
+
+neighbor    2.0 bin
+neigh_modify every 1 delay 0 check yes
+
+timestep    0.0005
+
+# Thermostat
+velocity    all create 1000.0 12345 mom yes rot yes dist gaussian
+fix         1 all nvt temp 1000.0 1000.0 100.0
+
+# ---- Outputs ----
+thermo      100
+thermo_style custom step temp etotal press
+
+# MSD for all atoms (adjust group if needed)
+compute     msd_all all msd
+fix         msd_out all ave/time 100 10 1000 c_msd_all[4] file msd.dat
+
+# RDF (type pairs: adjust type IDs for O/H if needed)
+# Example: type 4=O, type 5=H (check your data file)
+compute     rdf_all all rdf 200 4 4 4 5 5 5
+fix         rdf_out all ave/time 100 1 100 c_rdf_all[*] file rdf.dat mode vector
+
+# Dump trajectory
+dump        1 all custom 1000 traj.lammpstrj id type x y z
+
+run         10000
