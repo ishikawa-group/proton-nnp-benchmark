@@ -14,6 +14,7 @@ NEP_BIN="$GPUMD_ROOT/src/nep"
 WORK_DIR="$ROOT/src/model/02_nep"
 TRAIN_XYZ="$WORK_DIR/train.xyz"
 MODEL_ROOT="/gs/fs/tga-ishikawalab/yang/interface-diffusion-nnp"
+LOCAL_RESULTS_DIR="$WORK_DIR/results"
 
 if [ ! -x "$NEP_BIN" ]; then
     echo "Error: NEP binary not found or not executable: $NEP_BIN"
@@ -38,7 +39,10 @@ fi
 
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
 OUT_DIR="$ROOT/result/nep/finetune/$TIMESTAMP"
+LINK_DIR="$LOCAL_RESULTS_DIR/$TIMESTAMP"
 mkdir -p "$OUT_DIR"
+mkdir -p "$LOCAL_RESULTS_DIR"
+ln -sfn "$OUT_DIR" "$LINK_DIR"
 cp "$TRAIN_XYZ" "$OUT_DIR"/train.xyz
 cd "$OUT_DIR" || exit 1
 

@@ -25,6 +25,7 @@ ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 WORK_DIR="$ROOT/src/model/04_sevennet"
 DATASET="$WORK_DIR/data/train.xyz"
 TEST_DATA="$WORK_DIR/data/test.xyz"
+LOCAL_RESULTS_DIR="$WORK_DIR/results"
 
 if [ ! -f "$DATASET" ] || [ ! -f "$TEST_DATA" ]; then
   echo "Error: dataset files missing. Expected:"
@@ -36,7 +37,10 @@ fi
 
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
 OUT_DIR="$ROOT/result/sevennet/finetune/$TIMESTAMP"
+LINK_DIR="$LOCAL_RESULTS_DIR/$TIMESTAMP"
 mkdir -p "$OUT_DIR"
+mkdir -p "$LOCAL_RESULTS_DIR"
+ln -sfn "$OUT_DIR" "$LINK_DIR"
 
 cd "$WORK_DIR" || exit 1
 

@@ -25,6 +25,7 @@ ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 WORK_DIR="$ROOT/src/model/03_mace"
 DATA_DIR="$WORK_DIR/data"
 RESULT_DIR="$ROOT/result/mace/finetune"
+LOCAL_RESULTS_DIR="$WORK_DIR/results"
 FOUNDATIONS_REPO="${FOUNDATIONS_REPO:-https://github.com/ACEsuit/mace-foundations.git}"
 FOUNDATIONS_DIR="${FOUNDATIONS_DIR:-$WORK_DIR/mace_foundations}"
 
@@ -43,7 +44,10 @@ fi
 
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
 OUT_DIR="$RESULT_DIR/$TIMESTAMP"
+LINK_DIR="$LOCAL_RESULTS_DIR/$TIMESTAMP"
 mkdir -p "$OUT_DIR"
+mkdir -p "$LOCAL_RESULTS_DIR"
+ln -sfn "$OUT_DIR" "$LINK_DIR"
 
 # Avoid inherited setting causing unexpected torch.load behavior.
 unset TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD
@@ -58,6 +62,10 @@ else
     git -C "$FOUNDATIONS_DIR" pull --ff-only
   fi
 
+  if command -v git-lfs >/dev/null 2>&1 || git lfs version >/dev/null 2>&1; then
+    git -C "$FOUNDATIONS_DIR" lfs pull
+  fi
+
   MH1_MODEL=$(
     find "$FOUNDATIONS_DIR" -type f \
       \( -name "*mh-1*.model" -o -name "*mh_1*.model" -o -name "*mh-1*.pt" -o -name "*mh_1*.pt" \) \
@@ -65,13 +73,26 @@ else
   )
 
   if [ -n "$MH1_MODEL" ] && [ -f "$MH1_MODEL" ]; then
+    if head -n 1 "$MH1_MODEL" | grep -q "git-lfs.github.com/spec"; then
+      if command -v git-lfs >/dev/null 2>&1 || git lfs version >/dev/null 2>&1; then
+        git -C "$FOUNDATIONS_DIR" lfs pull
+      fi
+    fi
+  fi
+
+  if [ -n "$MH1_MODEL" ] && [ -f "$MH1_MODEL" ] && ! head -n 1 "$MH1_MODEL" | grep -q "git-lfs.github.com/spec"; then
     FOUNDATION_ARG="$MH1_MODEL"
     echo "Using mace-foundations model path: $FOUNDATION_ARG"
   else
-    FOUNDATION_ARG="$FOUNDATION_NAME"
-    echo "mh-1 file not found in repo, fallback to foundation name: $FOUNDATION_ARG"
+    echo "Error: mh-1 model file not found in $FOUNDATIONS_DIR"
+    echo "Tried repo: $FOUNDATIONS_REPO"
+    echo "Set FOUNDATION_MODEL=/abs/path/to/mace-mh-1.model and resubmit."
+    exit 1
   fi
 fi
+
+# Some cluster profiles export this and trigger torch warnings/behavior changes.
+unset TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD
 
 mace_run_train \
   --name="MACE_finetuned" \
