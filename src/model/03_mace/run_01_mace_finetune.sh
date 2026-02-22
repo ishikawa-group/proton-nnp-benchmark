@@ -31,7 +31,7 @@ FOUNDATIONS_DIR="${FOUNDATIONS_DIR:-$WORK_DIR/mace_foundations}"
 TRAIN_FILE="$DATA_DIR/train.xyz"
 TEST_FILE="$DATA_DIR/test.xyz"
 FOUNDATION_MODEL="$WORK_DIR/mace_pretrain_model/mace-mpa-0-medium.model"
-FOUNDATION_NAME="${FOUNDATION_NAME:-mace-mpa-0-medium}"
+FOUNDATION_NAME="${FOUNDATION_NAME:-mace-mh-1}"
 
 if [ ! -f "$TRAIN_FILE" ] || [ ! -f "$TEST_FILE" ]; then
   echo "Error: missing dataset files:"
@@ -54,24 +54,22 @@ if [ -f "$FOUNDATION_MODEL" ]; then
 else
   if [ ! -d "$FOUNDATIONS_DIR/.git" ]; then
     git clone --depth 1 "$FOUNDATIONS_REPO" "$FOUNDATIONS_DIR"
+  else
+    git -C "$FOUNDATIONS_DIR" pull --ff-only
   fi
 
-  CANDIDATE_MODEL=$(
-    find "$FOUNDATIONS_DIR" -type f -name "*.model" | \
-    awk '
-      /large/  {print "1 " $0; next}
-      /medium/ {print "2 " $0; next}
-      /small/  {print "3 " $0; next}
-               {print "9 " $0}
-    ' | sort -n | head -1 | cut -d" " -f2-
+  MH1_MODEL=$(
+    find "$FOUNDATIONS_DIR" -type f \
+      \( -name "*mh-1*.model" -o -name "*mh_1*.model" -o -name "*mh-1*.pt" -o -name "*mh_1*.pt" \) \
+      | head -1
   )
 
-  if [ -n "$CANDIDATE_MODEL" ] && [ -f "$CANDIDATE_MODEL" ]; then
-    FOUNDATION_ARG="$CANDIDATE_MODEL"
-    echo "Using foundation model from mace-foundations: $FOUNDATION_ARG"
+  if [ -n "$MH1_MODEL" ] && [ -f "$MH1_MODEL" ]; then
+    FOUNDATION_ARG="$MH1_MODEL"
+    echo "Using mace-foundations model path: $FOUNDATION_ARG"
   else
     FOUNDATION_ARG="$FOUNDATION_NAME"
-    echo "No .model found in mace-foundations, fallback to foundation name: $FOUNDATION_ARG"
+    echo "mh-1 file not found in repo, fallback to foundation name: $FOUNDATION_ARG"
   fi
 fi
 
