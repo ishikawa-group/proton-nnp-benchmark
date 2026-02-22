@@ -78,3 +78,13 @@ Outputs:
 - `e0s_20A.json`
 - `e0s_25A.json`
 - `e0s_convergence_report.txt`
+
+### Optional: Run 20A+25A in one array job
+
+```bash
+qsub -g tga-takuetsu run_01_isolated_sp_2cells.sh
+```
+
+This launches 10 tasks total:
+- 5 tasks from `tasks_20A` (Ba, Zr, Y, O, H)
+- 5 tasks from `tasks_25A` (Ba, Zr, Y, O, H)
