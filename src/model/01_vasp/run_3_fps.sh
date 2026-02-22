@@ -22,7 +22,9 @@ python3 3_fps_soap.py \
     --n_max 8 \
     --l_max 6 \
     --threshold 0.94 \
-    --per_temp_k 100 \
+    --adaptive_temp_quota \
+    --target_total_k 500 \
+    --quota_alpha 0.7 \
     --dynamic_species \
     --plot_2d \
     --plot_stride 20 \

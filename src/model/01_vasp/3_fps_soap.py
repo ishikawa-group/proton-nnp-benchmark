@@ -136,7 +136,48 @@ def plot_soap_pca_2d(cand_X, selected_X, out_path):
     plt.close()
 
 
-def main(ref_file, cand_file, n_jobs, r_cut, n_max, l_max, threshold, dynamic_species, max_fps_rounds, per_temp_k, save_soap, save_dir, plot_2d):
+def allocate_adaptive_quotas(temp_to_indices, cand_X, target_total_k, alpha):
+    temps = sorted(temp_to_indices.keys(), key=str)
+    caps = {t: len(temp_to_indices[t]) for t in temps}
+    if target_total_k <= 0:
+        return {t: 0 for t in temps}
+
+    # Diversity proxy: feature variance sum in each temperature group.
+    # cand_X is already standardized + L2-normalized.
+    raw_scores = {}
+    for t in temps:
+        idxs = np.array(temp_to_indices[t], dtype=int)
+        X = cand_X[idxs]
+        if len(X) <= 1:
+            score = 1e-12
+        else:
+            score = float(np.var(X, axis=0).sum())
+        raw_scores[t] = max(score, 1e-12)
+
+    weights = {t: raw_scores[t] ** alpha for t in temps}
+    wsum = sum(weights.values())
+    if wsum <= 0:
+        weights = {t: 1.0 for t in temps}
+        wsum = float(len(temps))
+
+    ideal = {t: target_total_k * weights[t] / wsum for t in temps}
+    base = {t: int(np.floor(min(caps[t], ideal[t]))) for t in temps}
+    allocated = sum(base.values())
+    remain = max(0, target_total_k - allocated)
+
+    # Largest remainder method with cap constraints.
+    rema = sorted(temps, key=lambda t: (ideal[t] - base[t]), reverse=True)
+    for t in rema:
+        if remain == 0:
+            break
+        if base[t] < caps[t]:
+            base[t] += 1
+            remain -= 1
+
+    return base
+
+
+def main(ref_file, cand_file, n_jobs, r_cut, n_max, l_max, threshold, dynamic_species, max_fps_rounds, per_temp_k, adaptive_temp_quota, target_total_k, quota_alpha, save_soap, save_dir, plot_2d):
     save_path = save_dir
     os.makedirs(save_path, exist_ok=True)
 
@@ -194,7 +235,7 @@ def main(ref_file, cand_file, n_jobs, r_cut, n_max, l_max, threshold, dynamic_sp
 
         selected_idx = []
         rounds = 0
-        if per_temp_k is not None and per_temp_k > 0:
+        if (per_temp_k is not None and per_temp_k > 0) or adaptive_temp_quota:
             temp_to_indices = defaultdict(list)
             for idx, atoms in enumerate(cand_s):
                 t = atoms.info.get("temperature")
@@ -202,16 +243,35 @@ def main(ref_file, cand_file, n_jobs, r_cut, n_max, l_max, threshold, dynamic_sp
                     temp_to_indices["unknown"].append(idx)
                 else:
                     temp_to_indices[int(t)].append(idx)
-            logger.info(f"Per-temperature FPS enabled: k={per_temp_k}, groups={list(sorted(temp_to_indices.keys(), key=str))}")
+
+            if adaptive_temp_quota:
+                quotas = allocate_adaptive_quotas(
+                    temp_to_indices=temp_to_indices,
+                    cand_X=cand_X,
+                    target_total_k=target_total_k,
+                    alpha=quota_alpha,
+                )
+                logger.info(
+                    f"Adaptive per-temperature FPS enabled: target_total_k={target_total_k}, "
+                    f"alpha={quota_alpha}, quotas={{{', '.join(f'{k}:{v}' for k, v in sorted(quotas.items(), key=lambda x: str(x[0])))}}}"
+                )
+            else:
+                quotas = {t: min(per_temp_k, len(temp_to_indices[t])) for t in temp_to_indices}
+                logger.info(f"Per-temperature FPS enabled: k={per_temp_k}, groups={list(sorted(temp_to_indices.keys(), key=str))}")
+
             for t in sorted(temp_to_indices.keys(), key=str):
                 idxs = np.array(temp_to_indices[t], dtype=int)
                 sub_X = cand_X[idxs]
+                target_k = quotas[t]
+                if target_k <= 0:
+                    logger.info(f"T={t}: cand={len(sub_X)}, selected=0")
+                    continue
                 sub_sel, sub_rounds = fps_by_cosine_similarity(
                     ref_X=np.array([]),
                     cand_X=sub_X,
                     threshold=threshold,
                     max_rounds=None,
-                    target_k=min(per_temp_k, len(sub_X)),
+                    target_k=target_k,
                 )
                 selected_idx.extend(idxs[sub_sel].tolist())
                 rounds += sub_rounds
@@ -261,6 +321,9 @@ if __name__ == "__main__":
     parser.add_argument("--dynamic_species", action="store_true", help="Use species in current formula only")
     parser.add_argument("--max_fps_rounds", type=int, default=None, help="Maximum FPS rounds")
     parser.add_argument("--per_temp_k", type=int, default=0, help="If >0, run FPS separately for each temperature with this target count per temperature")
+    parser.add_argument("--adaptive_temp_quota", action="store_true", help="Allocate per-temperature quotas from SOAP diversity")
+    parser.add_argument("--target_total_k", type=int, default=500, help="Total target samples for adaptive per-temperature quota")
+    parser.add_argument("--quota_alpha", type=float, default=0.7, help="Exponent alpha for adaptive quota weighting")
     parser.add_argument("--save_soap", action="store_true", help="Save selected SOAP vectors to h5")
     parser.add_argument("--save_dir", type=str, default="fps_results", help="Output directory")
     parser.add_argument("--plot_2d", action="store_true", help="Generate SOAP-PCA 2D plot")
@@ -278,6 +341,9 @@ if __name__ == "__main__":
         args.dynamic_species,
         args.max_fps_rounds,
         args.per_temp_k,
+        args.adaptive_temp_quota,
+        args.target_total_k,
+        args.quota_alpha,
         args.save_soap,
         args.save_dir,
         args.plot_2d,
