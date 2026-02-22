@@ -88,3 +88,20 @@ qsub -g tga-takuetsu run_01_isolated_sp_2cells.sh
 This launches 10 tasks total:
 - 5 tasks from `tasks_20A` (Ba, Zr, Y, O, H)
 - 5 tasks from `tasks_25A` (Ba, Zr, Y, O, H)
+
+## 5) Zr-only convergence (25/30/35A)
+
+Run Zr-only array job (auto-generates tasks_25/30/35A internally):
+
+```bash
+qsub -g tga-takuetsu run_04_zr_convergence.sh
+```
+
+Extract report:
+
+```bash
+./run_05_extract_zr_convergence.sh
+```
+
+Output:
+- `zr_convergence_report.txt`
