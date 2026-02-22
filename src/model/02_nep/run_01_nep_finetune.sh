@@ -5,10 +5,17 @@
 #$ -N nep_finetune
 
 module purge
-module load cuda/11.8.0 gcc/14.2.0
+module load cuda/12.8.0 gcc/14.2.0
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
-NEP_BIN="$ROOT/src/model/02_nep/GPUMD/src/nep"
+GPUMD_ROOT="/gs/fs/tga-ishikawalab/yang/interface-diffusion-nnp/GPUMD"
+GPUMD_ARCH="${GPUMD_ARCH:-sm_90}"
+NEP_BIN="$GPUMD_ROOT/src/nep"
+
+if [ ! -x "$NEP_BIN" ]; then
+    echo "Error: NEP binary not found or not executable: $NEP_BIN"
+    exit 1
+fi
 
 # Provide your pretrained NEP model paths here
 NEP_MODEL="/path/to/nep_model.txt"
@@ -22,7 +29,7 @@ cp train.xyz "$OUT_DIR"/train.xyz
 cd "$OUT_DIR" || exit 1
 
 # Prepare train.xyz + nep.in
-python "$ROOT/src/model/02_nep/01_nep_finetune.py" train.xyz "$NEP_MODEL" "$NEP_RESTART"
+python3 "$ROOT/src/model/02_nep/01_nep_finetune.py" train.xyz "$NEP_MODEL" "$NEP_RESTART"
 
 # Run NEP
 "$NEP_BIN" > nep.log 2>&1
@@ -32,7 +39,7 @@ module load gcc/14.2.0
 TMP_DIR=$(mktemp -d -p "$OUT_DIR" gpumdkit_XXXXXX)
 cd "$TMP_DIR"
 git clone --depth 1 https://github.com/zhyan0603/GPUMDkit.git
-export GPUMD_path="$ROOT/src/model/02_nep/GPUMD"
+export GPUMD_path="$GPUMD_ROOT"
 export GPUMDkit_path="$TMP_DIR/GPUMDkit"
 export PATH="${GPUMDkit_path}:${PATH}"
 chmod +x "${GPUMDkit_path}/gpumdkit.sh"
