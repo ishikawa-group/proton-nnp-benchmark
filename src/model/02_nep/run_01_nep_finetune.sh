@@ -11,20 +11,35 @@ ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 GPUMD_ROOT="/gs/fs/tga-ishikawalab/yang/interface-diffusion-nnp/GPUMD"
 GPUMD_ARCH="${GPUMD_ARCH:-sm_90}"
 NEP_BIN="$GPUMD_ROOT/src/nep"
+WORK_DIR="$ROOT/src/model/02_nep"
+TRAIN_XYZ="$WORK_DIR/train.xyz"
+MODEL_ROOT="/gs/fs/tga-ishikawalab/yang/interface-diffusion-nnp"
 
 if [ ! -x "$NEP_BIN" ]; then
     echo "Error: NEP binary not found or not executable: $NEP_BIN"
     exit 1
 fi
 
-# Provide your pretrained NEP model paths here
-NEP_MODEL="/path/to/nep_model.txt"
-NEP_RESTART="/path/to/nep_model.restart"
+NEP_MODEL="${NEP_MODEL:-$(find "$MODEL_ROOT" -type f -name 'nep89*.txt' 2>/dev/null | head -1)}"
+NEP_RESTART="${NEP_RESTART:-$(find "$MODEL_ROOT" -type f -name 'nep89*.restart' 2>/dev/null | head -1)}"
+
+if [ ! -f "$TRAIN_XYZ" ]; then
+    echo "Error: missing train.xyz at $TRAIN_XYZ"
+    exit 1
+fi
+if [ -z "$NEP_MODEL" ] || [ ! -f "$NEP_MODEL" ]; then
+    echo "Error: NEP_MODEL not found. Set NEP_MODEL=/abs/path/to/nep89_xxx.txt"
+    exit 1
+fi
+if [ -z "$NEP_RESTART" ] || [ ! -f "$NEP_RESTART" ]; then
+    echo "Error: NEP_RESTART not found. Set NEP_RESTART=/abs/path/to/nep89_xxx.restart"
+    exit 1
+fi
 
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
 OUT_DIR="$ROOT/result/nep/finetune/$TIMESTAMP"
 mkdir -p "$OUT_DIR"
-cp train.xyz "$OUT_DIR"/train.xyz
+cp "$TRAIN_XYZ" "$OUT_DIR"/train.xyz
 cd "$OUT_DIR" || exit 1
 
 # Prepare train.xyz + nep.in
@@ -35,7 +50,11 @@ python3 "$ROOT/src/model/02_nep/01_nep_finetune.py" train.xyz "$NEP_MODEL" "$NEP
 
 # Stop early if NEP did not produce training outputs.
 if [ ! -f "loss.out" ]; then
-    echo "Error: NEP run did not produce loss.out. Check nep.log and model paths."
+    echo "Error: NEP run did not produce loss.out."
+    echo "NEP_BIN=$NEP_BIN"
+    echo "NEP_MODEL=$NEP_MODEL"
+    echo "NEP_RESTART=$NEP_RESTART"
+    echo "Check: $OUT_DIR/nep.log"
     exit 1
 fi
 

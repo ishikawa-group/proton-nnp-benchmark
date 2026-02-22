@@ -25,10 +25,13 @@ ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 WORK_DIR="$ROOT/src/model/03_mace"
 DATA_DIR="$WORK_DIR/data"
 RESULT_DIR="$ROOT/result/mace/finetune"
+FOUNDATIONS_REPO="${FOUNDATIONS_REPO:-https://github.com/ACEsuit/mace-foundations.git}"
+FOUNDATIONS_DIR="${FOUNDATIONS_DIR:-$WORK_DIR/mace_foundations}"
 
 TRAIN_FILE="$DATA_DIR/train.xyz"
 TEST_FILE="$DATA_DIR/test.xyz"
 FOUNDATION_MODEL="$WORK_DIR/mace_pretrain_model/mace-mpa-0-medium.model"
+FOUNDATION_NAME="${FOUNDATION_NAME:-mace-mpa-0-medium}"
 
 if [ ! -f "$TRAIN_FILE" ] || [ ! -f "$TEST_FILE" ]; then
   echo "Error: missing dataset files:"
@@ -42,12 +45,34 @@ TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
 OUT_DIR="$RESULT_DIR/$TIMESTAMP"
 mkdir -p "$OUT_DIR"
 
+# Avoid inherited setting causing unexpected torch.load behavior.
+unset TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD
+
 if [ -f "$FOUNDATION_MODEL" ]; then
   FOUNDATION_ARG="$FOUNDATION_MODEL"
   echo "Using local foundation model: $FOUNDATION_MODEL"
 else
-  FOUNDATION_ARG="medium"
-  echo "Local foundation model not found, fallback to foundation name: $FOUNDATION_ARG"
+  if [ ! -d "$FOUNDATIONS_DIR/.git" ]; then
+    git clone --depth 1 "$FOUNDATIONS_REPO" "$FOUNDATIONS_DIR"
+  fi
+
+  CANDIDATE_MODEL=$(
+    find "$FOUNDATIONS_DIR" -type f -name "*.model" | \
+    awk '
+      /large/  {print "1 " $0; next}
+      /medium/ {print "2 " $0; next}
+      /small/  {print "3 " $0; next}
+               {print "9 " $0}
+    ' | sort -n | head -1 | cut -d" " -f2-
+  )
+
+  if [ -n "$CANDIDATE_MODEL" ] && [ -f "$CANDIDATE_MODEL" ]; then
+    FOUNDATION_ARG="$CANDIDATE_MODEL"
+    echo "Using foundation model from mace-foundations: $FOUNDATION_ARG"
+  else
+    FOUNDATION_ARG="$FOUNDATION_NAME"
+    echo "No .model found in mace-foundations, fallback to foundation name: $FOUNDATION_ARG"
+  fi
 fi
 
 mace_run_train \

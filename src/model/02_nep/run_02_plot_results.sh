@@ -6,7 +6,7 @@
 
 module load gcc/14.2.0
 
-ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/model/02_nep/GPUMD"
+GPUMD_ROOT="/gs/fs/tga-ishikawalab/yang/interface-diffusion-nnp/GPUMD"
 WORK_DIR="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/model/02_nep"
 
 # Create temporary directory and install GPUMDkit
@@ -15,7 +15,7 @@ cd "$TMP_DIR"
 git clone --depth 1 https://github.com/zhyan0603/GPUMDkit.git
 
 # Set environment
-export GPUMD_path="$ROOT"
+export GPUMD_path="$GPUMD_ROOT"
 export GPUMDkit_path="$TMP_DIR/GPUMDkit"
 export PATH="${GPUMDkit_path}:${PATH}"
 chmod +x "${GPUMDkit_path}/gpumdkit.sh"
