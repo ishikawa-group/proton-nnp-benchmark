@@ -33,13 +33,17 @@ VALID_FILE="$DATA_DIR/valid.xyz"
 FOUNDATION_MODEL="$WORK_DIR/mace_pretrain_model/mace-mpa-0-medium.model"
 FOUNDATION_NAME="${FOUNDATION_NAME:-medium}"
 MULTIHEADS_FINETUNING="${MULTIHEADS_FINETUNING:-false}"
-E0S_MODE="${E0S_MODE:-}"
+E0S_FILE="$WORK_DIR/isolated/e0s.json"
 
 if [ ! -f "$TRAIN_FILE" ] || [ ! -f "$TEST_FILE" ]; then
   echo "Error: missing dataset files:"
   echo "  $TRAIN_FILE"
   echo "  $TEST_FILE"
   echo "Run run_00_get_dataset.sh first."
+  exit 1
+fi
+if [ ! -s "$E0S_FILE" ]; then
+  echo "Error: missing E0s file: $E0S_FILE"
   exit 1
 fi
 
@@ -69,14 +73,7 @@ else
   echo "Using built-in foundation key: $FOUNDATION_ARG"
 fi
 
-if [ -z "$E0S_MODE" ]; then
-  if [ "$MULTIHEADS_FINETUNING" = "true" ]; then
-    E0S_MODE="foundation"
-  else
-    E0S_MODE="average"
-  fi
-fi
-echo "multiheads_finetuning=$MULTIHEADS_FINETUNING, E0s=$E0S_MODE"
+echo "multiheads_finetuning=$MULTIHEADS_FINETUNING, E0s=$E0S_FILE"
 
 # Some cluster profiles export this and trigger torch warnings/behavior changes.
 unset TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD
@@ -89,7 +86,7 @@ mace_run_train \
   "${VALID_ARGS[@]}" \
   --test_file="$TEST_FILE" \
   --config_type_weights='{"Default":1.0}' \
-  --E0s="$E0S_MODE" \
+  --E0s="$E0S_FILE" \
   --model="MACE" \
   --hidden_irreps='128x0e + 128x1o' \
   --r_max=5.0 \
