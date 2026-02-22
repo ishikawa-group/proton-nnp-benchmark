@@ -1,6 +1,6 @@
 #!/bin/bash
 #$ -cwd
-#$ -l cpu_160=1
+#$ -l cpu_80=1
 #$ -l h_rt=24:00:00
 #$ -N fps_sampling
 
@@ -16,7 +16,7 @@ echo "Running FPS sampling..."
 python3 3_fps_soap.py \
     --ref '' \
     --cand 2_aimd_merged.extxyz \
-    --n_jobs 160 \
+    --n_jobs 80 \
     --batch_size 100 \
     --r_cut 6.0 \
     --n_max 8 \
