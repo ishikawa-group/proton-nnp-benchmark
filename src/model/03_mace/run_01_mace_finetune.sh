@@ -31,9 +31,7 @@ TRAIN_FILE="$DATA_DIR/train.xyz"
 TEST_FILE="$DATA_DIR/test.xyz"
 VALID_FILE="$DATA_DIR/valid.xyz"
 FOUNDATION_MODEL="$WORK_DIR/mace_pretrain_model/mace-mpa-0-medium.model"
-FOUNDATION_NAME="${FOUNDATION_NAME:-mace-mh-1}"
-MODEL_CACHE_DIR="$WORK_DIR/mace_pretrain_model"
-MH1_URL="${MH1_URL:-https://huggingface.co/mace-foundations/mace-mh-1/resolve/main/mace-mh-1.model}"
+FOUNDATION_NAME="${FOUNDATION_NAME:-medium}"
 
 if [ ! -f "$TRAIN_FILE" ] || [ ! -f "$TEST_FILE" ]; then
   echo "Error: missing dataset files:"
@@ -65,23 +63,8 @@ if [ -f "$FOUNDATION_MODEL" ]; then
   FOUNDATION_ARG="$FOUNDATION_MODEL"
   echo "Using local foundation model: $FOUNDATION_MODEL"
 else
-  mkdir -p "$MODEL_CACHE_DIR"
-  MH1_FILE="${MODEL_CACHE_DIR}/mace-mh-1.model"
-  if [ ! -f "$MH1_FILE" ]; then
-    curl -fL "$MH1_URL" -o "$MH1_FILE"
-  fi
-  if [ ! -s "$MH1_FILE" ]; then
-    echo "Error: failed to download mh-1 model from $MH1_URL"
-    exit 1
-  fi
-
-  if [ -f "$MH1_FILE" ]; then
-    FOUNDATION_ARG="$MH1_FILE"
-    echo "Using downloaded foundation model: $FOUNDATION_ARG"
-  else
-    FOUNDATION_ARG="$FOUNDATION_NAME"
-    echo "Download failed; fallback to foundation key: $FOUNDATION_ARG"
-  fi
+  FOUNDATION_ARG="$FOUNDATION_NAME"
+  echo "Using built-in foundation key: $FOUNDATION_ARG"
 fi
 
 # Some cluster profiles export this and trigger torch warnings/behavior changes.
@@ -90,7 +73,7 @@ unset TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD
 mace_run_train \
   --name="MACE_finetuned" \
   --foundation_model="$FOUNDATION_ARG" \
-  --multiheads_finetuning=False \
+  --multiheads_finetuning=True \
   --train_file="$TRAIN_FILE" \
   "${VALID_ARGS[@]}" \
   --test_file="$TEST_FILE" \
