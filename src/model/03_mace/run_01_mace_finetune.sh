@@ -29,6 +29,7 @@ LOCAL_RESULTS_DIR="$WORK_DIR/results"
 
 TRAIN_FILE="$DATA_DIR/train.xyz"
 TEST_FILE="$DATA_DIR/test.xyz"
+VALID_FILE="$DATA_DIR/valid.xyz"
 FOUNDATION_MODEL="$WORK_DIR/mace_pretrain_model/mace-mpa-0-medium.model"
 FOUNDATION_NAME="${FOUNDATION_NAME:-mace-mh-1}"
 MODEL_CACHE_DIR="$WORK_DIR/mace_pretrain_model"
@@ -40,6 +41,14 @@ if [ ! -f "$TRAIN_FILE" ] || [ ! -f "$TEST_FILE" ]; then
   echo "  $TEST_FILE"
   echo "Run run_00_get_dataset.sh first."
   exit 1
+fi
+
+if [ -s "$VALID_FILE" ]; then
+  VALID_ARGS=(--valid_file="$VALID_FILE" --valid_fraction=0.0)
+  echo "Using validation file: $VALID_FILE"
+else
+  VALID_ARGS=(--valid_fraction=0.1)
+  echo "No valid.xyz found; using valid_fraction=0.1"
 fi
 
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
@@ -82,7 +91,7 @@ mace_run_train \
   --name="MACE_finetuned" \
   --foundation_model="$FOUNDATION_ARG" \
   --train_file="$TRAIN_FILE" \
-  --valid_fraction=0.0 \
+  "${VALID_ARGS[@]}" \
   --test_file="$TEST_FILE" \
   --config_type_weights='{"Default":1.0}' \
   --E0s="average" \
