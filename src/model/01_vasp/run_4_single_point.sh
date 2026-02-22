@@ -3,7 +3,7 @@
 #$ -l cpu_80=1
 #$ -l h_rt=24:00:00
 #$ -N vasp_single_point
-#$ -t 1-NTASKS
+#$ -t 1-500
 #$ -tc 10
 
 module purge
