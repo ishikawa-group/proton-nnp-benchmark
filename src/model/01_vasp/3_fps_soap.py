@@ -73,7 +73,7 @@ def build_structure_features(structures, n_jobs, species, r_cut, n_max, l_max):
     return X / norms
 
 
-def fps_by_cosine_similarity(ref_X, cand_X, threshold=0.94, max_rounds=None):
+def fps_by_cosine_similarity(ref_X, cand_X, threshold=0.94, max_rounds=None, target_k=None):
     n_cand = cand_X.shape[0]
     selected_mask = np.zeros(n_cand, dtype=bool)
     selected_idx = []
@@ -90,6 +90,8 @@ def fps_by_cosine_similarity(ref_X, cand_X, threshold=0.94, max_rounds=None):
 
     rounds = 0
     while True:
+        if target_k is not None and len(selected_idx) >= target_k:
+            break
         if max_rounds is not None and rounds >= max_rounds:
             break
         # Eligible candidates are those below similarity threshold and not yet selected.
@@ -134,7 +136,7 @@ def plot_soap_pca_2d(cand_X, selected_X, out_path):
     plt.close()
 
 
-def main(ref_file, cand_file, n_jobs, r_cut, n_max, l_max, threshold, dynamic_species, max_fps_rounds, save_soap, save_dir, plot_2d):
+def main(ref_file, cand_file, n_jobs, r_cut, n_max, l_max, threshold, dynamic_species, max_fps_rounds, per_temp_k, save_soap, save_dir, plot_2d):
     save_path = save_dir
     os.makedirs(save_path, exist_ok=True)
 
@@ -190,12 +192,37 @@ def main(ref_file, cand_file, n_jobs, r_cut, n_max, l_max, threshold, dynamic_sp
         ref_X = build_structure_features(ref_s, n_jobs, species, r_cut, n_max, l_max) if len(ref_s) > 0 else np.array([])
         logger.info(f"Feature shape: cand={cand_X.shape}, ref={ref_X.shape}")
 
-        selected_idx, rounds = fps_by_cosine_similarity(
-            ref_X=ref_X,
-            cand_X=cand_X,
-            threshold=threshold,
-            max_rounds=max_fps_rounds,
-        )
+        selected_idx = []
+        rounds = 0
+        if per_temp_k is not None and per_temp_k > 0:
+            temp_to_indices = defaultdict(list)
+            for idx, atoms in enumerate(cand_s):
+                t = atoms.info.get("temperature")
+                if t is None:
+                    temp_to_indices["unknown"].append(idx)
+                else:
+                    temp_to_indices[int(t)].append(idx)
+            logger.info(f"Per-temperature FPS enabled: k={per_temp_k}, groups={list(sorted(temp_to_indices.keys(), key=str))}")
+            for t in sorted(temp_to_indices.keys(), key=str):
+                idxs = np.array(temp_to_indices[t], dtype=int)
+                sub_X = cand_X[idxs]
+                sub_sel, sub_rounds = fps_by_cosine_similarity(
+                    ref_X=np.array([]),
+                    cand_X=sub_X,
+                    threshold=threshold,
+                    max_rounds=None,
+                    target_k=min(per_temp_k, len(sub_X)),
+                )
+                selected_idx.extend(idxs[sub_sel].tolist())
+                rounds += sub_rounds
+                logger.info(f"T={t}: cand={len(sub_X)}, selected={len(sub_sel)}")
+        else:
+            selected_idx, rounds = fps_by_cosine_similarity(
+                ref_X=ref_X,
+                cand_X=cand_X,
+                threshold=threshold,
+                max_rounds=max_fps_rounds,
+            )
         selected_structures = list(ref_s) + [cand_s[j] for j in selected_idx]
         logger.info(f"FPS rounds: {rounds}, selected from cand: {len(selected_idx)}")
 
@@ -233,6 +260,7 @@ if __name__ == "__main__":
     parser.add_argument("--threshold", type=float, default=0.9, help="Cosine similarity threshold")
     parser.add_argument("--dynamic_species", action="store_true", help="Use species in current formula only")
     parser.add_argument("--max_fps_rounds", type=int, default=None, help="Maximum FPS rounds")
+    parser.add_argument("--per_temp_k", type=int, default=0, help="If >0, run FPS separately for each temperature with this target count per temperature")
     parser.add_argument("--save_soap", action="store_true", help="Save selected SOAP vectors to h5")
     parser.add_argument("--save_dir", type=str, default="fps_results", help="Output directory")
     parser.add_argument("--plot_2d", action="store_true", help="Generate SOAP-PCA 2D plot")
@@ -249,6 +277,7 @@ if __name__ == "__main__":
         args.threshold,
         args.dynamic_species,
         args.max_fps_rounds,
+        args.per_temp_k,
         args.save_soap,
         args.save_dir,
         args.plot_2d,

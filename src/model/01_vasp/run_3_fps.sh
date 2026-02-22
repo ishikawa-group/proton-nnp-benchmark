@@ -22,7 +22,7 @@ python3 3_fps_soap.py \
     --n_max 8 \
     --l_max 6 \
     --threshold 0.94 \
-    --max_fps_rounds 600 \
+    --per_temp_k 100 \
     --dynamic_species \
     --plot_2d \
     --plot_stride 20 \
