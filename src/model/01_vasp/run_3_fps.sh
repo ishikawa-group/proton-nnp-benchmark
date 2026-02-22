@@ -1,7 +1,7 @@
 #!/bin/bash
 #$ -cwd
 #$ -l cpu_160=1
-#$ -l h_rt=12:00:00
+#$ -l h_rt=24:00:00
 #$ -N fps_sampling
 
 module purge
