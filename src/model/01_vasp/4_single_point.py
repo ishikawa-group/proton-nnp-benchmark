@@ -2,7 +2,6 @@
 """Setup VASP single point calculations from FPS selected structures."""
 from pathlib import Path
 from ase.io import read, write
-import glob
 
 # Paths
 FPS_RESULTS_DIR = Path("3_fps_results")
@@ -63,8 +62,11 @@ def main():
             all_structures = [all_structures]
         print(f"Using {SELECTED_EXTXYZ} with {len(all_structures)} structures")
     else:
-        # Fallback: find FPS selected structures
-        fps_xyz_files = list(FPS_RESULTS_DIR.glob("*/updated_ref_structures_*.xyz"))
+        # Fallback: find FPS selected structures from current TSUBAME layout first,
+        # then support legacy nested layout.
+        fps_xyz_files = sorted(FPS_RESULTS_DIR.glob("updated_ref_structures_*.xyz"))
+        if not fps_xyz_files:
+            fps_xyz_files = sorted(FPS_RESULTS_DIR.glob("*/updated_ref_structures_*.xyz"))
         if not fps_xyz_files:
             print("Error: No FPS selected structures found")
             print(f"Looking in: {FPS_RESULTS_DIR} or {SELECTED_EXTXYZ}")

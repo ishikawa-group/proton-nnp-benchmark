@@ -7,14 +7,14 @@
 #$ -tc 10
 
 module purge
-module load intel/2024.0.2 intel-mpi/2021.11 python/3.11
+module load intel/2024.0.2 intel-mpi/2021.11
 
 VASP_BIN="/gs/fs/tga-ishikawalab/vasp/vasp.6.4.3/bin/vasp_std"
 POTCAR_DIR="/home/2/uf03782/vasp_potentials/potpaw_PBE"
 
 # Task 1 generates all directories
 if [ "$SGE_TASK_ID" = "1" ]; then
-    python 4_single_point.py
+    python3 4_single_point.py
 fi
 
 # Wait for task directories to be created
