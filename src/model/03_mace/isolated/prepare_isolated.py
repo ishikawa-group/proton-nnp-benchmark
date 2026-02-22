@@ -46,7 +46,7 @@ Direct
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--cell", type=float, default=20.0, help="Cubic cell length in Angstrom")
+    parser.add_argument("--cell", type=float, default=25.0, help="Cubic cell length in Angstrom")
     parser.add_argument("--tasks-dir", default="tasks", help="Output tasks directory")
     args = parser.parse_args()
 
