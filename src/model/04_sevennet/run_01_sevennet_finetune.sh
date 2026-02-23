@@ -51,20 +51,19 @@ ln -sfn "$OUT_DIR" "$LINK_DIR"
 
 cd "$WORK_DIR" || exit 1
 
-# 1) Create preset config
-if [ ! -f input.yaml ]; then
-  sevenn preset fine_tune > input.yaml
+# 1) Create config from template (sevenn==0.11.0 expects: sevenn input.yaml)
+cp input_full.yaml input.yaml
+
+# Point training/validation data to extxyz files
+sed -i "s|^  load_trainset_path:.*|  load_trainset_path: [\"$DATASET\"]|" input.yaml
+if rg -n "^  #load_validset_path:" input.yaml >/dev/null 2>&1; then
+  sed -i "s|^  #load_validset_path:.*|  load_validset_path: [\"$TEST_DATA\"]|" input.yaml
+elif rg -n "^  load_validset_path:" input.yaml >/dev/null 2>&1; then
+  sed -i "s|^  load_validset_path:.*|  load_validset_path: [\"$TEST_DATA\"]|" input.yaml
 fi
 
-# Ensure graph path is set
-sed -i 's|^load_trainset_path:.*|load_trainset_path: sevenn_data/graph.pt|' input.yaml || true
-sed -i 's|^load_dataset_path:.*|load_trainset_path: sevenn_data/graph.pt|' input.yaml || true
-
-# 2) Build graphs
-sevenn graph_build "$DATASET" 6.0
-
-# 3) Train / finetune
-sevenn train input.yaml -s
+# 2) Train / finetune
+sevenn input.yaml -s
 
 # Move outputs to timestamped dir
 if [ -d checkpoints ]; then
@@ -83,8 +82,12 @@ fi
 # 4) Evaluate (inference)
 CHECKPOINT="$OUT_DIR/checkpoints/checkpoint_best.pth"
 if [ -f "$CHECKPOINT" ]; then
-  sevenn inference "$CHECKPOINT" "$TEST_DATA"
-  if [ -d inference_results ]; then
-    mv inference_results "$OUT_DIR"/
+  if command -v sevenn_inference >/dev/null 2>&1; then
+    sevenn_inference "$CHECKPOINT" "$TEST_DATA"
+    if [ -d inference_results ]; then
+      mv inference_results "$OUT_DIR"/
+    fi
+  else
+    echo "sevenn_inference not found; skip inference step."
   fi
 fi
