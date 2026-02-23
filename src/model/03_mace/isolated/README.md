@@ -12,7 +12,7 @@ Default isolated box is `25A` (configured in `prepare_isolated.py`).
 ```bash
 cd /gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/model/03_mace/isolated
 qsub -g tga-takuetsu run_01_isolated_sp.sh
-./run_02_extract_e0s.sh
+qsub -g tga-ishikawalab run_02_extract_e0s.sh
 ```
 
 Output:
