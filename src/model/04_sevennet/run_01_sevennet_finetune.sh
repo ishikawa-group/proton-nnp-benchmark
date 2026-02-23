@@ -10,28 +10,35 @@ module purge
 module load cuda/12.1.0
 module load miniconda/24.1.2
 
-eval "$(/apps/t4/rhel9/free/miniconda/24.1.2/bin/conda shell.bash hook)"
-
-CONDA_ENV_NAME="sevennet_env"
-if ! conda info --envs | grep -q ${CONDA_ENV_NAME}; then
-    conda create -y -n ${CONDA_ENV_NAME} python=3.10
-fi
-conda activate ${CONDA_ENV_NAME}
-
-pip install --upgrade pip
-pip install "sevenn==0.11.0"
-
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 WORK_DIR="$ROOT/src/model/04_sevennet"
 DATASET="$WORK_DIR/data/train.xyz"
 TEST_DATA="$WORK_DIR/data/test.xyz"
 LOCAL_RESULTS_DIR="$WORK_DIR/results"
+JOB_TAG="${JOB_ID:-manual}_$$"
+TMP_BASE="/tmp/${USER:-$(id -un)}/sevennet_${JOB_TAG}"
+TMP_VENV="$TMP_BASE/venv"
 
 if [ ! -f "$DATASET" ] || [ ! -f "$TEST_DATA" ]; then
   echo "Error: dataset files missing. Expected:"
   echo "  $DATASET"
   echo "  $TEST_DATA"
   echo "Run run_00_get_dataset.sh first."
+  exit 1
+fi
+
+mkdir -p "$TMP_BASE"
+python3 -m venv "$TMP_VENV"
+source "$TMP_VENV/bin/activate"
+trap 'deactivate >/dev/null 2>&1 || true; rm -rf "$TMP_BASE"' EXIT
+
+export PIP_NO_CACHE_DIR=1
+export PYTHONUNBUFFERED=1
+python -m pip install --no-cache-dir --upgrade pip
+python -m pip install --no-cache-dir "sevenn==0.11.0"
+
+if ! command -v sevenn >/dev/null 2>&1; then
+  echo "Error: sevenn CLI not found in temporary venv."
   exit 1
 fi
 
