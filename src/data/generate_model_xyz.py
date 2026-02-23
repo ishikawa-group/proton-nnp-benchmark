@@ -10,7 +10,7 @@ from pathlib import Path
 from ase.io import read
 
 
-TYPE_MAP = {"H": 0, "O": 1, "Zr": 2, "Ba": 3, "Y": 4}
+TYPE_MAP = {"Ba": 0, "Zr": 1, "Y": 2, "O": 3, "H": 4}
 
 
 def write_gpumd_xyz(atoms, output_path: Path) -> None:

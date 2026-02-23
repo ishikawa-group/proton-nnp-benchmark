@@ -10,7 +10,7 @@ module load openmpi
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 LMP_BIN="$ROOT/src/simulation/04_sevennet_md/lammps_sevennet_build/lammps_sevennet/build/lmp"
 RUN_TAG="${RUN_TAG:-latest}"
-RUN_DIR="$ROOT/result/sevennet/lammps/$RUN_TAG"
+RUN_DIR="$ROOT/src/simulation/04_sevennet_md/results/lammps/$RUN_TAG"
 STRUCTURE_DATA="${STRUCTURE_DATA:-$ROOT/src/data/mlmd_structures/structure.data}"
 
 if [ ! -d "$RUN_DIR" ]; then

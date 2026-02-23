@@ -19,11 +19,12 @@ pip install --upgrade pip
 pip install --upgrade sevenn
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
+WORK_DIR="$ROOT/src/simulation/04_sevennet_md"
 FINETUNE_TAG="${FINETUNE_TAG:-latest}"
 FINETUNE_DIR="$ROOT/src/model/04_sevennet/results/$FINETUNE_TAG"
 RUN_TAG="${RUN_TAG:-$FINETUNE_TAG}"
-OUT_DIR="$ROOT/result/sevennet/lammps/$RUN_TAG"
-LOCAL_RESULTS_DIR="$ROOT/src/simulation/04_sevennet_md/results"
+OUT_DIR="$WORK_DIR/results/lammps/$RUN_TAG"
+LOCAL_RESULTS_DIR="$WORK_DIR/results/lammps"
 
 if [ ! -d "$FINETUNE_DIR" ]; then
     echo "Error: finetune directory not found: $FINETUNE_DIR"
@@ -47,7 +48,6 @@ fi
 
 mkdir -p "$OUT_DIR"
 mkdir -p "$LOCAL_RESULTS_DIR"
-ln -sfn "$OUT_DIR" "$ROOT/result/sevennet/lammps/latest"
 ln -sfn "$OUT_DIR" "$LOCAL_RESULTS_DIR/latest"
 
 # Serial model (for single GPU)

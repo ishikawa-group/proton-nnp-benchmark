@@ -31,7 +31,7 @@ qsub run_02_lammps_mace.sh
 
 ## Notes
 
-- Scripts default to the newest model via `src/model/03_mace/results/latest` and `result/mace/lammps/latest`.
+- Scripts default to the newest model via `src/model/03_mace/results/latest` and `src/simulation/03_mace_md/results/lammps/latest`.
 - Optional override: set `FINETUNE_TAG=<timestamp>` for conversion and `RUN_TAG=<tag>` for LAMMPS run.
 - Default structure path is `src/data/mlmd_structures/structure.data` (override with `STRUCTURE_DATA=/path/to/structure.data`).
 - Ensure LAMMPS was built with ML-IAP.

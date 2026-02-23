@@ -31,7 +31,7 @@ qsub run_01_lammps_sevennet.sh
 
 ## Notes
 
-- Scripts default to latest via `src/model/04_sevennet/results/latest` and `result/sevennet/lammps/latest`.
+- Scripts default to latest via `src/model/04_sevennet/results/latest` and `src/simulation/04_sevennet_md/results/lammps/latest`.
 - Optional override: set `FINETUNE_TAG=<timestamp>` in `run_00_get_model.sh`, and `RUN_TAG=<tag>` in `run_01_lammps_sevennet.sh`.
 - Default structure path is `src/data/mlmd_structures/structure.data` (override with `STRUCTURE_DATA=/path/to/structure.data`).
 - If you want parallel model, edit `in.sevennet` to use `pair_style e3gnn/parallel`.

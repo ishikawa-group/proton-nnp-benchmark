@@ -19,6 +19,7 @@ pip install --upgrade pip
 pip install --upgrade mace-torch
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
+WORK_DIR="$ROOT/src/simulation/03_mace_md"
 FINETUNE_TAG="${FINETUNE_TAG:-latest}"
 FINETUNE_DIR="$ROOT/src/model/03_mace/results/$FINETUNE_TAG"
 if [ ! -d "$FINETUNE_DIR" ]; then
@@ -35,11 +36,10 @@ if [ -z "$MODEL_PATH" ]; then
 fi
 
 TIMESTAMP=$(basename "$LATEST_RUN")
-OUT_DIR="$ROOT/result/mace/lammps/$TIMESTAMP"
-LOCAL_RESULTS_DIR="$ROOT/src/simulation/03_mace_md/results"
+OUT_DIR="$WORK_DIR/results/lammps/$TIMESTAMP"
+LOCAL_RESULTS_DIR="$WORK_DIR/results/lammps"
 mkdir -p "$OUT_DIR"
 mkdir -p "$LOCAL_RESULTS_DIR"
-ln -sfn "$OUT_DIR" "$ROOT/result/mace/lammps/latest"
 ln -sfn "$OUT_DIR" "$LOCAL_RESULTS_DIR/latest"
 
 # Convert to MLIAP format

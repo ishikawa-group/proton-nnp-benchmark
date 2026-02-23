@@ -19,11 +19,10 @@ NEP_POTENTIAL="$ROOT/src/model/02_nep/results/$FINETUNE_TAG/nep.txt"
 MODEL_XYZ="${MODEL_XYZ:-$ROOT/src/data/mlmd_structures/model.xyz}"
 
 TIMESTAMP="${TIMESTAMP:-$(date "+%Y%m%d_%H%M%S")}"
-OUT_DIR="$ROOT/result/nep/md/$TIMESTAMP"
+OUT_DIR="$WORK_DIR/results/md/$TIMESTAMP"
 mkdir -p "$OUT_DIR"
-mkdir -p "$WORK_DIR/results"
-ln -sfn "$OUT_DIR" "$WORK_DIR/results/$TIMESTAMP"
-ln -sfn "$OUT_DIR" "$WORK_DIR/results/latest"
+mkdir -p "$WORK_DIR/results/md"
+ln -sfn "$OUT_DIR" "$WORK_DIR/results/md/latest"
 cd "$OUT_DIR"
 
 if [ ! -f "$NEP_POTENTIAL" ]; then
