@@ -5,32 +5,25 @@
 #$ -N proton_diffusion_BZY
 #$ -t 1-4
 
+set -euo pipefail
+
 module purge
 module load cuda/11.8.0 gcc/14.2.0
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
-GPUMD_ROOT="$ROOT/src/model/02_nep/GPUMD"
+GPUMD_ROOT="/gs/fs/tga-ishikawalab/yang/interface-diffusion-nnp/GPUMD"
 BIN="$GPUMD_ROOT/src/gpumd"
 WORK_DIR="$ROOT/src/simulation/02_nep_gpumd"
-
-# Choose model type
-MODEL_TYPE="bulk"
-
-# Set NEP potential based on model type
-case $MODEL_TYPE in
-    "bulk")
-        NEP_POTENTIAL="$ROOT/result/nep/finetune/<timestamp>/nep.txt"
-        MODEL_XYZ="$ROOT/src/simulation/02_nep_gpumd/model.xyz"
-        ;;
-    *)
-        echo "Unknown MODEL_TYPE: $MODEL_TYPE"; exit 1;;
- esac
+NEP_POTENTIAL="$ROOT/result/nep/finetune/<timestamp>/nep.txt"
+MODEL_XYZ="$ROOT/src/simulation/02_nep_gpumd/model.xyz"
 
 cd "$WORK_DIR"
 
+ln -sfn "$ROOT/result" "$WORK_DIR/results"
+
 # Create model-specific subdirectory
-mkdir -p "$MODEL_TYPE"
-cd "$MODEL_TYPE"
+mkdir -p bulk
+cd bulk
 
 # Check NEP potential
 if [ ! -f "$NEP_POTENTIAL" ]; then
@@ -38,8 +31,26 @@ if [ ! -f "$NEP_POTENTIAL" ]; then
     exit 1
 fi
 
+if [ ! -f "$MODEL_XYZ" ]; then
+    echo "ERROR: model.xyz not found at $MODEL_XYZ"
+    exit 1
+fi
+
+if [ ! -x "$BIN" ]; then
+    echo "ERROR: GPUMD binary not executable at $BIN"
+    exit 1
+fi
+
 # Define temperatures - ONE per task
-TEMPERATURES=(900 1000 1100 1200)
+TEMPERATURES=(700 850 1000 1150)
+if [ -z "${SGE_TASK_ID:-}" ]; then
+    echo "ERROR: SGE_TASK_ID is not set. Please submit with qsub array task (e.g., -t 1-4)."
+    exit 1
+fi
+if [ "$SGE_TASK_ID" -lt 1 ] || [ "$SGE_TASK_ID" -gt "${#TEMPERATURES[@]}" ]; then
+    echo "ERROR: SGE_TASK_ID=$SGE_TASK_ID out of range 1-${#TEMPERATURES[@]}"
+    exit 1
+fi
 TEMP=${TEMPERATURES[$SGE_TASK_ID-1]}
 
 # Optimization directory
@@ -76,12 +87,6 @@ dump_thermo 10000
 
 # MSD
 compute_msd 200 1000 group 0 0 save_every 200000
-
-# RDF
-compute_rdf 200 2000 1 2 3.0 300
-
-# SDC
-compute_sdc 1 4000 group 0 0
 
 # Dumps
 dump_position 20000
