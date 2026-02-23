@@ -118,6 +118,12 @@ if [ -n "$MODEL_PATH" ]; then
       --model="$MODEL_PATH" \
       --output="$OUT_DIR/test_predictions.xyz" \
       2>&1 | tee -a "$OUT_DIR/evaluation.log"
+
+    python3 "$WORK_DIR/02_plot_mace_results.py" \
+      --ref "$TEST_FILE" \
+      --pred "$OUT_DIR/test_predictions.xyz" \
+      --out_dir "$OUT_DIR" \
+      2>&1 | tee -a "$OUT_DIR/evaluation.log"
 fi
 
 conda deactivate
