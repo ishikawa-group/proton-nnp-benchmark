@@ -50,7 +50,7 @@ def main() -> int:
         "--output-base",
         "model",
         "--format",
-        "xyz",
+        "poscar",
     ]
 
     subprocess.run(cmd, check=True)
@@ -65,7 +65,7 @@ def main() -> int:
         source_model = model_clean
 
     if source_model is not None:
-        atoms = read(source_model)
+        atoms = read(source_model, format="vasp")
         atoms.pbc = [True, True, True]
         write(out_model, atoms, format="extxyz")
 
