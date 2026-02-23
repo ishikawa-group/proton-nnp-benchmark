@@ -8,7 +8,7 @@
 set -euo pipefail
 
 module purge
-module load cuda/11.8.0 gcc/14.2.0
+module load cuda/12.8.0 gcc/14.2.0
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 GPUMD_ROOT="/gs/fs/tga-ishikawalab/yang/interface-diffusion-nnp/GPUMD"
@@ -16,7 +16,7 @@ BIN="$GPUMD_ROOT/src/gpumd"
 WORK_DIR="$ROOT/src/simulation/02_nep_gpumd"
 FINETUNE_TAG="${FINETUNE_TAG:-latest}"
 NEP_POTENTIAL="$ROOT/src/model/02_nep/results/$FINETUNE_TAG/nep.txt"
-MODEL_XYZ="$WORK_DIR/model.xyz"
+MODEL_XYZ="${MODEL_XYZ:-$ROOT/src/data/mlmd_structures/model.xyz}"
 
 TIMESTAMP="${TIMESTAMP:-$(date "+%Y%m%d_%H%M%S")}"
 OUT_DIR="$ROOT/result/nep/md/$TIMESTAMP"
