@@ -26,13 +26,14 @@ WORK_DIR="$ROOT/src/model/03_mace"
 DATA_DIR="$WORK_DIR/data"
 RESULT_DIR="$ROOT/result/mace/finetune"
 LOCAL_RESULTS_DIR="$WORK_DIR/results"
-FOUNDATIONS_REPO="${FOUNDATIONS_REPO:-https://github.com/ACEsuit/mace-foundations.git}"
-FOUNDATIONS_DIR="${FOUNDATIONS_DIR:-$WORK_DIR/mace_foundations}"
 
 TRAIN_FILE="$DATA_DIR/train.xyz"
 TEST_FILE="$DATA_DIR/test.xyz"
+VALID_FILE="$DATA_DIR/valid.xyz"
 FOUNDATION_MODEL="$WORK_DIR/mace_pretrain_model/mace-mpa-0-medium.model"
-FOUNDATION_NAME="${FOUNDATION_NAME:-mace-mh-1}"
+FOUNDATION_NAME="${FOUNDATION_NAME:-medium}"
+MULTIHEADS_FINETUNING="${MULTIHEADS_FINETUNING:-false}"
+E0S_FILE="$WORK_DIR/isolated/e0s.json"
 
 if [ ! -f "$TRAIN_FILE" ] || [ ! -f "$TEST_FILE" ]; then
   echo "Error: missing dataset files:"
@@ -40,6 +41,18 @@ if [ ! -f "$TRAIN_FILE" ] || [ ! -f "$TEST_FILE" ]; then
   echo "  $TEST_FILE"
   echo "Run run_00_get_dataset.sh first."
   exit 1
+fi
+if [ ! -s "$E0S_FILE" ]; then
+  echo "Error: missing E0s file: $E0S_FILE"
+  exit 1
+fi
+
+if [ -s "$VALID_FILE" ]; then
+  VALID_ARGS=(--valid_file="$VALID_FILE" --valid_fraction=0.0)
+  echo "Using validation file: $VALID_FILE"
+else
+  VALID_ARGS=(--valid_fraction=0.1)
+  echo "No valid.xyz found; using valid_fraction=0.1"
 fi
 
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
@@ -56,40 +69,11 @@ if [ -f "$FOUNDATION_MODEL" ]; then
   FOUNDATION_ARG="$FOUNDATION_MODEL"
   echo "Using local foundation model: $FOUNDATION_MODEL"
 else
-  if [ ! -d "$FOUNDATIONS_DIR/.git" ]; then
-    git clone --depth 1 "$FOUNDATIONS_REPO" "$FOUNDATIONS_DIR"
-  else
-    git -C "$FOUNDATIONS_DIR" pull --ff-only
-  fi
-
-  if command -v git-lfs >/dev/null 2>&1 || git lfs version >/dev/null 2>&1; then
-    git -C "$FOUNDATIONS_DIR" lfs pull
-  fi
-
-  MH1_MODEL=$(
-    find "$FOUNDATIONS_DIR" -type f \
-      \( -name "*mh-1*.model" -o -name "*mh_1*.model" -o -name "*mh-1*.pt" -o -name "*mh_1*.pt" \) \
-      | head -1
-  )
-
-  if [ -n "$MH1_MODEL" ] && [ -f "$MH1_MODEL" ]; then
-    if head -n 1 "$MH1_MODEL" | grep -q "git-lfs.github.com/spec"; then
-      if command -v git-lfs >/dev/null 2>&1 || git lfs version >/dev/null 2>&1; then
-        git -C "$FOUNDATIONS_DIR" lfs pull
-      fi
-    fi
-  fi
-
-  if [ -n "$MH1_MODEL" ] && [ -f "$MH1_MODEL" ] && ! head -n 1 "$MH1_MODEL" | grep -q "git-lfs.github.com/spec"; then
-    FOUNDATION_ARG="$MH1_MODEL"
-    echo "Using mace-foundations model path: $FOUNDATION_ARG"
-  else
-    echo "Error: mh-1 model file not found in $FOUNDATIONS_DIR"
-    echo "Tried repo: $FOUNDATIONS_REPO"
-    echo "Set FOUNDATION_MODEL=/abs/path/to/mace-mh-1.model and resubmit."
-    exit 1
-  fi
+  FOUNDATION_ARG="$FOUNDATION_NAME"
+  echo "Using built-in foundation key: $FOUNDATION_ARG"
 fi
+
+echo "multiheads_finetuning=$MULTIHEADS_FINETUNING, E0s=$E0S_FILE"
 
 # Some cluster profiles export this and trigger torch warnings/behavior changes.
 unset TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD
@@ -97,11 +81,12 @@ unset TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD
 mace_run_train \
   --name="MACE_finetuned" \
   --foundation_model="$FOUNDATION_ARG" \
+  --multiheads_finetuning="$MULTIHEADS_FINETUNING" \
   --train_file="$TRAIN_FILE" \
-  --valid_fraction=0.0 \
+  "${VALID_ARGS[@]}" \
   --test_file="$TEST_FILE" \
   --config_type_weights='{"Default":1.0}' \
-  --E0s="average" \
+  --E0s="$E0S_FILE" \
   --model="MACE" \
   --hidden_irreps='128x0e + 128x1o' \
   --r_max=5.0 \
@@ -109,10 +94,10 @@ mace_run_train \
   --forces_weight=1.0 \
   --lr=0.01 \
   --scaling="rms_forces_scaling" \
-  --batch_size=32 \
-  --max_num_epochs=100 \
+  --batch_size=64 \
+  --max_num_epochs=400 \
   --stage_two \
-  --start_stage_two=60 \
+  --start_stage_two=250 \
   --ema \
   --ema_decay=0.99 \
   --amsgrad \
@@ -132,6 +117,12 @@ if [ -n "$MODEL_PATH" ]; then
       --configs="$TEST_FILE" \
       --model="$MODEL_PATH" \
       --output="$OUT_DIR/test_predictions.xyz" \
+      2>&1 | tee -a "$OUT_DIR/evaluation.log"
+
+    python3 "$WORK_DIR/02_plot_mace_results.py" \
+      --ref "$TEST_FILE" \
+      --pred "$OUT_DIR/test_predictions.xyz" \
+      --out_dir "$OUT_DIR" \
       2>&1 | tee -a "$OUT_DIR/evaluation.log"
 fi
 

@@ -10,12 +10,11 @@ module load python/3.11
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 WORK_DIR="$ROOT/src/model/04_sevennet"
 
-# Reuse MACE dataset generator for extxyz split
-python "$ROOT/src/model/03_mace/00_get_mace_dataset.py" \
+# Build SevenNet dataset with plain keys (energy/forces/stress)
+python "$WORK_DIR/00_get_sevennet_dataset.py" \
   --input "$ROOT/src/model/01_vasp/4_single_point_tasks" \
   --pattern task_* \
   --output_dir "$WORK_DIR/data" \
   --sample_interval 1 \
   --train_ratio 0.9 \
-  --valid_ratio 0.0 \
   --test_ratio 0.1
