@@ -54,6 +54,12 @@ This creates:
   nep.txt
 ```
 
+Also updates a stable link:
+
+```
+/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/result/nep/finetune/latest
+```
+
 ---
 
 ### Step 2: Plot Results
@@ -61,6 +67,8 @@ This creates:
 ```bash
 qsub run_02_plot_results.sh /gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/result/nep/finetune/<timestamp>
 ```
+
+You can also pass `.../finetune/latest` directly.
 
 Plots are saved under:
 

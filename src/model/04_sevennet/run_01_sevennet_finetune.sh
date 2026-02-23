@@ -50,6 +50,8 @@ mkdir -p "$OUT_DIR"
 mkdir -p "$LOCAL_RESULTS_DIR"
 mkdir -p "$RUN_DIR"
 ln -sfn "$OUT_DIR" "$LINK_DIR"
+ln -sfn "$OUT_DIR" "$ROOT/result/sevennet/finetune/latest"
+ln -sfn "$OUT_DIR" "$LOCAL_RESULTS_DIR/latest"
 
 cd "$RUN_DIR" || exit 1
 
@@ -76,3 +78,6 @@ if [ -f "$CHECKPOINT" ]; then
     echo "sevenn_inference not found; skip inference step."
   fi
 fi
+
+echo "Finetune output: $OUT_DIR"
+echo "Updated latest link: $ROOT/result/sevennet/finetune/latest"

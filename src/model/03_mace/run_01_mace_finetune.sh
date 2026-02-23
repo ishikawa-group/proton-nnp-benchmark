@@ -61,6 +61,8 @@ LINK_DIR="$LOCAL_RESULTS_DIR/$TIMESTAMP"
 mkdir -p "$OUT_DIR"
 mkdir -p "$LOCAL_RESULTS_DIR"
 ln -sfn "$OUT_DIR" "$LINK_DIR"
+ln -sfn "$OUT_DIR" "$RESULT_DIR/latest"
+ln -sfn "$OUT_DIR" "$LOCAL_RESULTS_DIR/latest"
 
 # Convert E0s keys to atomic numbers for MACE if needed.
 MACE_E0S_FILE="$OUT_DIR/e0s_mace.json"
@@ -149,5 +151,8 @@ if [ -n "$MODEL_PATH" ]; then
       --out_dir "$OUT_DIR" \
       2>&1 | tee -a "$OUT_DIR/evaluation.log"
 fi
+
+echo "Finetune output: $OUT_DIR"
+echo "Updated latest link: $RESULT_DIR/latest"
 
 conda deactivate

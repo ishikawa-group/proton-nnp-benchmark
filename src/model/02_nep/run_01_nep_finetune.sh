@@ -43,6 +43,8 @@ LINK_DIR="$LOCAL_RESULTS_DIR/$TIMESTAMP"
 mkdir -p "$OUT_DIR"
 mkdir -p "$LOCAL_RESULTS_DIR"
 ln -sfn "$OUT_DIR" "$LINK_DIR"
+ln -sfn "$OUT_DIR" "$ROOT/result/nep/finetune/latest"
+ln -sfn "$OUT_DIR" "$LOCAL_RESULTS_DIR/latest"
 cp "$TRAIN_XYZ" "$OUT_DIR"/train.xyz
 cd "$OUT_DIR" || exit 1
 
@@ -82,3 +84,6 @@ if ls *.png >/dev/null 2>&1; then
     mv -f *.png plots/
 fi
 rm -rf "$TMP_DIR"
+
+echo "Finetune output: $OUT_DIR"
+echo "Updated latest link: $ROOT/result/nep/finetune/latest"

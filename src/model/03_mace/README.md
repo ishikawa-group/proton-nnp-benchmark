@@ -5,6 +5,7 @@ This directory contains scripts to build MACE datasets from VASP outputs, run fi
 ## Step 0: Dataset Construction (from VASP)
 
 Script:
+
 - `00_get_mace_dataset.py`
 
 This script reads `vasprun.xml` or `OUTCAR` and writes MACE-compatible extxyz datasets.
@@ -23,6 +24,7 @@ python 00_get_mace_dataset.py \
 ```
 
 Outputs:
+
 - `data/train.xyz`
 - `data/valid.xyz`
 - `data/test.xyz`
@@ -32,6 +34,7 @@ Outputs:
 ## Step 1: Finetune (mace_run_train)
 
 MACE official CLI:
+
 - `mace_run_train` for training
 
 Example (see `run_01_mace_finetune.sh`, timestamped output dir, no validation set):
@@ -64,7 +67,14 @@ mace_run_train \
   --plot_frequency=10
 ```
 
+`run_01_mace_finetune.sh` also updates:
+
+```bash
+/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/result/mace/finetune/latest
+```
+
 Notes:
+
 - `mace_run_train` can produce plots automatically; disable with `--plot False`.
 - `--plot_frequency N` updates plots every N epochs.
 - Use `--valid_file` if you prefer a fixed validation set instead of `--valid_fraction`.

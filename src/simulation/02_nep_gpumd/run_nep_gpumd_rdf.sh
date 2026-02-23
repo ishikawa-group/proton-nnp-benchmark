@@ -14,13 +14,17 @@ ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 GPUMD_ROOT="/gs/fs/tga-ishikawalab/yang/interface-diffusion-nnp/GPUMD"
 BIN="$GPUMD_ROOT/src/gpumd"
 WORK_DIR="$ROOT/src/simulation/02_nep_gpumd"
-NEP_POTENTIAL="$ROOT/result/nep/finetune/<timestamp>/nep.txt"
-MODEL_XYZ="$ROOT/src/simulation/02_nep_gpumd/model.xyz"
+FINETUNE_TAG="${FINETUNE_TAG:-latest}"
+NEP_POTENTIAL="$ROOT/result/nep/finetune/$FINETUNE_TAG/nep.txt"
+MODEL_XYZ="$WORK_DIR/model.xyz"
 
-cd "$WORK_DIR"
-ln -sfn "$ROOT/result" "$WORK_DIR/results"
-mkdir -p bulk
-cd bulk
+TIMESTAMP="${TIMESTAMP:-$(date "+%Y%m%d_%H%M%S")}"
+OUT_DIR="$ROOT/result/nep/md/$TIMESTAMP"
+mkdir -p "$OUT_DIR"
+mkdir -p "$WORK_DIR/results"
+ln -sfn "$OUT_DIR" "$WORK_DIR/results/$TIMESTAMP"
+ln -sfn "$OUT_DIR" "$WORK_DIR/results/latest"
+cd "$OUT_DIR"
 
 if [ ! -f "$NEP_POTENTIAL" ]; then
     echo "ERROR: NEP potential not found at $NEP_POTENTIAL"

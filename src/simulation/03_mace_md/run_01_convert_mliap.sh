@@ -19,11 +19,14 @@ pip install --upgrade pip
 pip install --upgrade mace-torch
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
-LATEST_RUN=$(ls -1dt "$ROOT"/result/mace/finetune/* 2>/dev/null | head -1)
-if [ -z "$LATEST_RUN" ]; then
-    echo "Error: no finetune run found under $ROOT/result/mace/finetune"
+FINETUNE_TAG="${FINETUNE_TAG:-latest}"
+FINETUNE_DIR="$ROOT/result/mace/finetune/$FINETUNE_TAG"
+if [ ! -d "$FINETUNE_DIR" ]; then
+    echo "Error: finetune directory not found: $FINETUNE_DIR"
     exit 1
 fi
+
+LATEST_RUN=$(cd "$FINETUNE_DIR" && pwd -P)
 
 MODEL_PATH=$(find "$LATEST_RUN" -type f -name "*.model" | head -1)
 if [ -z "$MODEL_PATH" ]; then
@@ -33,7 +36,11 @@ fi
 
 TIMESTAMP=$(basename "$LATEST_RUN")
 OUT_DIR="$ROOT/result/mace/lammps/$TIMESTAMP"
+LOCAL_RESULTS_DIR="$ROOT/src/simulation/03_mace_md/results"
 mkdir -p "$OUT_DIR"
+mkdir -p "$LOCAL_RESULTS_DIR"
+ln -sfn "$OUT_DIR" "$ROOT/result/mace/lammps/latest"
+ln -sfn "$OUT_DIR" "$LOCAL_RESULTS_DIR/latest"
 
 # Convert to MLIAP format
 python -m mace.cli.create_lammps_model "$MODEL_PATH" --format=mliap --output "$OUT_DIR/model.mliap.pt"

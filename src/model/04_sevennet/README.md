@@ -17,6 +17,7 @@ qsub run_00_get_dataset.sh
 ```
 
 Outputs:
+
 - `data/train.xyz`
 - `data/test.xyz`
 
@@ -37,6 +38,12 @@ result/sevennet/finetune/<timestamp>/
   logs/
   input.yaml
   inference_results/
+```
+
+And a stable link is refreshed every run:
+
+```
+result/sevennet/finetune/latest
 ```
 
 ## Scripts in this repo
