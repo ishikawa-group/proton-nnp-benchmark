@@ -48,7 +48,6 @@ fi
 
 mkdir -p "$OUT_DIR"
 mkdir -p "$LOCAL_RESULTS_DIR"
-ln -sfn "$OUT_DIR" "$LOCAL_RESULTS_DIR/latest"
 
 # Serial model (for single GPU)
 sevenn get_model "$CHECKPOINT" --output_path "$OUT_DIR/serial.pt"

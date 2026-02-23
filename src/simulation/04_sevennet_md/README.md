@@ -29,9 +29,23 @@ qsub run_01_lammps_sevennet.sh
 - `run_01_lammps_sevennet.sh` (LAMMPS run)
 - `in.sevennet` (LAMMPS input template)
 
-## Notes
+## Output rule
 
-- Scripts default to latest via `src/model/04_sevennet/results/latest` and `src/simulation/04_sevennet_md/results/lammps/latest`.
-- Optional override: set `FINETUNE_TAG=<timestamp>` in `run_00_get_model.sh`, and `RUN_TAG=<tag>` in `run_01_lammps_sevennet.sh`.
-- Default structure path is `src/data/mlmd_structures/structure.data` (override with `STRUCTURE_DATA=/path/to/structure.data`).
-- If you want parallel model, edit `in.sevennet` to use `pair_style e3gnn/parallel`.
+- Exported model output: `src/simulation/04_sevennet_md/results/lammps/<RUN_TAG>/`
+
+## Naming control
+
+- `FINETUNE_TAG` selects the source finetune folder under `src/model/04_sevennet/results/` (default: `latest`).
+- `RUN_TAG` controls the output folder name (default: `latest`).
+
+Example:
+
+```bash
+qsub -v FINETUNE_TAG=latest,RUN_TAG=sevennet_md_test_01 run_00_get_model.sh
+```
+
+## Recommended practice
+
+- Use a new `RUN_TAG` for each rerun to keep results isolated.
+- Keep `STRUCTURE_DATA` fixed to `src/data/mlmd_structures/structure.data` unless testing another structure.
+- If you need parallel deployment, edit `in.sevennet` to use `pair_style e3gnn/parallel`.

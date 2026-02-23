@@ -18,11 +18,11 @@ FINETUNE_TAG="${FINETUNE_TAG:-latest}"
 NEP_POTENTIAL="$ROOT/src/model/02_nep/results/$FINETUNE_TAG/nep.txt"
 MODEL_XYZ="${MODEL_XYZ:-$ROOT/src/data/mlmd_structures/model.xyz}"
 
-TIMESTAMP="${TIMESTAMP:-$(date "+%Y%m%d_%H%M%S")}"
-OUT_DIR="$WORK_DIR/results/md/$TIMESTAMP"
+RUN_TAG="${RUN_TAG:-job_${JOB_ID:-$(date "+%Y%m%d_%H%M%S")}}"
+OUT_DIR="$WORK_DIR/results/md/$RUN_TAG"
+
 mkdir -p "$OUT_DIR"
 mkdir -p "$WORK_DIR/results/md"
-ln -sfn "$OUT_DIR" "$WORK_DIR/results/md/latest"
 cd "$OUT_DIR"
 
 # Check NEP potential

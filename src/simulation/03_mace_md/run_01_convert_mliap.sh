@@ -40,7 +40,6 @@ OUT_DIR="$WORK_DIR/results/lammps/$TIMESTAMP"
 LOCAL_RESULTS_DIR="$WORK_DIR/results/lammps"
 mkdir -p "$OUT_DIR"
 mkdir -p "$LOCAL_RESULTS_DIR"
-ln -sfn "$OUT_DIR" "$LOCAL_RESULTS_DIR/latest"
 
 # Convert to MLIAP format
 python -m mace.cli.create_lammps_model "$MODEL_PATH" --format=mliap --output "$OUT_DIR/model.mliap.pt"
