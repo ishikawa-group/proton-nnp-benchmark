@@ -15,7 +15,7 @@ GPUMD_ROOT="/gs/fs/tga-ishikawalab/yang/interface-diffusion-nnp/GPUMD"
 BIN="$GPUMD_ROOT/src/gpumd"
 WORK_DIR="$ROOT/src/simulation/02_nep_gpumd"
 FINETUNE_TAG="${FINETUNE_TAG:-latest}"
-NEP_POTENTIAL="$ROOT/result/nep/finetune/$FINETUNE_TAG/nep.txt"
+NEP_POTENTIAL="$ROOT/src/model/02_nep/results/$FINETUNE_TAG/nep.txt"
 MODEL_XYZ="$WORK_DIR/model.xyz"
 
 TIMESTAMP="${TIMESTAMP:-$(date "+%Y%m%d_%H%M%S")}"

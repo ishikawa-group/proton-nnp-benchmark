@@ -31,7 +31,7 @@ qsub run_02_lammps_mace.sh
 
 ## Notes
 
-- Scripts default to the newest model via `result/mace/finetune/latest` and `result/mace/lammps/latest`.
+- Scripts default to the newest model via `src/model/03_mace/results/latest` and `result/mace/lammps/latest`.
 - Optional override: set `FINETUNE_TAG=<timestamp>` for conversion and `RUN_TAG=<tag>` for LAMMPS run.
 - Update `structure.data` with your LAMMPS data file.
 - Ensure LAMMPS was built with ML-IAP.

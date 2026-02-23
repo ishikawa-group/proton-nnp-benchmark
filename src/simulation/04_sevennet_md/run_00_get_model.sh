@@ -20,7 +20,7 @@ pip install --upgrade sevenn
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 FINETUNE_TAG="${FINETUNE_TAG:-latest}"
-FINETUNE_DIR="$ROOT/result/sevennet/finetune/$FINETUNE_TAG"
+FINETUNE_DIR="$ROOT/src/model/04_sevennet/results/$FINETUNE_TAG"
 RUN_TAG="${RUN_TAG:-$FINETUNE_TAG}"
 OUT_DIR="$ROOT/result/sevennet/lammps/$RUN_TAG"
 LOCAL_RESULTS_DIR="$ROOT/src/simulation/04_sevennet_md/results"

@@ -31,7 +31,7 @@ qsub run_01_lammps_sevennet.sh
 
 ## Notes
 
-- Scripts default to latest via `result/sevennet/finetune/latest` and `result/sevennet/lammps/latest`.
+- Scripts default to latest via `src/model/04_sevennet/results/latest` and `result/sevennet/lammps/latest`.
 - Optional override: set `FINETUNE_TAG=<timestamp>` in `run_00_get_model.sh`, and `RUN_TAG=<tag>` in `run_01_lammps_sevennet.sh`.
 - Replace `structure.data` with your LAMMPS data file.
 - If you want parallel model, edit `in.sevennet` to use `pair_style e3gnn/parallel`.

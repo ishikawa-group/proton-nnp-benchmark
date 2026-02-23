@@ -20,7 +20,7 @@ pip install --upgrade mace-torch
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 FINETUNE_TAG="${FINETUNE_TAG:-latest}"
-FINETUNE_DIR="$ROOT/result/mace/finetune/$FINETUNE_TAG"
+FINETUNE_DIR="$ROOT/src/model/03_mace/results/$FINETUNE_TAG"
 if [ ! -d "$FINETUNE_DIR" ]; then
     echo "Error: finetune directory not found: $FINETUNE_DIR"
     exit 1
