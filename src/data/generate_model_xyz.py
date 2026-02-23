@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 import os
-import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+from ase.io import read, write
 
 
 def main() -> int:
@@ -57,10 +58,16 @@ def main() -> int:
     model_h = mlmd_dir / "model_H"
     model_clean = mlmd_dir / "model_clean"
 
+    source_model = None
     if model_h.is_file():
-        shutil.copy2(model_h, out_model)
+        source_model = model_h
     elif model_clean.is_file():
-        shutil.copy2(model_clean, out_model)
+        source_model = model_clean
+
+    if source_model is not None:
+        atoms = read(source_model)
+        atoms.pbc = [True, True, True]
+        write(out_model, atoms, format="extxyz")
 
     if not out_model.is_file():
         print(f"ERROR: failed to generate {out_model}")
