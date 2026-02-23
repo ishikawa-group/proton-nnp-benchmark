@@ -93,7 +93,7 @@ compute_msd 200 1000 group 0 0 save_every 200000
 dump_position 20000
 dump_exyz 100000
 
-run 4000000
+run 10000
 EOF_IN
 
 "$BIN" > gpumd.log 2>&1
