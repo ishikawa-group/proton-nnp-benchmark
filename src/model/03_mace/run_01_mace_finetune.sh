@@ -62,6 +62,30 @@ mkdir -p "$OUT_DIR"
 mkdir -p "$LOCAL_RESULTS_DIR"
 ln -sfn "$OUT_DIR" "$LINK_DIR"
 
+# Convert E0s keys to atomic numbers for MACE if needed.
+MACE_E0S_FILE="$OUT_DIR/e0s_mace.json"
+python3 - "$E0S_FILE" "$MACE_E0S_FILE" <<'PY'
+import json
+import sys
+
+inp, out = sys.argv[1], sys.argv[2]
+z_map = {"H": 1, "O": 8, "Y": 39, "Zr": 40, "Ba": 56}
+data = json.load(open(inp))
+converted = {}
+for k, v in data.items():
+    try:
+        z = int(k)
+    except ValueError:
+        if k not in z_map:
+            raise SystemExit(f"Unsupported E0 key: {k}")
+        z = z_map[k]
+    converted[str(z)] = float(v)
+with open(out, "w") as f:
+    json.dump(converted, f, indent=2)
+    f.write("\n")
+print(f"Prepared MACE E0 file: {out}")
+PY
+
 # Avoid inherited setting causing unexpected torch.load behavior.
 unset TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD
 
@@ -73,7 +97,7 @@ else
   echo "Using built-in foundation key: $FOUNDATION_ARG"
 fi
 
-echo "multiheads_finetuning=$MULTIHEADS_FINETUNING, E0s=$E0S_FILE"
+echo "multiheads_finetuning=$MULTIHEADS_FINETUNING, E0s=$MACE_E0S_FILE"
 
 # Some cluster profiles export this and trigger torch warnings/behavior changes.
 unset TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD
@@ -86,7 +110,7 @@ mace_run_train \
   "${VALID_ARGS[@]}" \
   --test_file="$TEST_FILE" \
   --config_type_weights='{"Default":1.0}' \
-  --E0s="$E0S_FILE" \
+  --E0s="$MACE_E0S_FILE" \
   --model="MACE" \
   --hidden_irreps='128x0e + 128x1o' \
   --r_max=5.0 \

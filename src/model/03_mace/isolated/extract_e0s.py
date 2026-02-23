@@ -5,6 +5,8 @@ import re
 from pathlib import Path
 
 TOTEN_RE = re.compile(r"free\s+energy\s+TOTEN\s*=\s*([-\d.]+)\s+eV")
+ELEMENT_TO_Z = {"H": 1, "O": 8, "Y": 39, "Zr": 40, "Ba": 56}
+ORDERED_ELEMENTS = ["Ba", "Zr", "Y", "O", "H"]
 
 
 def parse_toten(outcar: Path) -> float:
@@ -33,13 +35,14 @@ def main() -> None:
             raise SystemExit(f"Missing OUTCAR: {outcar}")
         e0s[element] = parse_toten(outcar)
 
-    ordered = {k: e0s[k] for k in ["Ba", "Zr", "Y", "O", "H"] if k in e0s}
+    ordered = {k: e0s[k] for k in ORDERED_ELEMENTS if k in e0s}
+    mace_e0s = {str(ELEMENT_TO_Z[k]): ordered[k] for k in ordered}
     out = Path(args.output)
-    out.write_text(json.dumps(ordered, indent=2) + "\n")
+    out.write_text(json.dumps(mace_e0s, indent=2) + "\n")
 
-    print(f"Saved E0s to {out}")
+    print(f"Saved MACE-compatible E0s to {out}")
     for k, v in ordered.items():
-        print(f"{k}: {v:.10f} eV")
+        print(f"{k} (Z={ELEMENT_TO_Z[k]}): {v:.10f} eV")
 
 
 if __name__ == "__main__":
