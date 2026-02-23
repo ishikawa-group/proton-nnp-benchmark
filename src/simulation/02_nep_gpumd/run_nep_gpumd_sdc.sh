@@ -50,19 +50,18 @@ fi
 TEMP=${TEMPERATURES[$SGE_TASK_ID-1]}
 
 OPT_DIR="opt_${SGE_TASK_ID}"
-if [ ! -d "$OPT_DIR" ]; then
-    echo "Optimizing structure for task ${SGE_TASK_ID}..."
-    mkdir -p "$OPT_DIR" && cd "$OPT_DIR"
-    cp "$MODEL_XYZ" model.xyz
-    cp "$NEP_POTENTIAL" nep.txt
-    cat > run.in <<EOF_IN
+echo "Optimizing structure for task ${SGE_TASK_ID}..."
+rm -rf "$OPT_DIR"
+mkdir -p "$OPT_DIR" && cd "$OPT_DIR"
+cp "$MODEL_XYZ" model.xyz
+cp "$NEP_POTENTIAL" nep.txt
+cat > run.in <<EOF_IN
 potential nep.txt
 minimize fire 0.01 1000
 dump_position 1
 EOF_IN
-    "$BIN" > opt.log 2>&1
-    cd ..
-fi
+"$BIN" > opt.log 2>&1
+cd ..
 
 echo "Running SDC-only simulation at ${TEMP}K..."
 mkdir -p T${TEMP}K_sdc

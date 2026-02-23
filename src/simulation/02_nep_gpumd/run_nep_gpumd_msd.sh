@@ -53,10 +53,19 @@ if [ "$SGE_TASK_ID" -lt 1 ] || [ "$SGE_TASK_ID" -gt "${#TEMPERATURES[@]}" ]; the
 fi
 TEMP=${TEMPERATURES[$SGE_TASK_ID-1]}
 
-# Optimization directory
-OPT_DIR="opt_${SGE_TASK_ID}"
-if [ ! -d "$OPT_DIR" ]; then
-    echo "Optimizing structure for task ${SGE_TASK_ID}..."
+# Shared optimization directory (one build per RUN_TAG)
+OPT_DIR="shared_opt"
+LOCK_FILE="/tmp/proton_nnp_opt_${RUN_TAG}.lock"
+
+(
+    flock -x 200
+    if [ -f "$OPT_DIR/model.xyz" ]; then
+        echo "Task ${SGE_TASK_ID}: reusing optimized structure in $OPT_DIR"
+        exit 0
+    fi
+
+    echo "Task ${SGE_TASK_ID}: building optimized structure in $OPT_DIR"
+    rm -rf "$OPT_DIR"
     mkdir -p "$OPT_DIR" && cd "$OPT_DIR"
     cp "$MODEL_XYZ" model.xyz
     cp "$NEP_POTENTIAL" nep.txt
@@ -66,8 +75,7 @@ minimize fire 0.01 1000
 dump_position 1
 EOF_IN
     "$BIN" > opt.log 2>&1
-    cd ..
-fi
+) 200>"$LOCK_FILE"
 
 # Proton diffusion simulation at one temperature
 echo "Running proton diffusion simulation at ${TEMP}K..."
