@@ -25,13 +25,13 @@ def main():
                        help='Working directory')
     parser.add_argument('--pretrained', type=str, default='7net-0',
                        help='Pretrained model (7net-0 or checkpoint path)')
-    parser.add_argument('--train_ratio', type=float, default=0.25,
+    parser.add_argument('--train_ratio', type=float, default=0.9,
                        help='Training data ratio')
-    parser.add_argument('--valid_size', type=int, default=10,
+    parser.add_argument('--valid_size', type=int, default=50,
                        help='Validation set size')
-    parser.add_argument('--batch_size', type=int, default=4)
-    parser.add_argument('--lr', type=float, default=0.004)
-    parser.add_argument('--epochs', type=int, default=10)
+    parser.add_argument('--batch_size', type=int, default=16)
+    parser.add_argument('--lr', type=float, default=0.005)
+    parser.add_argument('--epochs', type=int, default=150)
     
     args = parser.parse_args()
     os.makedirs(args.work_dir, exist_ok=True)
@@ -80,11 +80,13 @@ def main():
     valid_loader = DataLoader(valid_dataset, batch_size=args.batch_size)
     
     # Setup trainer
+    # Calculate scheduler iters based on epochs for smooth decay
+    scheduler_iters = max(args.epochs // 2, 10)
     config.update({
         'optimizer': 'adam',
         'optim_param': {'lr': args.lr},
         'scheduler': 'linearlr',
-        'scheduler_param': {'start_factor': 1.0, 'total_iters': 10, 'end_factor': 0.0001},
+        'scheduler_param': {'start_factor': 1.0, 'total_iters': scheduler_iters, 'end_factor': 0.01},
         'is_ddp': False,
     })
     
