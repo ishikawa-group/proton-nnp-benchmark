@@ -16,6 +16,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 PYTHON="python3"
+VENV_DIR="$SCRIPT_DIR/.venv_torchsim"
+
+"$PYTHON" -m venv "$VENV_DIR"
+PYTHON="$VENV_DIR/bin/python"
 PIP_CMD="$PYTHON -m pip"
 
 MODELS=("${@:-all}")
@@ -52,4 +56,4 @@ else
 fi
 
 echo "All done. Verify with:"
-echo "  python3 -c 'import torch, torch_sim; print(torch.__version__, torch_sim.__version__)'"
+echo "  $PYTHON -c 'import torch, torch_sim; print(torch.__version__, torch_sim.__version__)'"

@@ -13,7 +13,7 @@ module load cuda/12.8.0 gcc/14.2.0
 WORK_DIR="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/simulation/05_torch_sim_md"
 PROJECT_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src"
 MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model.xyz"
-PYTHON="python3"
+PYTHON="$WORK_DIR/.venv_torchsim/bin/python"
 
 # 3 models × 4 temperatures = 12 tasks
 MODELS=(mace fairchem sevennet)
@@ -32,6 +32,11 @@ echo "Checkpoint: model package default"
 echo "================================================"
 
 cd "$WORK_DIR"
+if [ ! -x "$PYTHON" ]; then
+    echo "ERROR: missing env python: $PYTHON"
+    echo "Please run: qsub -g tga-takuetsu install_deps.sh"
+    exit 1
+fi
 
 # shellcheck disable=SC2086
 "$PYTHON" run_torch_sim_msd.py \
