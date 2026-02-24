@@ -1,12 +1,19 @@
 #!/bin/bash
-# Install TorchSim and required MLIP model packages.
-# Run once on the login node before submitting jobs.
+#$ -cwd
+#$ -l cpu_4=1
+#$ -l h_rt=02:00:00
+#$ -N ts_install_deps
+
+# Install TorchSim and required MLIP model packages via qsub.
 #
 # Usage:
-#   bash install_deps.sh              # install mace/fairchem/sevennet
-#   bash install_deps.sh mace sevennet  # install specific models only
+#   qsub -g tga-takuetsu install_deps.sh
+#   qsub -g tga-takuetsu install_deps.sh mace sevennet
 
 set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$SCRIPT_DIR"
 
 PYTHON="python3"
 PIP_CMD="$PYTHON -m pip"
