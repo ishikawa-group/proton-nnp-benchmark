@@ -1,7 +1,7 @@
-# 05_torch_sim_md — TorchSim MD (MACE / FairChem / SevenNet)
+# 05_torch_sim_md — TorchSim MD (MACE / FairChem / SevenNet / ORB)
 
 Use [TorchSim](https://github.com/TorchSim/torch-sim) to run NVT-MD and compute
-proton MSD for three torch models used in this benchmark.
+proton MSD for torch models used in this benchmark.
 
 ## Supported models
 
@@ -10,6 +10,7 @@ proton MSD for three torch models used in this benchmark.
 | `mace`     | `mace-torch`    | MACE-MP-0 foundation model |
 | `fairchem` | `fairchem-core` | eSEN / UMA                 |
 | `sevennet` | `sevenn`        | SevenNet-0                 |
+| `orb`      | `orb-models`    | ORB-v3 family              |
 
 ## Output layout
 
@@ -47,6 +48,7 @@ python run_torch_sim_msd.py --model mace --temp 700
 qsub -g tga-takuetsu run_mace_msd.sh
 qsub -g tga-takuetsu run_fairchem_msd.sh
 qsub -g tga-takuetsu run_sevennet_msd.sh
+qsub -g tga-takuetsu run_orb_msd.sh
 ```
 
 Notes:

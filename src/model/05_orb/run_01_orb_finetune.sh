@@ -9,29 +9,45 @@
 set -euo pipefail
 
 module purge
-module load cuda/12.8.0 gcc/14.2.0
+module load cuda/12.8.0 gcc/14.2.0 miniconda/24.1.2
+eval "$(/apps/t4/rhel9/free/miniconda/24.1.2/bin/conda shell.bash hook)"
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 WORK_DIR="$ROOT/src/model/05_orb"
 TRAIN_FILE="$WORK_DIR/data/train.xyz"
 TEST_FILE="$WORK_DIR/data/test.xyz"
 LOCAL_RESULTS_DIR="$WORK_DIR/results"
+TORCH_VERSION="${TORCH_VERSION:-2.8.0}"
+CONDA_ROOT="$WORK_DIR/.conda"
+CONDA_ENV_PREFIX="$CONDA_ROOT/envs/orb312"
+CONDA_PKGS_DIR="$CONDA_ROOT/pkgs"
+LOCK_DIR="$CONDA_ROOT/locks/orb312.lock"
 
 if [ ! -f "$TRAIN_FILE" ] || [ ! -f "$TEST_FILE" ]; then
   echo "Error: dataset files missing. Run run_00_get_dataset.sh first."
   exit 1
 fi
 
-JOB_TAG="${JOB_ID:-manual}_$$"
-TMP_BASE="/tmp/${USER:-$(id -un)}/orb_${JOB_TAG}"
-TMP_VENV="$TMP_BASE/venv"
-mkdir -p "$TMP_BASE"
-python3 -m venv "$TMP_VENV"
-source "$TMP_VENV/bin/activate"
-trap 'deactivate >/dev/null 2>&1 || true; rm -rf "$TMP_BASE"' EXIT
+mkdir -p "$CONDA_PKGS_DIR" "$CONDA_ROOT/envs" "$CONDA_ROOT/locks" "$WORK_DIR/.tmp"
+export CONDA_PKGS_DIRS="$CONDA_PKGS_DIR"
+export TMPDIR="$WORK_DIR/.tmp"
+export XDG_CACHE_HOME="$WORK_DIR/.cache"
+export PIP_CACHE_DIR="$WORK_DIR/.cache/pip"
+mkdir -p "$XDG_CACHE_HOME" "$PIP_CACHE_DIR"
 
-pip install --no-cache-dir --upgrade pip
-pip install --no-cache-dir "orb-models" "ase"
+while ! mkdir "$LOCK_DIR" 2>/dev/null; do sleep 5; done
+trap 'rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
+
+if [ ! -x "$CONDA_ENV_PREFIX/bin/python" ]; then
+  conda create -p "$CONDA_ENV_PREFIX" python=3.12 -y --solver classic
+fi
+
+MISSING_MODULES=$(conda run -p "$CONDA_ENV_PREFIX" python -c "import importlib.util; mods=['numpy','ase','torch','orb_models','pynanoflann']; print(' '.join([m for m in mods if importlib.util.find_spec(m) is None]))")
+if [ -n "$MISSING_MODULES" ]; then
+  conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir --upgrade pip
+  conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cu128 "torch==${TORCH_VERSION}"
+  conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir numpy ase orb-models pynanoflann
+fi
 
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
 OUT_DIR="$LOCAL_RESULTS_DIR/$TIMESTAMP"
@@ -39,7 +55,7 @@ mkdir -p "$OUT_DIR"
 ln -sfn "$OUT_DIR" "$LOCAL_RESULTS_DIR/latest"
 
 # ORB finetune via Python API
-python - <<PYEOF 2>&1 | tee "$OUT_DIR/training.log"
+conda run -p "$CONDA_ENV_PREFIX" python - <<PYEOF 2>&1 | tee "$OUT_DIR/training.log"
 import torch
 from ase.io import read
 from orb_models.forcefield import pretrained
