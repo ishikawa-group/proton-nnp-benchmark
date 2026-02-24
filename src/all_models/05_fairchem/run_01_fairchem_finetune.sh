@@ -9,40 +9,54 @@
 set -euo pipefail
 
 module purge
-module load cuda/12.8.0 gcc/14.2.0
+module load cuda/12.8.0 gcc/14.2.0 miniconda/24.1.2
+eval "$(/apps/t4/rhel9/free/miniconda/24.1.2/bin/conda shell.bash hook)"
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 WORK_DIR="$ROOT/src/model/05_fairchem"
 TRAIN_FILE="$WORK_DIR/data/train.xyz"
 TEST_FILE="$WORK_DIR/data/test.xyz"
 LOCAL_RESULTS_DIR="$WORK_DIR/results"
+FAIRCHEM_MODEL_NAME="${FAIRCHEM_MODEL_NAME:-esen_backbone}"
+CONDA_ROOT="$WORK_DIR/.conda"
+CONDA_ENV_PREFIX="$CONDA_ROOT/envs/fairchem312"
+CONDA_PKGS_DIR="$CONDA_ROOT/pkgs"
+LOCK_DIR="$CONDA_ROOT/locks/fairchem312.lock"
 
 if [ ! -f "$TRAIN_FILE" ] || [ ! -f "$TEST_FILE" ]; then
   echo "Error: dataset files missing. Run run_00_get_dataset.sh first."
   exit 1
 fi
 
-# Install into a temporary venv
-JOB_TAG="${JOB_ID:-manual}_$$"
-TMP_BASE="/tmp/${USER:-$(id -un)}/fairchem_${JOB_TAG}"
-TMP_VENV="$TMP_BASE/venv"
-mkdir -p "$TMP_BASE"
-python3 -m venv "$TMP_VENV"
-source "$TMP_VENV/bin/activate"
-trap 'deactivate >/dev/null 2>&1 || true; rm -rf "$TMP_BASE"' EXIT
+mkdir -p "$CONDA_PKGS_DIR" "$CONDA_ROOT/envs" "$CONDA_ROOT/locks" "$WORK_DIR/.tmp"
+export CONDA_PKGS_DIRS="$CONDA_PKGS_DIR"
+export TMPDIR="$WORK_DIR/.tmp"
+export XDG_CACHE_HOME="$WORK_DIR/.cache"
+export PIP_CACHE_DIR="$WORK_DIR/.cache/pip"
+mkdir -p "$XDG_CACHE_HOME" "$PIP_CACHE_DIR"
 
-pip install --no-cache-dir --upgrade pip
-pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cu128 torch
-pip install --no-cache-dir "fairchem-core" "ase"
+while ! mkdir "$LOCK_DIR" 2>/dev/null; do sleep 5; done
+trap 'rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
+
+if [ ! -x "$CONDA_ENV_PREFIX/bin/python" ]; then
+  conda create -p "$CONDA_ENV_PREFIX" python=3.12 -y --solver classic
+fi
+
+MISSING_MODULES=$(conda run -p "$CONDA_ENV_PREFIX" python -c "import importlib.util; mods=['numpy','ase','torch','fairchem']; print(' '.join([m for m in mods if importlib.util.find_spec(m) is None]))")
+if [ -n "$MISSING_MODULES" ]; then
+  conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir --upgrade pip
+  conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cu128 torch
+  conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir fairchem-core ase
+fi
 
 # fairchem-core imports torch_scatter at runtime but does not always install it.
 # Install torch-scatter from official PyG wheel index matched to torch/cuda.
-TORCH_BASE_VERSION=$(python - <<'PY'
+TORCH_BASE_VERSION=$(conda run -p "$CONDA_ENV_PREFIX" python - <<'PY'
 import torch
 print(torch.__version__.split('+')[0])
 PY
 )
-TORCH_CUDA_TAG=$(python - <<'PY'
+TORCH_CUDA_TAG=$(conda run -p "$CONDA_ENV_PREFIX" python - <<'PY'
 import torch
 cuda = torch.version.cuda
 if not cuda:
@@ -52,15 +66,16 @@ PY
 )
 
 PYG_WHL_INDEX="https://data.pyg.org/whl/torch-${TORCH_BASE_VERSION}+${TORCH_CUDA_TAG}.html"
-pip install --no-cache-dir torch-scatter -f "$PYG_WHL_INDEX"
-pip install --no-cache-dir torch-sparse -f "$PYG_WHL_INDEX"
+conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir torch-scatter -f "$PYG_WHL_INDEX"
+conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir torch-sparse -f "$PYG_WHL_INDEX"
 
-python - <<'PY'
+conda run -p "$CONDA_ENV_PREFIX" python - <<'PY'
 import torch
 import torch_scatter
 import torch_sparse
 print("torch:", torch.__version__, "cuda:", torch.version.cuda, "torch_scatter: ok", "torch_sparse: ok")
 PY
+echo "Using FairChem model class: $FAIRCHEM_MODEL_NAME"
 
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
 OUT_DIR="$LOCAL_RESULTS_DIR/$TIMESTAMP"
@@ -80,7 +95,7 @@ dataset:
     format: ase
 
 model:
-  name: eSEN-30M-OAM
+  name: $FAIRCHEM_MODEL_NAME
   finetune: true
 
 optim:
@@ -128,10 +143,13 @@ checkpoint_every: 5
 EOF
 
 # Run finetune (official CLI)
-fairchem \
+conda run -p "$CONDA_ENV_PREFIX" fairchem \
   --config-yml "$OUT_DIR/config.yaml" \
   --mode train \
   2>&1 | tee "$OUT_DIR/training.log"
+
+rmdir "$LOCK_DIR" 2>/dev/null || true
+trap - EXIT
 
 echo "Finetune output: $OUT_DIR"
 echo "Updated latest link: $LOCAL_RESULTS_DIR/latest"
