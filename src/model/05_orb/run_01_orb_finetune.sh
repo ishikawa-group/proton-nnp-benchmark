@@ -12,7 +12,7 @@ module purge
 module load cuda/12.8.0 gcc/14.2.0
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
-WORK_DIR="$ROOT/src/model/06_orb"
+WORK_DIR="$ROOT/src/model/05_orb"
 TRAIN_FILE="$WORK_DIR/data/train.xyz"
 TEST_FILE="$WORK_DIR/data/test.xyz"
 LOCAL_RESULTS_DIR="$WORK_DIR/results"

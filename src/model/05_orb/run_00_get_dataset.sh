@@ -7,7 +7,7 @@
 module purge
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
-WORK_DIR="$ROOT/src/model/06_orb"
+WORK_DIR="$ROOT/src/model/05_orb"
 
 python3 "$WORK_DIR/00_get_orb_dataset.py" \
   --input "$ROOT/src/model/01_vasp/4_single_point_tasks" \
