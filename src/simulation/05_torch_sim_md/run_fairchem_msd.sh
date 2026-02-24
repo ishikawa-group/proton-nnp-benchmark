@@ -63,8 +63,7 @@ if [ -n "$MISSING_MODULES" ]; then
     conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir numpy ase "torch-sim-atomistic[fairchem]==${TORCH_SIM_VERSION}" "fairchem-core==${FAIRCHEM_CORE_VERSION}"
 fi
 
-TORCH_BASE_VERSION=$(conda run -p "$CONDA_ENV_PREFIX" python -c "import torch; print(torch.__version__.split('+')[0])" | tail -n 1)
-TORCH_CUDA_TAG=$(conda run -p "$CONDA_ENV_PREFIX" python -c "import torch; c=torch.version.cuda; print(f'cu{c.replace('.', '')}' if c else '')" | tail -n 1)
+read -r TORCH_BASE_VERSION TORCH_CUDA_TAG <<< "$(conda run -p "$CONDA_ENV_PREFIX" python -c "import torch; c=torch.version.cuda; print(torch.__version__.split('+')[0], ('cu' + c.replace('.', '')) if c else '')" | tail -n 1)"
 
 if [ -z "$TORCH_BASE_VERSION" ] || [ -z "$TORCH_CUDA_TAG" ]; then
     echo "Error: failed to detect torch/cuda version in conda env."

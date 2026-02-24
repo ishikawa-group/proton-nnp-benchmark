@@ -53,8 +53,7 @@ fi
 
 # fairchem-core imports torch_scatter at runtime but does not always install it.
 # Install torch-scatter from official PyG wheel index matched to torch/cuda.
-TORCH_BASE_VERSION=$(conda run -p "$CONDA_ENV_PREFIX" python -c "import torch; print(torch.__version__.split('+')[0])" | tail -n 1)
-TORCH_CUDA_TAG=$(conda run -p "$CONDA_ENV_PREFIX" python -c "import torch; c=torch.version.cuda; print(f'cu{c.replace('.', '')}' if c else '')" | tail -n 1)
+read -r TORCH_BASE_VERSION TORCH_CUDA_TAG <<< "$(conda run -p "$CONDA_ENV_PREFIX" python -c "import torch; c=torch.version.cuda; print(torch.__version__.split('+')[0], ('cu' + c.replace('.', '')) if c else '')" | tail -n 1)"
 
 if [ -z "$TORCH_BASE_VERSION" ] || [ -z "$TORCH_CUDA_TAG" ]; then
   echo "Error: failed to detect torch/cuda version in conda env."
