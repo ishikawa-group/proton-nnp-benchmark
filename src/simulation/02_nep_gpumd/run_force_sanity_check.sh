@@ -36,25 +36,52 @@ fi
 cp "$MODEL_XYZ" model.xyz
 cp "$NEP_POTENTIAL" nep.txt
 
-cat > run.in <<EOF_IN
-replicate ${REPLICATE}
+run_case() {
+    local case_name="$1"
+    local use_replicate="$2"
+
+    rm -f force.out run.in
+    cat > run.in <<EOF_IN
+${use_replicate}
 potential nep.txt
+velocity 300
+time_step 0.5
+ensemble nvt_nhc 300 300 100
 dump_force 1
-run 1
+run 10
 EOF_IN
 
-echo "Running force sanity check..."
-"$BIN" > gpumd_force_check.log 2>&1
+    echo "Running ${case_name} ..."
+    set +e
+    "$BIN" > "${case_name}.log" 2>&1
+    rc=$?
+    set -e
 
-if [ ! -f force.out ]; then
-    echo "ERROR: force.out was not generated. Check gpumd_force_check.log"
-    exit 1
-fi
+    if [ $rc -ne 0 ]; then
+        echo "ERROR: ${case_name} failed with exit code $rc"
+        echo "Check: $WORK_DIR/${case_name}.log"
+        return $rc
+    fi
+    if [ ! -f force.out ]; then
+        echo "ERROR: ${case_name} did not generate force.out"
+        echo "Check: $WORK_DIR/${case_name}.log"
+        return 1
+    fi
 
-echo "Summarizing force magnitude..."
-python3 "$PROJECT_ROOT/simulation/02_nep_gpumd/check_force_magnitude.py" \
-    --force force.out \
-    --model model.xyz \
-    --first-frame-only
+    cp force.out "force_${case_name}.out"
+    echo "Summarizing ${case_name} ..."
+    python3 "$PROJECT_ROOT/simulation/02_nep_gpumd/check_force_magnitude.py" \
+        --force "force_${case_name}.out" \
+        --model model.xyz \
+        --first-frame-only
+}
+
+echo "Case 1/2: no replicate (baseline)"
+run_case "baseline" ""
+
+echo "Case 2/2: replicate ${REPLICATE}"
+run_case "replicate" "replicate ${REPLICATE}"
 
 echo "Done. Outputs in: $WORK_DIR"
+echo "- baseline.log / force_baseline.out"
+echo "- replicate.log / force_replicate.out"
