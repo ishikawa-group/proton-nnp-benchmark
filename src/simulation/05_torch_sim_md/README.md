@@ -13,7 +13,7 @@ proton MSD for three torch models used in this benchmark.
 
 ## Output layout
 
-```
+```text
 results/
   mace/
     T700K/   msd.out  thermo.out  gpumd_msd.log
@@ -24,11 +24,23 @@ results/
     T700K/ ...
 ```
 
+Default outputs per run:
+
+- `optimized.xyz` (pre-MD FIRE optimization result)
+- `trajectory.extxyz` (default `--traj-format extxyz`)
+- `msd.out`, `diffusion.out`
+
 ## Quick start
 
 ```bash
 # Single run (test)
-python run_torch_sim_msd.py --model mace --temp 700 --steps 1000
+python run_torch_sim_msd.py --model mace --temp 700 --steps 1000 --timestep 0.0005 --traj-format extxyz
+
+# Disable pre-optimization (if needed)
+python run_torch_sim_msd.py --model mace --temp 700 --preopt-steps 0
+
+# (Default) output extxyz trajectory only
+python run_torch_sim_msd.py --model mace --temp 700
 
 # Production — 3 models × 4 temperatures (SGE array job)
 qsub -g tga-takuetsu run_torch_sim_msd.sh
@@ -37,9 +49,13 @@ qsub -g tga-takuetsu run_torch_sim_msd.sh
 qsub -g tga-takuetsu run_mace_msd.sh
 qsub -g tga-takuetsu run_fairchem_msd.sh
 qsub -g tga-takuetsu run_sevennet_msd.sh
+```
 
 Notes:
-- Run scripts auto-create `.venv_torchsim` and install missing dependencies on first run.
+
+- Run scripts auto-create a shared local conda prefix and install missing dependencies on first run.
 - `run_mace_msd.sh` first tries `model/03_mace/results/latest/*.model` as finetuned checkpoint.
 - If no checkpoint is found, it falls back to the MACE foundation model.
-```
+- MD now performs a FIRE pre-optimization by default before dynamics.
+- Default pre-optimization threshold is `--preopt-fmax 0.01` eV/Å.
+

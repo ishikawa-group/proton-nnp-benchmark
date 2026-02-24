@@ -20,7 +20,8 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from ase.io import read
+from ase.io import read, write
+from ase.optimize import FIRE
 
 
 # ---------------------------------------------------------------------------
@@ -52,6 +53,13 @@ def parse_args():
                    help="Save trajectory every N steps")
     p.add_argument("--thermo-freq", type=int, default=100,
                    help="Print thermo every N steps")
+    p.add_argument("--traj-format", default="extxyz",
+                   choices=["h5md", "extxyz", "both"],
+                   help="Trajectory output format (default: extxyz)")
+    p.add_argument("--preopt-steps", type=int, default=200,
+                   help="FIRE optimization steps before MD (default: 200, 0 disables)")
+    p.add_argument("--preopt-fmax", type=float, default=0.01,
+                   help="FIRE force convergence threshold in eV/Å (default: 0.01)")
     return p.parse_args()
 
 
@@ -88,6 +96,29 @@ def load_model(model_key: str, model_name: str | None, checkpoint: str | None, d
 
     else:
         raise ValueError(f"Unknown model key: {model_key}")
+
+
+def load_ase_calculator(model_key: str, model_name: str | None, checkpoint: str | None, device: torch.device):
+    """Return ASE calculator for pre-MD geometry optimization."""
+
+    if model_key == "mace":
+        from mace.calculators.foundations_models import mace_mp
+        if checkpoint:
+            return mace_mp(model=checkpoint, device=device.type)
+        name = model_name or "medium"
+        return mace_mp(model=name, device=device.type)
+
+    if model_key == "fairchem":
+        from fairchem.core import pretrained_mlip
+        name = model_name or "eSEN-30M-OAM"
+        return pretrained_mlip.get_predict_unit(name, device=device)
+
+    if model_key == "sevennet":
+        from sevenn.sevennet_calculator import SevenNetCalculator
+        name = model_name or "7net-0"
+        return SevenNetCalculator(name, device=device)
+
+    raise ValueError(f"Unknown model key: {model_key}")
 
 
 # ---------------------------------------------------------------------------
@@ -140,9 +171,14 @@ def main():
         Path(__file__).parent / f"results/{args.model}/T{int(args.temp)}K"
     )
     Path(out_dir).mkdir(parents=True, exist_ok=True)
+    keep_h5md = args.traj_format in ("h5md", "both")
+    write_extxyz = args.traj_format in ("extxyz", "both")
     traj_file = str(Path(out_dir) / "trajectory.h5md")
+    if not keep_h5md:
+        traj_file = str(Path(out_dir) / "trajectory_tmp.h5md")
     msd_file  = str(Path(out_dir) / "msd.out")
     log_file  = str(Path(out_dir) / "md.log")
+    opt_file  = str(Path(out_dir) / "optimized.xyz")
     print(f"[INFO] out_dir : {out_dir}")
 
     # Load structure
@@ -156,6 +192,20 @@ def main():
     t0 = time.time()
     model = load_model(args.model, args.model_name, args.checkpoint, device)
     print(f"[INFO] model loaded in {time.time()-t0:.1f}s")
+
+    # Pre-MD optimization
+    if args.preopt_steps > 0:
+        print(f"[INFO] pre-opt : FIRE steps={args.preopt_steps}, fmax={args.preopt_fmax} eV/Å")
+        t_opt = time.time()
+        calc = load_ase_calculator(args.model, args.model_name, args.checkpoint, device)
+        atoms.calc = calc
+        opt = FIRE(atoms, logfile=log_file)
+        opt.run(fmax=args.preopt_fmax, steps=args.preopt_steps)
+        write(opt_file, atoms, format="extxyz")
+        print(f"[INFO] pre-opt finished in {time.time()-t_opt:.1f}s")
+        print(f"[INFO] optimized structure saved to {opt_file}")
+    else:
+        print("[INFO] pre-opt : skipped (--preopt-steps 0)")
 
     # Run NVT MD
     print("[INFO] starting MD...")
@@ -194,6 +244,20 @@ def main():
                header="time_ps  msd_A2",
                fmt="%.6f")
     print(f"[INFO] MSD saved to {msd_file}")
+
+    if write_extxyz:
+        extxyz_file = str(Path(out_dir) / "trajectory.extxyz")
+        frames = []
+        for frame_pos in positions:
+            frame = atoms.copy()
+            frame.set_positions(frame_pos)
+            frames.append(frame)
+        write(extxyz_file, frames, format="extxyz")
+        print(f"[INFO] trajectory saved to {extxyz_file}")
+
+    if not keep_h5md and Path(traj_file).exists():
+        Path(traj_file).unlink()
+        print("[INFO] removed temporary h5md trajectory")
 
     # Simple diffusion coefficient estimate (Einstein relation, last 50%)
     half = len(msd) // 2
