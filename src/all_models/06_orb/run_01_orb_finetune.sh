@@ -114,39 +114,104 @@ FT_STATUS=$?
 set -e
 
 if [ "$FT_STATUS" -ne 0 ]; then
-  echo "[WARN] python -m finetune failed, trying fallback entrypoints..."
+  echo "[WARN] python -m finetune failed, falling back to direct ORB API training loop..."
 
-  FINETUNE_PY=$(conda run -p "$CONDA_ENV_PREFIX" python - <<'PY'
+  API_SCRIPT="$OUT_DIR/run_orb_finetune_api.py"
+  cat > "$API_SCRIPT" <<PY
 import os
-import site
-import glob
+import torch
+from torch.utils.data import BatchSampler, DataLoader, RandomSampler
 
-candidates = []
-for base in site.getsitepackages() + [site.getusersitepackages()]:
-    candidates.extend(glob.glob(os.path.join(base, "finetune.py")))
-    candidates.extend(glob.glob(os.path.join(base, "**", "finetune.py"), recursive=True))
+from orb_models.forcefield import pretrained
+from orb_models.common.dataset import property_definitions
+from orb_models.common.dataset.ase_sqlite_dataset import AseSqliteDataset
+from orb_models.common.dataset.loaders import worker_init_fn
 
-for path in candidates:
-    if "site-packages" in path:
-        print(path)
-        break
-PY
+data_path = "$OUT_DIR/train.db"
+base_model = "$BASE_MODEL"
+checkpoint_dir = "$OUT_DIR/ckpts"
+batch_size = 8
+max_epochs = 100
+num_steps = 100
+lr = 1e-4
+
+is_conservative = "conservative" in base_model
+loss_weights = {
+    "energy": 1.0,
+    ("grad_forces" if is_conservative else "forces"): 10.0,
+    ("grad_stress" if is_conservative else "stress"): 1.0,
+}
+
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+print(f"[API] device={device}", flush=True)
+print(f"[API] base_model={base_model}", flush=True)
+print(f"[API] data_path={data_path}", flush=True)
+
+model, atoms_adapter = getattr(pretrained, base_model)(
+    device=device,
+    precision="float32-high",
+    train=True,
+    loss_weights=loss_weights,
 )
 
-  if [ -n "$FINETUNE_PY" ] && [ -f "$FINETUNE_PY" ]; then
-    echo "[INFO] Using fallback finetune script: $FINETUNE_PY"
-    conda run --no-capture-output -p "$CONDA_ENV_PREFIX" python -u "$FINETUNE_PY" "${FINETUNE_ARGS[@]}"
-  elif [ -x "$CONDA_ENV_PREFIX/bin/orb-finetune" ]; then
-    echo "[INFO] Using fallback executable: $CONDA_ENV_PREFIX/bin/orb-finetune"
-    conda run --no-capture-output -p "$CONDA_ENV_PREFIX" "$CONDA_ENV_PREFIX/bin/orb-finetune" "${FINETUNE_ARGS[@]}"
-  elif [ -x "$CONDA_ENV_PREFIX/bin/finetune" ]; then
-    echo "[INFO] Using fallback executable: $CONDA_ENV_PREFIX/bin/finetune"
-    conda run --no-capture-output -p "$CONDA_ENV_PREFIX" "$CONDA_ENV_PREFIX/bin/finetune" "${FINETUNE_ARGS[@]}"
-  else
-    echo "[ERROR] No usable ORB finetune entrypoint found in env: $CONDA_ENV_PREFIX"
-    echo "[ERROR] Tried: python -m finetune, site-packages/**/finetune.py, orb-finetune, finetune"
-    exit 1
-  fi
+graph_targets = ["energy", "stress"] if getattr(model, "has_stress", False) else ["energy"]
+target_config = property_definitions.instantiate_property_config(
+    {"graph": graph_targets, "node": ["forces"]}
+)
+dataset = AseSqliteDataset(
+    "local-finetune",
+    data_path,
+    atoms_adapter=atoms_adapter,
+    target_config=target_config,
+)
+if len(dataset) == 0:
+    raise RuntimeError("Empty AseSqliteDataset")
+
+sampler = RandomSampler(dataset)
+batch_sampler = BatchSampler(sampler, batch_size=batch_size, drop_last=False)
+loader = DataLoader(
+    dataset,
+    num_workers=0,
+    worker_init_fn=worker_init_fn,
+    collate_fn=atoms_adapter.batch,
+    batch_sampler=batch_sampler,
+)
+
+optimizer = torch.optim.AdamW(model.parameters(), lr=lr)
+os.makedirs(checkpoint_dir, exist_ok=True)
+
+for epoch in range(max_epochs):
+    model.train()
+    batch_it = iter(loader)
+    for step in range(num_steps):
+        try:
+            batch = next(batch_it)
+        except StopIteration:
+            batch_it = iter(loader)
+            batch = next(batch_it)
+
+        batch = batch.to(device)
+        optimizer.zero_grad(set_to_none=True)
+        with torch.autocast("cuda", enabled=False):
+            output = model.loss(batch)
+            loss = output.loss
+        if torch.isnan(loss):
+            raise RuntimeError("nan loss encountered")
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 0.5)
+        optimizer.step()
+
+        if step % 10 == 0:
+            print(f"[API] epoch={epoch+1}/{max_epochs} step={step}/{num_steps} loss={float(loss):.6f}", flush=True)
+
+    ckpt_path = os.path.join(checkpoint_dir, f"epoch_{epoch+1:04d}.pt")
+    torch.save(model.state_dict(), ckpt_path)
+    print(f"[API] saved {ckpt_path}", flush=True)
+
+print("[API] ORB finetune complete", flush=True)
+PY
+
+  conda run --no-capture-output -p "$CONDA_ENV_PREFIX" python -u "$API_SCRIPT"
 fi
 
 CKPT_COUNT=$(find "$OUT_DIR" -type f \( -name "*.pt" -o -name "*.pth" -o -name "*.ckpt" \) | wc -l | tr -d ' ')
