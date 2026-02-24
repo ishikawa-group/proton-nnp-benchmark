@@ -39,7 +39,8 @@ cd "$WORK_DIR"
 "$PYTHON" run_torch_sim_msd.py \
     --model mace \
     --temp "$TEMP" \
-    --steps 4000000 \
+    --steps 20000 \
+    --timestep 0.0005 \
     --model-xyz "$MODEL_XYZ" \
     $CHECKPOINT_ARG
 

@@ -8,20 +8,25 @@
 
 set -euo pipefail
 
+PYTHON="python3"
+PIP_CMD="$PYTHON -m pip"
+
 MODELS=("${@:-all}")
 
-pip install --upgrade "torch-sim-atomistic"
+$PIP_CMD install --upgrade pip
+$PIP_CMD install "torch"
+$PIP_CMD install "torch-sim-atomistic"
 
 install_mace() {
-    pip install "mace-torch"
+    $PIP_CMD install "mace-torch"
 }
 
 install_fairchem() {
-    pip install "fairchem-core"
+    $PIP_CMD install "fairchem-core"
 }
 
 install_sevennet() {
-    pip install "sevenn"
+    $PIP_CMD install "sevenn"
 }
 
 if [ "${MODELS[0]}" = "all" ]; then
@@ -39,4 +44,5 @@ else
     done
 fi
 
-echo "All done. Verify with: python -c 'import torch_sim; print(torch_sim.__version__)'"
+echo "All done. Verify with:"
+echo "  python3 -c 'import torch, torch_sim; print(torch.__version__, torch_sim.__version__)'"

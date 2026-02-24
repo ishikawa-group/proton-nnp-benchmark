@@ -37,7 +37,8 @@ cd "$WORK_DIR"
 "$PYTHON" run_torch_sim_msd.py \
     --model     "$MODEL" \
     --temp      "$TEMP" \
-    --steps     4000000 \
+    --steps     20000 \
+    --timestep  0.0005 \
     --model-xyz "$MODEL_XYZ"
 
 echo "Task ${SGE_TASK_ID} done: ${MODEL} at ${TEMP}K"
