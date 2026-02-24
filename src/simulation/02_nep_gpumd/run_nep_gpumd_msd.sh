@@ -14,7 +14,7 @@ PROJECT_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src"
 ROOT="$PROJECT_ROOT/model/02_nep/GPUMD"
 BIN="$ROOT/src/gpumd"
 NEP_POTENTIAL="$PROJECT_ROOT/model/02_nep/results/latest/nep.txt"
-MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model_2x2x2.xyz"
+MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model.xyz"
 
 RESULTS_DIR="$PROJECT_ROOT/simulation/02_nep_gpumd/results/md"
 mkdir -p "$RESULTS_DIR"
@@ -54,6 +54,7 @@ OPT_DIR="shared_opt"
     cp "$MODEL_XYZ" model.xyz
     cp "$NEP_POTENTIAL" nep.txt
     cat > run.in <<EOF_IN
+replicate 2 2 2
 potential nep.txt
 minimize fire 0.01 1000
 dump_position 1
