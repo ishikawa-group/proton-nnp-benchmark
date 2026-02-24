@@ -12,7 +12,7 @@ module load cuda/12.8.0 gcc/14.2.0
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/model/02_nep/GPUMD"
 BIN="$ROOT/src/gpumd"
-WORK_DIR="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/simulation/02_nep_gpumd"
+WORK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src"
 NEP_POTENTIAL="$PROJECT_ROOT/model/02_nep/results/latest/nep.txt"
 MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model.xyz"
@@ -82,8 +82,8 @@ time_step 0.5
 
 ensemble nvt_nhc ${TEMP} ${TEMP} 100
 
-# MSD (group 0 = H atoms in this model; verify with: awk 'NR>2{print \$1,\$NF}' model.xyz | grep "^H")
-compute_msd 20 10000 group 0 0
+# MSD: H atoms are group 4 in this model (Ba=0, Zr=1, Y=2, O=3, H=4)
+compute_msd 20 10000 group 0 4
 dump_thermo 1000
 dump_position 100
 dump_exyz 10000
