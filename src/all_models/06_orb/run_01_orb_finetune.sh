@@ -94,24 +94,60 @@ PYEOF
 # Prepare ORB finetune datasets
 conda run --no-capture-output -p "$CONDA_ENV_PREFIX" python -u "$PY_SCRIPT"
 
-if ! conda run -p "$CONDA_ENV_PREFIX" python -c "import importlib.util,sys; sys.exit(0 if importlib.util.find_spec('finetune') else 1)"; then
-  echo "[ERROR] finetune module not found in current orb-models environment."
-  echo "[ERROR] Please check orb-models installation/version in $CONDA_ENV_PREFIX"
-  exit 1
-fi
-
-# ORB finetune via official CLI entrypoint (finetune.py)
-conda run --no-capture-output -p "$CONDA_ENV_PREFIX" python -u -m finetune \
-  --data_path "$OUT_DIR/train.db" \
-  --base_model "$BASE_MODEL" \
-  --batch_size 8 \
-  --max_epochs 100 \
-  --lr 1e-4 \
-  --num_steps 100 \
-  --energy_loss_weight 1.0 \
-  --forces_loss_weight 10.0 \
-  --stress_loss_weight 1.0 \
+# ORB finetune via official CLI entrypoint with fallback detection
+FINETUNE_ARGS=(
+  --data_path "$OUT_DIR/train.db"
+  --base_model "$BASE_MODEL"
+  --batch_size 8
+  --max_epochs 100
+  --lr 1e-4
+  --num_steps 100
+  --energy_loss_weight 1.0
+  --forces_loss_weight 10.0
+  --stress_loss_weight 1.0
   --checkpoint_path "$OUT_DIR/ckpts"
+)
+
+set +e
+conda run --no-capture-output -p "$CONDA_ENV_PREFIX" python -u -m finetune "${FINETUNE_ARGS[@]}"
+FT_STATUS=$?
+set -e
+
+if [ "$FT_STATUS" -ne 0 ]; then
+  echo "[WARN] python -m finetune failed, trying fallback entrypoints..."
+
+  FINETUNE_PY=$(conda run -p "$CONDA_ENV_PREFIX" python - <<'PY'
+import os
+import site
+import glob
+
+candidates = []
+for base in site.getsitepackages() + [site.getusersitepackages()]:
+    candidates.extend(glob.glob(os.path.join(base, "finetune.py")))
+    candidates.extend(glob.glob(os.path.join(base, "**", "finetune.py"), recursive=True))
+
+for path in candidates:
+    if "site-packages" in path:
+        print(path)
+        break
+PY
+)
+
+  if [ -n "$FINETUNE_PY" ] && [ -f "$FINETUNE_PY" ]; then
+    echo "[INFO] Using fallback finetune script: $FINETUNE_PY"
+    conda run --no-capture-output -p "$CONDA_ENV_PREFIX" python -u "$FINETUNE_PY" "${FINETUNE_ARGS[@]}"
+  elif [ -x "$CONDA_ENV_PREFIX/bin/orb-finetune" ]; then
+    echo "[INFO] Using fallback executable: $CONDA_ENV_PREFIX/bin/orb-finetune"
+    conda run --no-capture-output -p "$CONDA_ENV_PREFIX" "$CONDA_ENV_PREFIX/bin/orb-finetune" "${FINETUNE_ARGS[@]}"
+  elif [ -x "$CONDA_ENV_PREFIX/bin/finetune" ]; then
+    echo "[INFO] Using fallback executable: $CONDA_ENV_PREFIX/bin/finetune"
+    conda run --no-capture-output -p "$CONDA_ENV_PREFIX" "$CONDA_ENV_PREFIX/bin/finetune" "${FINETUNE_ARGS[@]}"
+  else
+    echo "[ERROR] No usable ORB finetune entrypoint found in env: $CONDA_ENV_PREFIX"
+    echo "[ERROR] Tried: python -m finetune, site-packages/**/finetune.py, orb-finetune, finetune"
+    exit 1
+  fi
+fi
 
 CKPT_COUNT=$(find "$OUT_DIR" -type f \( -name "*.pt" -o -name "*.pth" -o -name "*.ckpt" \) | wc -l | tr -d ' ')
 if [ "$CKPT_COUNT" -eq 0 ]; then
