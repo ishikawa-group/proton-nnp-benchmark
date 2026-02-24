@@ -9,6 +9,7 @@ set -euo pipefail
 
 module purge
 module load cuda/12.8.0 gcc/14.2.0 miniconda/24.1.2
+eval "$(/apps/t4/rhel9/free/miniconda/24.1.2/bin/conda shell.bash hook)"
 
 WORK_DIR="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/simulation/05_torch_sim_md"
 PROJECT_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src"
