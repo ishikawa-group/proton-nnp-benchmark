@@ -15,30 +15,21 @@ WORK_DIR="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/simulation/05_tor
 PROJECT_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src"
 MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model.xyz"
 VENV_DIR="${TMPDIR:-$WORK_DIR}/.venv_torchsim_${JOB_ID:-$$}_${SGE_TASK_ID:-0}"
-PYTHON="$VENV_DIR/bin/python"
 CLEANUP_VENV="${CLEANUP_VENV:-1}"
 TEMPERATURES=(700 850 1000 1150)
 
 cleanup_env() {
-    if [ "$CLEANUP_VENV" = "1" ] && [ -d "$VENV_DIR" ]; then
+    if [ "$CLEANUP_VENV" = "1" ]; then
         rm -rf "$VENV_DIR"
     fi
 }
 trap cleanup_env EXIT
 
 ensure_env() {
-    if ! python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 12) else 1)'; then
-        echo "ERROR: torch-sim-atomistic requires Python >= 3.12"
-        echo "Current python3: $(python3 --version 2>/dev/null || echo 'not found')"
-        exit 1
-    fi
-    if [ ! -x "$PYTHON" ]; then
-        python3 -m venv "$VENV_DIR"
-    fi
+    python3 -m venv "$VENV_DIR"
+    PYTHON="$VENV_DIR/bin/python"
     "$PYTHON" -m pip install --upgrade pip
-    "$PYTHON" -c "import torch" >/dev/null 2>&1 || "$PYTHON" -m pip install torch
-    "$PYTHON" -c "import torch_sim" >/dev/null 2>&1 || "$PYTHON" -m pip install torch-sim-atomistic
-    "$PYTHON" -c "import sevenn" >/dev/null 2>&1 || "$PYTHON" -m pip install sevenn
+    "$PYTHON" -m pip install torch torch-sim-atomistic sevenn
 }
 
 TASK_INDEX=$((SGE_TASK_ID - 1))
