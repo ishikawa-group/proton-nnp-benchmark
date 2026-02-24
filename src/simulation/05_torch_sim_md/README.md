@@ -27,6 +27,7 @@ results/
 Default outputs per run:
 
 - `optimized.xyz` (pre-MD FIRE optimization result)
+- `opt.log` (FIRE optimization log)
 - `trajectory.extxyz` (default `--traj-format extxyz`)
 - `msd.out`, `diffusion.out`
 

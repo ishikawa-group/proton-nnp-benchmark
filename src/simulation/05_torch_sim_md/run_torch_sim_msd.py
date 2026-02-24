@@ -174,10 +174,8 @@ def main():
     keep_h5md = args.traj_format in ("h5md", "both")
     write_extxyz = args.traj_format in ("extxyz", "both")
     traj_file = str(Path(out_dir) / "trajectory.h5md")
-    if not keep_h5md:
-        traj_file = str(Path(out_dir) / "trajectory_tmp.h5md")
     msd_file  = str(Path(out_dir) / "msd.out")
-    log_file  = str(Path(out_dir) / "md.log")
+    opt_log_file = str(Path(out_dir) / "opt.log")
     opt_file  = str(Path(out_dir) / "optimized.xyz")
     print(f"[INFO] out_dir : {out_dir}")
 
@@ -199,10 +197,11 @@ def main():
         t_opt = time.time()
         calc = load_ase_calculator(args.model, args.model_name, args.checkpoint, device)
         atoms.calc = calc
-        opt = FIRE(atoms, logfile=log_file)
+        opt = FIRE(atoms, logfile=opt_log_file)
         opt.run(fmax=args.preopt_fmax, steps=args.preopt_steps)
         write(opt_file, atoms, format="extxyz")
         print(f"[INFO] pre-opt finished in {time.time()-t_opt:.1f}s")
+        print(f"[INFO] optimization log saved to {opt_log_file}")
         print(f"[INFO] optimized structure saved to {opt_file}")
     else:
         print("[INFO] pre-opt : skipped (--preopt-steps 0)")
@@ -235,15 +234,6 @@ def main():
             all_positions.append(traj.get_array("position")[i])
 
     positions = np.array(all_positions)   # (n_frames, n_atoms, 3)
-    msd = compute_msd(positions, species, target="H")
-    timestep_ps = args.timestep
-    times = np.arange(len(msd)) * args.traj_freq * timestep_ps  # ps
-
-    np.savetxt(msd_file,
-               np.column_stack([times, msd]),
-               header="time_ps  msd_A2",
-               fmt="%.6f")
-    print(f"[INFO] MSD saved to {msd_file}")
 
     if write_extxyz:
         extxyz_file = str(Path(out_dir) / "trajectory.extxyz")
@@ -255,9 +245,19 @@ def main():
         write(extxyz_file, frames, format="extxyz")
         print(f"[INFO] trajectory saved to {extxyz_file}")
 
+    msd = compute_msd(positions, species, target="H")
+    timestep_ps = args.timestep
+    times = np.arange(len(msd)) * args.traj_freq * timestep_ps  # ps
+
+    np.savetxt(msd_file,
+               np.column_stack([times, msd]),
+               header="time_ps  msd_A2",
+               fmt="%.6f")
+    print(f"[INFO] MSD saved to {msd_file}")
+
     if not keep_h5md and Path(traj_file).exists():
         Path(traj_file).unlink()
-        print("[INFO] removed temporary h5md trajectory")
+        print("[INFO] removed h5md trajectory (traj-format=extxyz)")
 
     # Simple diffusion coefficient estimate (Einstein relation, last 50%)
     half = len(msd) // 2
