@@ -32,12 +32,14 @@ echo "Checkpoint: model package default"
 echo "================================================"
 
 cd "$WORK_DIR"
-if [ ! -x "$PYTHON" ]; then
-    echo "ERROR: micromamba env not found: $PYTHON"
-    echo "Create once on login node:"
-    echo "  micromamba create -n ts312 python=3.12 -y"
-    echo "  micromamba run -n ts312 pip install torch torch-sim-atomistic mace-torch fairchem-core sevenn"
+MICROMAMBA_BIN="${MICROMAMBA_BIN:-$HOME/.local/bin/micromamba}"
+if [ ! -x "$MICROMAMBA_BIN" ]; then
+    echo "ERROR: micromamba not found at $MICROMAMBA_BIN"
     exit 1
+fi
+if [ ! -x "$PYTHON" ]; then
+    "$MICROMAMBA_BIN" create -n ts312 python=3.12 -y
+    "$MICROMAMBA_BIN" run -n ts312 pip install torch torch-sim-atomistic mace-torch fairchem-core sevenn
 fi
 
 # shellcheck disable=SC2086
@@ -49,9 +51,3 @@ fi
     --model-xyz "$MODEL_XYZ"
 
 echo "Task ${SGE_TASK_ID} done: ${MODEL} at ${TEMP}K"
-
-MICROMAMBA_BIN="${MICROMAMBA_BIN:-$HOME/.local/bin/micromamba}"
-if [ -x "$MICROMAMBA_BIN" ]; then
-    "$MICROMAMBA_BIN" env remove -n ts312 -y || true
-    "$MICROMAMBA_BIN" clean --all -y || true
-fi

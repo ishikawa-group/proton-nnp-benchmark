@@ -24,12 +24,14 @@ echo "Task ${SGE_TASK_ID}: model=fairchem  temp=${TEMP}K"
 echo "================================================"
 
 cd "$WORK_DIR"
-if [ ! -x "$PYTHON" ]; then
-    echo "ERROR: micromamba env not found: $PYTHON"
-    echo "Create once on login node:"
-    echo "  micromamba create -n ts312 python=3.12 -y"
-    echo "  micromamba run -n ts312 pip install torch torch-sim-atomistic fairchem-core"
+MICROMAMBA_BIN="${MICROMAMBA_BIN:-$HOME/.local/bin/micromamba}"
+if [ ! -x "$MICROMAMBA_BIN" ]; then
+    echo "ERROR: micromamba not found at $MICROMAMBA_BIN"
     exit 1
+fi
+if [ ! -x "$PYTHON" ]; then
+    "$MICROMAMBA_BIN" create -n ts312 python=3.12 -y
+    "$MICROMAMBA_BIN" run -n ts312 pip install torch torch-sim-atomistic fairchem-core
 fi
 "$PYTHON" run_torch_sim_msd.py \
     --model fairchem \
@@ -39,9 +41,3 @@ fi
     --model-xyz "$MODEL_XYZ"
 
 echo "Task ${SGE_TASK_ID} done: fairchem at ${TEMP}K"
-
-MICROMAMBA_BIN="${MICROMAMBA_BIN:-$HOME/.local/bin/micromamba}"
-if [ -x "$MICROMAMBA_BIN" ]; then
-    "$MICROMAMBA_BIN" env remove -n ts312 -y || true
-    "$MICROMAMBA_BIN" clean --all -y || true
-fi
