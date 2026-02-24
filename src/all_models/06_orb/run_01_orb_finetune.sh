@@ -18,6 +18,7 @@ TRAIN_FILE="$WORK_DIR/data/train.xyz"
 TEST_FILE="$WORK_DIR/data/test.xyz"
 LOCAL_RESULTS_DIR="$WORK_DIR/results"
 TORCH_VERSION="${TORCH_VERSION:-2.8.0}"
+BASE_MODEL="${BASE_MODEL:-orb_v3_conservative_inf_omat}"
 CONDA_ROOT="$WORK_DIR/.conda"
 CONDA_ENV_PREFIX="$CONDA_ROOT/envs/orb312"
 CONDA_PKGS_DIR="$CONDA_ROOT/pkgs"
@@ -59,6 +60,7 @@ exec > >(tee -a "$TRAINING_LOG") 2>&1
 echo "[INFO] ORB finetune job started: $(date '+%F %T')"
 echo "[INFO] WORK_DIR=$WORK_DIR"
 echo "[INFO] OUT_DIR=$OUT_DIR"
+echo "[INFO] BASE_MODEL=$BASE_MODEL"
 
 PY_SCRIPT="$OUT_DIR/run_orb_finetune.py"
 cat > "$PY_SCRIPT" <<PYEOF
@@ -101,7 +103,7 @@ fi
 # ORB finetune via official CLI entrypoint (finetune.py)
 conda run --no-capture-output -p "$CONDA_ENV_PREFIX" python -u -m finetune \
   --data_path "$OUT_DIR/train.db" \
-  --base_model orb_v2 \
+  --base_model "$BASE_MODEL" \
   --batch_size 8 \
   --max_epochs 100 \
   --lr 1e-4 \
