@@ -7,7 +7,6 @@
 set -euo pipefail
 
 module purge
-module load python/3.11
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 WORK_DIR="$ROOT/src/model/05_fairchem"
