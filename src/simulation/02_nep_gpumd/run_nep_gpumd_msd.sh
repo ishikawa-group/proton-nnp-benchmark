@@ -15,7 +15,7 @@ BIN="$ROOT/src/gpumd"
 WORK_DIR="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/simulation/02_nep_gpumd"
 PROJECT_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src"
 FINETUNE_TAG="${FINETUNE_TAG:-latest}"
-NEP_POTENTIAL="$PROJECT_ROOT/model/02_nep/results/$FINETUNE_TAG/nep.txt"
+NEP_POTENTIAL="$PROJEC1T_ROOT/model/02_nep/results/$FINETUNE_TAG/nep.txt"
 MODEL_XYZ="${MODEL_XYZ:-$PROJECT_ROOT/data/mlmd_structures/model.xyz}"
 
 RUN_TAG="${RUN_TAG:-job_${JOB_ID:-$(date "+%Y%m%d_%H%M%S")}}"
