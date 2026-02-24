@@ -16,22 +16,8 @@ BIN="$ROOT/src/gpumd"
 NEP_POTENTIAL="$PROJECT_ROOT/model/02_nep/results/latest/nep.txt"
 MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model.xyz"
 
-# Determine shared RUN_TAG for this job array submission (md_1, md_2, ...)
-RESULTS_DIR="$PROJECT_ROOT/simulation/02_nep_gpumd/results"
+RESULTS_DIR="$PROJECT_ROOT/simulation/02_nep_gpumd/results/md"
 mkdir -p "$RESULTS_DIR"
-_RUN_TAG_FILE="/tmp/run_tag_${JOB_ID:-$$}"
-(
-    flock -x 200
-    if [ ! -f "$_RUN_TAG_FILE" ]; then
-        N=1
-        while [ -d "$RESULTS_DIR/md_${N}" ]; do
-            N=$((N+1))
-        done
-        echo "md_${N}" > "$_RUN_TAG_FILE"
-        mkdir -p "$RESULTS_DIR/md_${N}"
-    fi
-) 200>"$RESULTS_DIR/.run_tag.lock"
-RUN_TAG="$(cat "$_RUN_TAG_FILE")"
 
 # Check inputs
 if [ ! -f "$NEP_POTENTIAL" ]; then
@@ -53,7 +39,7 @@ if [ "$TASK_INDEX" -lt 0 ] || [ "$TASK_INDEX" -ge "${#TEMPERATURES[@]}" ]; then
 fi
 TEMP=${TEMPERATURES[$TASK_INDEX]}
 
-cd "$RESULTS_DIR/$RUN_TAG"
+cd "$RESULTS_DIR"
 
 # Use one shared optimized structure for all temperature-array tasks in this RUN_TAG
 OPT_DIR="shared_opt"
@@ -74,13 +60,13 @@ dump_position 1
 EOF_IN
     "$BIN" > opt.log 2>&1
     cd ..
-) 200>/tmp/opt_lock_${RUN_TAG}
+) 200>/tmp/opt_lock_msd
 
 # MSD production simulation at one temperature
 echo "Running MSD production at ${TEMP}K..."
 echo "Model : $MODEL_XYZ"
 echo "NEP   : $NEP_POTENTIAL"
-echo "Dir   : results/$RUN_TAG/T${TEMP}K/msd"
+echo "Dir   : results/md/T${TEMP}K/msd"
 mkdir -p T${TEMP}K/msd
 cd T${TEMP}K/msd
 
