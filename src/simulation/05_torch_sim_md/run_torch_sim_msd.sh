@@ -14,6 +14,10 @@ eval "$(/apps/t4/rhel9/free/miniconda/24.1.2/bin/conda shell.bash hook)"
 WORK_DIR="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/simulation/05_torch_sim_md"
 PROJECT_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src"
 MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model.xyz"
+CONDA_ROOT="$WORK_DIR/.conda"
+CONDA_ENV_PREFIX="$CONDA_ROOT/envs/ts312"
+CONDA_PKGS_DIR="$CONDA_ROOT/pkgs"
+LOCK_DIR="$CONDA_ROOT/locks/ts312.lock"
 
 # 3 models × 4 temperatures = 12 tasks
 MODELS=(mace fairchem sevennet)
@@ -32,13 +36,22 @@ echo "Checkpoint: model package default"
 echo "================================================"
 
 cd "$WORK_DIR"
-if ! conda env list | awk '{print $1}' | grep -qx ts312; then
-    conda create -n ts312 python=3.12 -y
-    conda run -n ts312 python -m pip install torch torch-sim-atomistic mace-torch fairchem-core sevenn
+mkdir -p "$CONDA_PKGS_DIR" "$CONDA_ROOT/envs" "$CONDA_ROOT/locks" "$WORK_DIR/.tmp"
+export CONDA_PKGS_DIRS="$CONDA_PKGS_DIR"
+export TMPDIR="$WORK_DIR/.tmp"
+if [ ! -x "$CONDA_ENV_PREFIX/bin/python" ]; then
+    while ! mkdir "$LOCK_DIR" 2>/dev/null; do sleep 5; done
+    trap 'rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
+    if [ ! -x "$CONDA_ENV_PREFIX/bin/python" ]; then
+        conda create -p "$CONDA_ENV_PREFIX" python=3.12 -y --solver classic
+        conda run -p "$CONDA_ENV_PREFIX" python -m pip install torch torch-sim-atomistic mace-torch fairchem-core sevenn
+    fi
+    rmdir "$LOCK_DIR" 2>/dev/null || true
+    trap - EXIT
 fi
 
 # shellcheck disable=SC2086
-conda run -n ts312 python run_torch_sim_msd.py \
+conda run -p "$CONDA_ENV_PREFIX" python run_torch_sim_msd.py \
     --model     "$MODEL" \
     --temp      "$TEMP" \
     --steps     20000 \
