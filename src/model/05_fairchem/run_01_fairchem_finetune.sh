@@ -36,7 +36,7 @@ pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cu128 to
 pip install --no-cache-dir "fairchem-core" "ase"
 
 # fairchem-core imports torch_scatter at runtime but does not always install it.
-# Install a matching wheel from PyG index based on installed torch/cuda.
+# Install torch-scatter from official PyG wheel index matched to torch/cuda.
 TORCH_BASE_VERSION=$(python - <<'PY'
 import torch
 print(torch.__version__.split('+')[0])
@@ -125,8 +125,8 @@ identifier: fairchem_bzy_finetune
 checkpoint_every: 5
 EOF
 
-# Run finetune
-python -m fairchem.core.main \
+# Run finetune (official CLI)
+fairchem \
   --config-yml "$OUT_DIR/config.yaml" \
   --mode train \
   2>&1 | tee "$OUT_DIR/training.log"
