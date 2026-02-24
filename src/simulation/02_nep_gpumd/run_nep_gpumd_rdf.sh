@@ -8,19 +8,22 @@
 set -euo pipefail
 
 module purge
-module load cuda/11.8.0 gcc/14.2.0
+module load cuda/12.8.0 gcc/14.2.0
 
-ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
-GPUMD_ROOT="/gs/fs/tga-ishikawalab/yang/interface-diffusion-nnp/GPUMD"
-BIN="$GPUMD_ROOT/src/gpumd"
-WORK_DIR="$ROOT/src/simulation/02_nep_gpumd"
-NEP_POTENTIAL="$ROOT/result/nep/finetune/<timestamp>/nep.txt"
-MODEL_XYZ="$ROOT/src/simulation/02_nep_gpumd/model.xyz"
+ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/model/02_nep/GPUMD"
+BIN="$ROOT/src/gpumd"
+WORK_DIR="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/simulation/02_nep_gpumd"
+PROJECT_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src"
+FINETUNE_TAG="${FINETUNE_TAG:-latest}"
+NEP_POTENTIAL="$PROJECT_ROOT/model/02_nep/results/$FINETUNE_TAG/nep.txt"
+MODEL_XYZ="${MODEL_XYZ:-$PROJECT_ROOT/data/mlmd_structures/model.xyz}"
 
-cd "$WORK_DIR"
-ln -sfn "$ROOT/result" "$WORK_DIR/results"
-mkdir -p bulk
-cd bulk
+RUN_TAG="${RUN_TAG:-job_${JOB_ID:-$(date "+%Y%m%d_%H%M%S")}}"
+OUT_DIR="$WORK_DIR/results/md/$RUN_TAG"
+
+mkdir -p "$OUT_DIR"
+mkdir -p "$WORK_DIR/results/md"
+cd "$OUT_DIR"
 
 if [ ! -f "$NEP_POTENTIAL" ]; then
     echo "ERROR: NEP potential not found at $NEP_POTENTIAL"
@@ -47,19 +50,18 @@ fi
 TEMP=${TEMPERATURES[$SGE_TASK_ID-1]}
 
 OPT_DIR="opt_${SGE_TASK_ID}"
-if [ ! -d "$OPT_DIR" ]; then
-    echo "Optimizing structure for task ${SGE_TASK_ID}..."
-    mkdir -p "$OPT_DIR" && cd "$OPT_DIR"
-    cp "$MODEL_XYZ" model.xyz
-    cp "$NEP_POTENTIAL" nep.txt
-    cat > run.in <<EOF_IN
+echo "Optimizing structure for task ${SGE_TASK_ID}..."
+rm -rf "$OPT_DIR"
+mkdir -p "$OPT_DIR" && cd "$OPT_DIR"
+cp "$MODEL_XYZ" model.xyz
+cp "$NEP_POTENTIAL" nep.txt
+cat > run.in <<EOF_IN
 potential nep.txt
 minimize fire 0.01 1000
 dump_position 1
 EOF_IN
-    "$BIN" > opt.log 2>&1
-    cd ..
-fi
+"$BIN" > opt.log 2>&1
+cd ..
 
 echo "Running RDF-only simulation at ${TEMP}K..."
 mkdir -p T${TEMP}K_rdf

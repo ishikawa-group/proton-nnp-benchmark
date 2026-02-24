@@ -19,9 +19,35 @@ pip install --upgrade pip
 pip install --upgrade sevenn
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
-CHECKPOINT="$ROOT/result/sevennet/finetune/<timestamp>/checkpoints/checkpoint_best.pth"
-OUT_DIR="$ROOT/result/sevennet/lammps/<timestamp>"
+WORK_DIR="$ROOT/src/simulation/04_sevennet_md"
+FINETUNE_TAG="${FINETUNE_TAG:-latest}"
+FINETUNE_DIR="$ROOT/src/model/04_sevennet/results/$FINETUNE_TAG"
+RUN_TAG="${RUN_TAG:-$FINETUNE_TAG}"
+OUT_DIR="$WORK_DIR/results/lammps/$RUN_TAG"
+LOCAL_RESULTS_DIR="$WORK_DIR/results/lammps"
+
+if [ ! -d "$FINETUNE_DIR" ]; then
+    echo "Error: finetune directory not found: $FINETUNE_DIR"
+    exit 1
+fi
+
+CHECKPOINT=""
+for CANDIDATE in \
+    "$FINETUNE_DIR/run/checkpoint_best.pth" \
+    "$FINETUNE_DIR/run/checkpoints/checkpoint_best.pth" \
+    "$FINETUNE_DIR/checkpoints/checkpoint_best.pth"; do
+    if [ -f "$CANDIDATE" ]; then
+        CHECKPOINT="$CANDIDATE"
+        break
+    fi
+done
+if [ -z "$CHECKPOINT" ]; then
+    echo "Error: checkpoint_best.pth not found under $FINETUNE_DIR"
+    exit 1
+fi
+
 mkdir -p "$OUT_DIR"
+mkdir -p "$LOCAL_RESULTS_DIR"
 
 # Serial model (for single GPU)
 sevenn get_model "$CHECKPOINT" --output_path "$OUT_DIR/serial.pt"

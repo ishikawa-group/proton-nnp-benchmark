@@ -29,8 +29,23 @@ qsub run_02_lammps_mace.sh
 - `run_02_lammps_mace.sh` (LAMMPS run)
 - `in.mace` (LAMMPS input template)
 
-## Notes
+## Output rule
 
-- Update `<timestamp>` in scripts to your actual finetune output directory.
-- Update `structure.data` with your LAMMPS data file.
-- Ensure LAMMPS was built with ML-IAP.
+- Converted model output: `src/simulation/03_mace_md/results/lammps/<RUN_TAG>/`
+
+## Naming control
+
+- `FINETUNE_TAG` selects the source finetune folder under `src/model/03_mace/results/` (default: `latest`).
+- `RUN_TAG` controls the output folder name (default: `latest`).
+
+Example:
+
+```bash
+qsub -v FINETUNE_TAG=latest,RUN_TAG=mace_md_test_01 run_01_convert_mliap.sh
+```
+
+## Recommended practice
+
+- Use a new `RUN_TAG` for each rerun to keep results isolated.
+- Keep `STRUCTURE_DATA` fixed to `src/data/mlmd_structures/structure.data` unless testing another structure.
+- Ensure LAMMPS is built with ML-IAP before running `run_02_lammps_mace.sh`.

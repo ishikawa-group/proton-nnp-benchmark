@@ -1,5 +1,15 @@
 #!/bin/bash
+#$ -cwd
+#$ -l cpu_4=1
+#$ -l h_rt=00:30:00
+#$ -N extract_iso_e0
+#$ -j y
+#$ -o extract_iso_e0.log
+
 set -euo pipefail
+
+module purge
+module load miniconda/24.1.2
 
 WORK_DIR="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/model/03_mace/isolated"
 TASKS_DIR="$WORK_DIR/tasks"

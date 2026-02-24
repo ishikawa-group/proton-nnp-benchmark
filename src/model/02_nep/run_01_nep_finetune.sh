@@ -8,7 +8,7 @@ module purge
 module load cuda/12.8.0 gcc/14.2.0
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
-GPUMD_ROOT="/gs/fs/tga-ishikawalab/yang/interface-diffusion-nnp/GPUMD"
+GPUMD_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/model/02_nep/GPUMD"
 GPUMD_ARCH="${GPUMD_ARCH:-sm_90}"
 NEP_BIN="$GPUMD_ROOT/src/nep"
 WORK_DIR="$ROOT/src/model/02_nep"
@@ -43,6 +43,8 @@ LINK_DIR="$LOCAL_RESULTS_DIR/$TIMESTAMP"
 mkdir -p "$OUT_DIR"
 mkdir -p "$LOCAL_RESULTS_DIR"
 ln -sfn "$OUT_DIR" "$LINK_DIR"
+ln -sfn "$OUT_DIR" "$ROOT/result/nep/finetune/latest"
+ln -sfn "$OUT_DIR" "$LOCAL_RESULTS_DIR/latest"
 cp "$TRAIN_XYZ" "$OUT_DIR"/train.xyz
 cd "$OUT_DIR" || exit 1
 
@@ -82,3 +84,6 @@ if ls *.png >/dev/null 2>&1; then
     mv -f *.png plots/
 fi
 rm -rf "$TMP_DIR"
+
+echo "Finetune output: $OUT_DIR"
+echo "Updated latest link: $ROOT/result/nep/finetune/latest"
