@@ -18,6 +18,8 @@ TRAIN_FILE="$WORK_DIR/data/train.xyz"
 TEST_FILE="$WORK_DIR/data/test.xyz"
 LOCAL_RESULTS_DIR="$WORK_DIR/results"
 FAIRCHEM_MODEL_NAME="${FAIRCHEM_MODEL_NAME:-esen_backbone}"
+FAIRCHEM_CORE_VERSION="${FAIRCHEM_CORE_VERSION:-2.14.0}"
+TORCH_VERSION="${TORCH_VERSION:-2.8.0}"
 CONDA_ROOT="$WORK_DIR/.conda"
 CONDA_ENV_PREFIX="$CONDA_ROOT/envs/fairchem312"
 CONDA_PKGS_DIR="$CONDA_ROOT/pkgs"
@@ -45,25 +47,20 @@ fi
 MISSING_MODULES=$(conda run -p "$CONDA_ENV_PREFIX" python -c "import importlib.util; mods=['numpy','ase','torch','fairchem']; print(' '.join([m for m in mods if importlib.util.find_spec(m) is None]))")
 if [ -n "$MISSING_MODULES" ]; then
   conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir --upgrade pip
-  conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cu128 torch
-  conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir fairchem-core ase
+  conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cu128 "torch==${TORCH_VERSION}"
+  conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir "fairchem-core==${FAIRCHEM_CORE_VERSION}" ase
 fi
 
 # fairchem-core imports torch_scatter at runtime but does not always install it.
 # Install torch-scatter from official PyG wheel index matched to torch/cuda.
-TORCH_BASE_VERSION=$(conda run -p "$CONDA_ENV_PREFIX" python - <<'PY'
-import torch
-print(torch.__version__.split('+')[0])
-PY
-)
-TORCH_CUDA_TAG=$(conda run -p "$CONDA_ENV_PREFIX" python - <<'PY'
-import torch
-cuda = torch.version.cuda
-if not cuda:
-    raise SystemExit("Error: installed torch has no CUDA support. Expected CUDA torch wheel.")
-print(f"cu{cuda.replace('.', '')}")
-PY
-)
+TORCH_BASE_VERSION=$(conda run -p "$CONDA_ENV_PREFIX" python -c "import torch; print(torch.__version__.split('+')[0])" | tail -n 1)
+TORCH_CUDA_TAG=$(conda run -p "$CONDA_ENV_PREFIX" python -c "import torch; c=torch.version.cuda; print(f'cu{c.replace('.', '')}' if c else '')" | tail -n 1)
+
+if [ -z "$TORCH_BASE_VERSION" ] || [ -z "$TORCH_CUDA_TAG" ]; then
+  echo "Error: failed to detect torch/cuda version in conda env."
+  conda run -p "$CONDA_ENV_PREFIX" python -c "import torch; print('torch', torch.__version__, 'cuda', torch.version.cuda)"
+  exit 1
+fi
 
 PYG_WHL_INDEX="https://data.pyg.org/whl/torch-${TORCH_BASE_VERSION}+${TORCH_CUDA_TAG}.html"
 conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir torch-scatter -f "$PYG_WHL_INDEX"

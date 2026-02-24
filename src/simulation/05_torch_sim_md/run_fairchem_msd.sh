@@ -16,9 +16,13 @@ PROJECT_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src"
 MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model.xyz"
 TEMPERATURES=(700 850 1000 1150)
 CONDA_ROOT="$WORK_DIR/.conda"
-CONDA_ENV_PREFIX="$CONDA_ROOT/envs/ts312"
+CONDA_ENV_PREFIX="$CONDA_ROOT/envs/fairchem312"
 CONDA_PKGS_DIR="$CONDA_ROOT/pkgs"
-LOCK_DIR="$CONDA_ROOT/locks/ts312.lock"
+LOCK_DIR="$CONDA_ROOT/locks/fairchem312.lock"
+FAIRCHEM_CORE_VERSION="${FAIRCHEM_CORE_VERSION:-2.14.0}"
+FAIRCHEM_MODEL_NAME="${FAIRCHEM_MODEL_NAME:-esen-md-direct-all-omol}"
+TORCH_SIM_VERSION="${TORCH_SIM_VERSION:-0.5.2}"
+TORCH_VERSION="${TORCH_VERSION:-2.8.0}"
 
 TASK_INDEX=$((SGE_TASK_ID - 1))
 TEMP="${TEMPERATURES[$TASK_INDEX]}"
@@ -54,14 +58,36 @@ fi
 MISSING_MODULES=$(conda run -p "$CONDA_ENV_PREFIX" python -c "import importlib.util; mods=['numpy','ase','torch','torch_sim','fairchem']; print(' '.join([m for m in mods if importlib.util.find_spec(m) is None]))")
 if [ -n "$MISSING_MODULES" ]; then
     echo "Installing missing modules: $MISSING_MODULES"
-    conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir numpy ase torch torch-sim-atomistic fairchem-core
+    conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir --upgrade pip
+    conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cu128 "torch==${TORCH_VERSION}"
+    conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir numpy ase "torch-sim-atomistic[fairchem]==${TORCH_SIM_VERSION}" "fairchem-core==${FAIRCHEM_CORE_VERSION}"
 fi
+
+TORCH_BASE_VERSION=$(conda run -p "$CONDA_ENV_PREFIX" python -c "import torch; print(torch.__version__.split('+')[0])" | tail -n 1)
+TORCH_CUDA_TAG=$(conda run -p "$CONDA_ENV_PREFIX" python -c "import torch; c=torch.version.cuda; print(f'cu{c.replace('.', '')}' if c else '')" | tail -n 1)
+
+if [ -z "$TORCH_BASE_VERSION" ] || [ -z "$TORCH_CUDA_TAG" ]; then
+    echo "Error: failed to detect torch/cuda version in conda env."
+    conda run -p "$CONDA_ENV_PREFIX" python -c "import torch; print('torch', torch.__version__, 'cuda', torch.version.cuda)"
+    exit 1
+fi
+PYG_WHL_INDEX="https://data.pyg.org/whl/torch-${TORCH_BASE_VERSION}+${TORCH_CUDA_TAG}.html"
+conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir torch-scatter -f "$PYG_WHL_INDEX"
+conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir torch-sparse -f "$PYG_WHL_INDEX"
+
+conda run -p "$CONDA_ENV_PREFIX" python - <<'PY'
+import torch
+import torch_scatter
+import torch_sparse
+print("torch:", torch.__version__, "cuda:", torch.version.cuda, "torch_scatter: ok", "torch_sparse: ok")
+PY
+
 rmdir "$LOCK_DIR" 2>/dev/null || true
 trap - EXIT
 # shellcheck disable=SC2086
 conda run -p "$CONDA_ENV_PREFIX" python run_torch_sim_msd.py \
     --model fairchem \
-    --model-name esen-md-direct-all-omol \
+    --model-name "$FAIRCHEM_MODEL_NAME" \
     --temp "$TEMP" \
     --steps 20000 \
     --timestep 0.0005 \
