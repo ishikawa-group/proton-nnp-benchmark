@@ -62,40 +62,54 @@ echo "[INFO] OUT_DIR=$OUT_DIR"
 
 PY_SCRIPT="$OUT_DIR/run_orb_finetune.py"
 cat > "$PY_SCRIPT" <<PYEOF
-import torch
+import os
+from ase.db import connect
 from ase.io import read
-from orb_models.forcefield import pretrained
-from orb_models.finetune import finetune
 
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-print(f"Device: {device}", flush=True)
+train_xyz = "$TRAIN_FILE"
+test_xyz = "$TEST_FILE"
+out_dir = "$OUT_DIR"
+train_db = os.path.join(out_dir, "train.db")
+val_db = os.path.join(out_dir, "val.db")
 
-train_data = read("$TRAIN_FILE", index=":")
-test_data  = read("$TEST_FILE",  index=":")
+train_data = read(train_xyz, index=":")
+test_data = read(test_xyz, index=":")
 print(f"Train: {len(train_data)}  Test: {len(test_data)}", flush=True)
-if len(train_data) == 0 or len(test_data) == 0:
-  raise RuntimeError("Empty dataset detected: train.xyz or test.xyz has 0 frames")
+if len(train_data) == 0:
+    raise RuntimeError("Empty dataset detected: train.xyz has 0 frames")
 
-model = pretrained.orb_v2(device=device)
+with connect(train_db) as db:
+    for atoms in train_data:
+        db.write(atoms)
 
-finetune(
-    model=model,
-    train_data=train_data,
-    val_data=test_data,
-    output_dir="$OUT_DIR",
-    num_epochs=100,
-    batch_size=8,
-    lr=1e-4,
-    energy_weight=1.0,
-    forces_weight=10.0,
-    device=device,
-)
+with connect(val_db) as db:
+    for atoms in test_data:
+        db.write(atoms)
 
-print("ORB finetune complete.", flush=True)
+print(f"Prepared datasets: {train_db} (train), {val_db} (val)", flush=True)
 PYEOF
 
-# ORB finetune via Python API (official orb_models.finetune)
+# Prepare ORB finetune datasets
 conda run --no-capture-output -p "$CONDA_ENV_PREFIX" python -u "$PY_SCRIPT"
+
+if ! conda run -p "$CONDA_ENV_PREFIX" python -c "import importlib.util,sys; sys.exit(0 if importlib.util.find_spec('finetune') else 1)"; then
+  echo "[ERROR] finetune module not found in current orb-models environment."
+  echo "[ERROR] Please check orb-models installation/version in $CONDA_ENV_PREFIX"
+  exit 1
+fi
+
+# ORB finetune via official CLI entrypoint (finetune.py)
+conda run --no-capture-output -p "$CONDA_ENV_PREFIX" python -u -m finetune \
+  --data_path "$OUT_DIR/train.db" \
+  --base_model orb_v2 \
+  --batch_size 8 \
+  --max_epochs 100 \
+  --lr 1e-4 \
+  --num_steps 100 \
+  --energy_loss_weight 1.0 \
+  --forces_loss_weight 10.0 \
+  --stress_loss_weight 1.0 \
+  --checkpoint_path "$OUT_DIR/ckpts"
 
 CKPT_COUNT=$(find "$OUT_DIR" -type f \( -name "*.pt" -o -name "*.pth" -o -name "*.ckpt" \) | wc -l | tr -d ' ')
 if [ "$CKPT_COUNT" -eq 0 ]; then
