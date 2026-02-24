@@ -42,16 +42,18 @@ cd "$WORK_DIR"
 mkdir -p "$CONDA_PKGS_DIR" "$CONDA_ROOT/envs" "$CONDA_ROOT/locks" "$WORK_DIR/.tmp"
 export CONDA_PKGS_DIRS="$CONDA_PKGS_DIR"
 export TMPDIR="$WORK_DIR/.tmp"
+while ! mkdir "$LOCK_DIR" 2>/dev/null; do sleep 5; done
+trap 'rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
 if [ ! -x "$CONDA_ENV_PREFIX/bin/python" ]; then
-    while ! mkdir "$LOCK_DIR" 2>/dev/null; do sleep 5; done
-    trap 'rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
-    if [ ! -x "$CONDA_ENV_PREFIX/bin/python" ]; then
-        conda create -p "$CONDA_ENV_PREFIX" python=3.12 -y --solver classic
-        conda run -p "$CONDA_ENV_PREFIX" python -m pip install torch torch-sim-atomistic mace-torch
-    fi
-    rmdir "$LOCK_DIR" 2>/dev/null || true
-    trap - EXIT
+    conda create -p "$CONDA_ENV_PREFIX" python=3.12 -y --solver classic
 fi
+MISSING_MODULES=$(conda run -p "$CONDA_ENV_PREFIX" python -c "import importlib.util; mods=['numpy','ase','torch','torch_sim','mace']; print(' '.join([m for m in mods if importlib.util.find_spec(m) is None]))")
+if [ -n "$MISSING_MODULES" ]; then
+    echo "Installing missing modules: $MISSING_MODULES"
+    conda run -p "$CONDA_ENV_PREFIX" python -m pip install numpy ase torch torch-sim-atomistic mace-torch
+fi
+rmdir "$LOCK_DIR" 2>/dev/null || true
+trap - EXIT
 # shellcheck disable=SC2086
 conda run -p "$CONDA_ENV_PREFIX" python run_torch_sim_msd.py \
     --model mace \
