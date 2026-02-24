@@ -27,9 +27,6 @@ results/
 ## Quick start
 
 ```bash
-# Install
-pip install torch-sim-atomistic mace-torch
-
 # Single run (test)
 python run_torch_sim_msd.py --model mace --temp 700 --steps 1000
 
@@ -42,15 +39,7 @@ qsub -g tga-takuetsu run_fairchem_msd.sh
 qsub -g tga-takuetsu run_sevennet_msd.sh
 
 Notes:
+- Run scripts auto-create `.venv_torchsim` and install missing dependencies on first run.
 - `run_mace_msd.sh` first tries `model/03_mace/results/latest/*.model` as finetuned checkpoint.
 - If no checkpoint is found, it falls back to the MACE foundation model.
 ```
-
-## Key environment variables
-
-| Variable    | Default                                | Description                    |
-| ----------- | -------------------------------------- | ------------------------------ |
-| `MODEL`     | (required)                             | One of: mace/fairchem/sevennet |
-| `TEMP`      | (required)                             | Temperature in K               |
-| `N_STEPS`   | `4000000`                              | MD steps (0.5 fs → 2 ns)       |
-| `MODEL_XYZ` | `../../data/mlmd_structures/model.xyz` | Input structure                |

@@ -9,12 +9,32 @@ set -euo pipefail
 
 module purge
 module load cuda/12.8.0 gcc/14.2.0
+module load python/3.11 || true
 
 WORK_DIR="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/simulation/05_torch_sim_md"
 PROJECT_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src"
 MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model.xyz"
-PYTHON="$WORK_DIR/.venv_torchsim/bin/python"
+VENV_DIR="${TMPDIR:-$WORK_DIR}/.venv_torchsim_${JOB_ID:-$$}_${SGE_TASK_ID:-0}"
+PYTHON="$VENV_DIR/bin/python"
+CLEANUP_VENV="${CLEANUP_VENV:-1}"
 TEMPERATURES=(700 850 1000 1150)
+
+cleanup_env() {
+    if [ "$CLEANUP_VENV" = "1" ] && [ -d "$VENV_DIR" ]; then
+        rm -rf "$VENV_DIR"
+    fi
+}
+trap cleanup_env EXIT
+
+ensure_env() {
+    if [ ! -x "$PYTHON" ]; then
+        python3 -m venv "$VENV_DIR"
+    fi
+    "$PYTHON" -m pip install --upgrade pip
+    "$PYTHON" -c "import torch" >/dev/null 2>&1 || "$PYTHON" -m pip install torch
+    "$PYTHON" -c "import torch_sim" >/dev/null 2>&1 || "$PYTHON" -m pip install torch-sim-atomistic
+    "$PYTHON" -c "import sevenn" >/dev/null 2>&1 || "$PYTHON" -m pip install sevenn
+}
 
 TASK_INDEX=$((SGE_TASK_ID - 1))
 TEMP="${TEMPERATURES[$TASK_INDEX]}"
@@ -24,11 +44,7 @@ echo "Task ${SGE_TASK_ID}: model=sevennet  temp=${TEMP}K"
 echo "================================================"
 
 cd "$WORK_DIR"
-if [ ! -x "$PYTHON" ]; then
-    echo "ERROR: missing env python: $PYTHON"
-    echo "Please run: qsub -g tga-takuetsu install_deps.sh"
-    exit 1
-fi
+ensure_env
 "$PYTHON" run_torch_sim_msd.py \
     --model sevennet \
     --temp "$TEMP" \
