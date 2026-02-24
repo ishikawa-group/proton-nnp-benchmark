@@ -10,7 +10,6 @@ CONDA_ENVS_DIR="$WORK_DIR/.conda/envs"
 
 ENV_NAMES=(
 	ts312_mace
-	ts312_fairchem
 	ts312_sevennet
 	ts312
 )

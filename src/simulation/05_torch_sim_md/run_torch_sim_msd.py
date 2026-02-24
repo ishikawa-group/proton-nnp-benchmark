@@ -7,14 +7,12 @@ Usage
 -----
 python run_torch_sim_msd.py --model mace --temp 700
 python run_torch_sim_msd.py --model sevennet --temp 1000 --steps 4000000
-python run_torch_sim_msd.py --model fairchem --temp 850 --model-name eSEN-30M-OAM
 python run_torch_sim_msd.py --model mace --temp 700 --checkpoint /path/to/model.model
 
-Supported --model keys: mace, fairchem, sevennet
+Supported --model keys: mace, sevennet
 """
 
 import argparse
-import os
 import time
 from pathlib import Path
 
@@ -31,7 +29,7 @@ from ase.optimize import FIRE
 def parse_args():
     p = argparse.ArgumentParser()
     p.add_argument("--model", required=True,
-                   choices=["mace", "fairchem", "sevennet"],
+                   choices=["mace", "sevennet"],
                    help="MLIP model key")
     p.add_argument("--temp", type=float, required=True,
                    help="Temperature in K")
@@ -40,7 +38,7 @@ def parse_args():
     p.add_argument("--timestep", type=float, default=0.5e-3,  # ps
                    help="Timestep in ps (default: 0.5 fs)")
     p.add_argument("--model-name", default=None,
-                   help="Optional sub-model name (e.g. eSEN-30M-OAM for fairchem)")
+                   help="Optional sub-model name")
     p.add_argument("--checkpoint", default=None,
                    help="Optional finetuned checkpoint path. For mace, this is preferred over foundation model.")
     p.add_argument("--model-xyz",
@@ -80,20 +78,6 @@ def load_model(model_key: str, model_name: str | None, checkpoint: str | None, d
             raw = mace_mp(model=name, return_raw_model=True)
         return MaceModel(model=raw, device=device)
 
-    elif model_key == "fairchem":
-        from fairchem.core import pretrained_mlip
-        from torch_sim.models.fairchem import FairChemModel
-        name = model_name or "eSEN-30M-OAM"
-        target = checkpoint or name
-        try:
-            predictor = pretrained_mlip.get_predict_unit(target, device=device)
-        except Exception:
-            if checkpoint:
-                print(f"[WARN] failed to load fairchem checkpoint: {checkpoint}")
-                print(f"[WARN] falling back to pretrained model: {name}")
-            predictor = pretrained_mlip.get_predict_unit(name, device=device)
-        return FairChemModel(model=predictor, device=device)
-
     elif model_key == "sevennet":
         from sevenn.sevennet_calculator import SevenNetCalculator
         from torch_sim.models.sevennet import SevenNetModel
@@ -121,18 +105,6 @@ def load_ase_calculator(model_key: str, model_name: str | None, checkpoint: str 
             return mace_mp(model=checkpoint, device=device.type)
         name = model_name or "medium"
         return mace_mp(model=name, device=device.type)
-
-    if model_key == "fairchem":
-        from fairchem.core import pretrained_mlip
-        name = model_name or "eSEN-30M-OAM"
-        target = checkpoint or name
-        try:
-            return pretrained_mlip.get_predict_unit(target, device=device)
-        except Exception:
-            if checkpoint:
-                print(f"[WARN] failed to load fairchem checkpoint for pre-opt: {checkpoint}")
-                print(f"[WARN] falling back to pretrained model: {name}")
-            return pretrained_mlip.get_predict_unit(name, device=device)
 
     if model_key == "sevennet":
         from sevenn.sevennet_calculator import SevenNetCalculator
