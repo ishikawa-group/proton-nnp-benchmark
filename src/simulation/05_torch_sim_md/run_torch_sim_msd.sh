@@ -39,6 +39,9 @@ cd "$WORK_DIR"
 mkdir -p "$CONDA_PKGS_DIR" "$CONDA_ROOT/envs" "$CONDA_ROOT/locks" "$WORK_DIR/.tmp"
 export CONDA_PKGS_DIRS="$CONDA_PKGS_DIR"
 export TMPDIR="$WORK_DIR/.tmp"
+export XDG_CACHE_HOME="$WORK_DIR/.cache"
+export PIP_CACHE_DIR="$WORK_DIR/.cache/pip"
+mkdir -p "$XDG_CACHE_HOME" "$PIP_CACHE_DIR"
 while ! mkdir "$LOCK_DIR" 2>/dev/null; do sleep 5; done
 trap 'rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
 if [ ! -x "$CONDA_ENV_PREFIX/bin/python" ]; then
@@ -47,7 +50,7 @@ fi
 MISSING_MODULES=$(conda run -p "$CONDA_ENV_PREFIX" python -c "import importlib.util; mods=['numpy','ase','torch','torch_sim','mace','fairchem','sevenn']; print(' '.join([m for m in mods if importlib.util.find_spec(m) is None]))")
 if [ -n "$MISSING_MODULES" ]; then
     echo "Installing missing modules: $MISSING_MODULES"
-    conda run -p "$CONDA_ENV_PREFIX" python -m pip install numpy ase torch torch-sim-atomistic mace-torch fairchem-core sevenn
+    conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir numpy ase torch torch-sim-atomistic mace-torch fairchem-core sevenn
 fi
 rmdir "$LOCK_DIR" 2>/dev/null || true
 trap - EXIT
