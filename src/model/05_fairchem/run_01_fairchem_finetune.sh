@@ -17,7 +17,7 @@ WORK_DIR="$ROOT/src/model/05_fairchem"
 TRAIN_FILE="$WORK_DIR/data/train.xyz"
 TEST_FILE="$WORK_DIR/data/test.xyz"
 LOCAL_RESULTS_DIR="$WORK_DIR/results"
-FAIRCHEM_MODEL_NAME="${FAIRCHEM_MODEL_NAME:-esen_backbone}"
+BASE_MODEL_NAME="${BASE_MODEL_NAME:-esen-md-direct-all-omol}"
 FAIRCHEM_CORE_VERSION="${FAIRCHEM_CORE_VERSION:-2.14.0}"
 TORCH_VERSION="${TORCH_VERSION:-2.8.0}"
 CONDA_ROOT="$WORK_DIR/.conda"
@@ -73,71 +73,191 @@ import torch_scatter
 import torch_sparse
 print("torch:", torch.__version__, "cuda:", torch.version.cuda, "torch_scatter: ok", "torch_sparse: ok")
 PY
-echo "Using FairChem model class: $FAIRCHEM_MODEL_NAME"
+echo "Using FairChem pretrained base model: $BASE_MODEL_NAME"
 
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
 OUT_DIR="$LOCAL_RESULTS_DIR/$TIMESTAMP"
 mkdir -p "$OUT_DIR"
 ln -sfn "$OUT_DIR" "$LOCAL_RESULTS_DIR/latest"
 
-# Write YAML config for eSEN finetune
+TRAIN_DB="$OUT_DIR/train.db"
+VAL_DB="$OUT_DIR/val.db"
+conda run -p "$CONDA_ENV_PREFIX" python - <<PY
+from ase.io import read
+from ase.db import connect
+
+train_src = "$TRAIN_FILE"
+val_src = "$TEST_FILE"
+train_db = "$TRAIN_DB"
+val_db = "$VAL_DB"
+
+def to_db(src, dst):
+    frames = read(src, index=":")
+    db = connect(dst)
+    for atoms in frames:
+        db.write(atoms)
+
+to_db(train_src, train_db)
+to_db(val_src, val_db)
+print("Converted:", train_src, "->", train_db)
+print("Converted:", val_src, "->", val_db)
+PY
+
+# Write YAML config for FairChem v2 UMA finetune
 cat > "$OUT_DIR/config.yaml" <<EOF
-trainer: forces
+base_model_name: $BASE_MODEL_NAME
+max_neighbors: 300
+epochs: 100
+steps: null
+batch_size: 8
+lr: 1.0e-4
+weight_decay: 1.0e-3
+evaluate_every_n_steps: 200
+checkpoint_every_n_steps: 1000
 
-dataset:
-  train:
-    src: $TRAIN_FILE
-    format: ase
-  val:
-    src: $TEST_FILE
-    format: ase
+data:
+  dataset_name: bzy_local
+  normalizer_rmsd: 1.0
+  regress_stress: false
+  pass_through_head_outputs: true
+  heads:
+    efs:
+      module: fairchem.core.models.uma.escn_md.MLP_EFS_Head
+  tasks_list:
+    - _target_: fairchem.core.units.mlip_unit.mlip_unit.Task
+      name: forces
+      level: atom
+      property: forces
+      train_on_free_atoms: true
+      eval_on_free_atoms: true
+      loss_fn:
+        _target_: fairchem.core.modules.loss.DDPMTLoss
+        loss_fn:
+          _target_: fairchem.core.modules.loss.L2NormLoss
+        reduction: mean
+        coefficient: 1.0
+      out_spec:
+        dim: [3]
+        dtype: float32
+      normalizer:
+        _target_: fairchem.core.modules.normalization.normalizer.Normalizer
+        mean: 0.0
+        rmsd: ${data.normalizer_rmsd}
+      datasets:
+        - ${data.dataset_name}
+      metrics:
+        - mae
+        - cosine_similarity
+        - magnitude_error
 
-model:
-  name: $FAIRCHEM_MODEL_NAME
-  finetune: true
+train_dataset:
+  _target_: fairchem.core.datasets.mt_concat_dataset.create_concat_dataset
+  dataset_configs:
+    DATASET_NAME:
+      splits:
+        train:
+          src: $TRAIN_DB
+      format: ase_db
+      transforms:
+        common_transform:
+          dataset_name: ${data.dataset_name}
+  combined_dataset_config: { sampling: {type: temperature, temperature: 1.0} }
 
-optim:
-  batch_size: 8
-  eval_batch_size: 8
+val_dataset:
+  _target_: fairchem.core.datasets.mt_concat_dataset.create_concat_dataset
+  dataset_configs:
+    DATASET_NAME:
+      splits:
+        val:
+          src: $VAL_DB
+      format: ase_db
+      transforms:
+        common_transform:
+          dataset_name: ${data.dataset_name}
+  combined_dataset_config: { sampling: {type: temperature, temperature: 1.0} }
+
+train_dataloader:
+  _target_: fairchem.core.components.common.dataloader_builder.get_dataloader
+  dataset: ${train_dataset}
+  batch_sampler_fn:
+    _target_: fairchem.core.common.data_parallel.BalancedBatchSampler
+    _partial_: true
+    batch_size: ${batch_size}
+    shuffle: true
+    seed: 0
   num_workers: 4
-  lr_initial: 1.0e-4
-  max_epochs: 100
-  scheduler: ReduceLROnPlateau
-  mode: min
-  factor: 0.8
-  patience: 5
-  min_lr: 1.0e-6
+  collate_fn:
+    _target_: fairchem.core.units.mlip_unit.mlip_unit.mt_collater_adapter
+    tasks: ${data.tasks_list}
 
-outputs:
-  energy:
-    level: system
-    property: energy
-  forces:
-    level: atom
-    property: forces
-    train_on_free_atoms: true
+eval_dataloader:
+  _target_: fairchem.core.components.common.dataloader_builder.get_dataloader
+  dataset: ${val_dataset}
+  batch_sampler_fn:
+    _target_: fairchem.core.common.data_parallel.BalancedBatchSampler
+    _partial_: true
+    batch_size: ${batch_size}
+    shuffle: false
+    seed: 0
+  num_workers: 4
+  collate_fn:
+    _target_: fairchem.core.units.mlip_unit.mlip_unit.mt_collater_adapter
+    tasks: ${data.tasks_list}
 
-loss_functions:
-  - energy:
-      fn: mae
-      coefficient: 1.0
-  - forces:
-      fn: l2mae
-      coefficient: 10.0
+runner:
+  _target_: fairchem.core.components.train.train_runner.TrainEvalRunner
+  train_dataloader: ${train_dataloader}
+  eval_dataloader: ${eval_dataloader}
+  train_eval_unit:
+    _target_: fairchem.core.units.mlip_unit.mlip_unit.MLIPTrainEvalUnit
+    job_config: ${job}
+    tasks: ${data.tasks_list}
+    model:
+      _target_: fairchem.core.units.mlip_unit.mlip_unit.initialize_finetuning_model
+      checkpoint_location:
+        _target_: fairchem.core.calculate.pretrained_mlip.pretrained_checkpoint_path_from_name
+        model_name: ${base_model_name}
+      overrides:
+        backbone:
+          otf_graph: true
+          max_neighbors: ${max_neighbors}
+          regress_stress: ${data.regress_stress}
+          always_use_pbc: false
+        pass_through_head_outputs: ${data.pass_through_head_outputs}
+      heads: ${data.heads}
+    optimizer_fn:
+      _target_: torch.optim.AdamW
+      _partial_: true
+      lr: ${lr}
+      weight_decay: ${weight_decay}
+    cosine_lr_scheduler_fn:
+      _target_: fairchem.core.units.mlip_unit.mlip_unit._get_consine_lr_scheduler
+      _partial_: true
+      warmup_factor: 0.2
+      warmup_epochs: 0.01
+      lr_min_factor: 0.01
+      epochs: ${epochs}
+      steps: ${steps}
+    print_every: 10
+    clip_grad_norm: 100
+  max_epochs: ${epochs}
+  max_steps: ${steps}
+  evaluate_every_n_steps: ${evaluate_every_n_steps}
+  callbacks:
+    - _target_: fairchem.core.components.train.train_runner.TrainCheckpointCallback
+      checkpoint_every_n_steps: ${checkpoint_every_n_steps}
+      max_saved_checkpoints: 5
+    - _target_: torchtnt.framework.callbacks.TQDMProgressBar
 
-evaluation_metrics:
-  primary_metric: forces_mae
-  metrics:
-    energy:
-      - mae
-    forces:
-      - mae
-      - cosine_similarity
-
-logger: tensorboard
-run_dir: $OUT_DIR
-identifier: fairchem_bzy_finetune
-checkpoint_every: 5
+job:
+  device_type: CUDA
+  scheduler:
+    mode: LOCAL
+    ranks_per_node: 1
+    num_nodes: 1
+  debug: false
+  run_dir: $OUT_DIR
+  run_name: fairchem_bzy_finetune
 EOF
 
 # Run finetune (official CLI)
