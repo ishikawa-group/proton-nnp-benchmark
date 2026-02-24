@@ -55,19 +55,20 @@ mkdir -p "$OUT_DIR"
 ln -sfn "$OUT_DIR" "$LOCAL_RESULTS_DIR/latest"
 
 # ORB finetune via Python API
-conda run -p "$CONDA_ENV_PREFIX" python - <<PYEOF 2>&1 | tee "$OUT_DIR/training.log"
+conda run -p "$CONDA_ENV_PREFIX" python -u - <<PYEOF 2>&1 | tee "$OUT_DIR/training.log"
 import torch
 from ase.io import read
 from orb_models.forcefield import pretrained
-from orb_models.forcefield.calculator import ORBCalculator
 from orb_models.finetune import finetune
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-print(f"Device: {device}")
+print(f"Device: {device}", flush=True)
 
 train_data = read("$TRAIN_FILE", index=":")
 test_data  = read("$TEST_FILE",  index=":")
-print(f"Train: {len(train_data)}  Test: {len(test_data)}")
+print(f"Train: {len(train_data)}  Test: {len(test_data)}", flush=True)
+if len(train_data) == 0 or len(test_data) == 0:
+  raise RuntimeError("Empty dataset detected: train.xyz or test.xyz has 0 frames")
 
 model = pretrained.orb_v2(device=device)
 
@@ -84,7 +85,7 @@ finetune(
     device=device,
 )
 
-print("ORB finetune complete.")
+print("ORB finetune complete.", flush=True)
 PYEOF
 
 echo "Finetune output: $OUT_DIR"
