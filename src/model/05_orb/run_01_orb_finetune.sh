@@ -60,8 +60,8 @@ echo "[INFO] ORB finetune job started: $(date '+%F %T')"
 echo "[INFO] WORK_DIR=$WORK_DIR"
 echo "[INFO] OUT_DIR=$OUT_DIR"
 
-# ORB finetune via Python API
-conda run -p "$CONDA_ENV_PREFIX" python -u - <<PYEOF
+PY_SCRIPT="$OUT_DIR/run_orb_finetune.py"
+cat > "$PY_SCRIPT" <<PYEOF
 import torch
 from ase.io import read
 from orb_models.forcefield import pretrained
@@ -93,6 +93,16 @@ finetune(
 
 print("ORB finetune complete.", flush=True)
 PYEOF
+
+# ORB finetune via Python API (official orb_models.finetune)
+conda run --no-capture-output -p "$CONDA_ENV_PREFIX" python -u "$PY_SCRIPT"
+
+CKPT_COUNT=$(find "$OUT_DIR" -type f \( -name "*.pt" -o -name "*.pth" -o -name "*.ckpt" \) | wc -l | tr -d ' ')
+if [ "$CKPT_COUNT" -eq 0 ]; then
+  echo "[ERROR] Finetune finished but no checkpoint file (*.pt/*.pth/*.ckpt) found in $OUT_DIR"
+  exit 1
+fi
+echo "[INFO] Found $CKPT_COUNT checkpoint file(s) in $OUT_DIR"
 
 echo "[INFO] ORB finetune job finished: $(date '+%F %T')"
 echo "Finetune output: $OUT_DIR"
