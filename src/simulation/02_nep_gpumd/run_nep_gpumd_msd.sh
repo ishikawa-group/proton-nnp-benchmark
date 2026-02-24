@@ -14,7 +14,7 @@ PROJECT_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src"
 ROOT="$PROJECT_ROOT/model/02_nep/GPUMD"
 BIN="$ROOT/src/gpumd"
 NEP_POTENTIAL="$PROJECT_ROOT/model/02_nep/results/latest/nep.txt"
-MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model.xyz"
+MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model_2x2x2.xyz"
 
 RESULTS_DIR="$PROJECT_ROOT/simulation/02_nep_gpumd/results/md"
 mkdir -p "$RESULTS_DIR"
@@ -41,7 +41,7 @@ TEMP=${TEMPERATURES[$TASK_INDEX]}
 
 cd "$RESULTS_DIR"
 
-# Use one shared optimized structure for all temperature-array tasks in this RUN_TAG
+# Use one shared optimized structure for all temperature-array tasks
 OPT_DIR="shared_opt"
 (
     flock -x 200
@@ -66,11 +66,11 @@ EOF_IN
 echo "Running MSD production at ${TEMP}K..."
 echo "Model : $MODEL_XYZ"
 echo "NEP   : $NEP_POTENTIAL"
-echo "Dir   : results/md/T${TEMP}K/msd"
-mkdir -p T${TEMP}K/msd
-cd T${TEMP}K/msd
+echo "Dir   : results/md/T${TEMP}K"
+mkdir -p T${TEMP}K
+cd T${TEMP}K
 
-cp "../../${OPT_DIR}/model.xyz" model.xyz
+cp "../${OPT_DIR}/model.xyz" model.xyz
 cp "$NEP_POTENTIAL" nep.txt
 
 cat > run.in <<EOF_IN
@@ -82,10 +82,10 @@ ensemble nvt_nhc ${TEMP} ${TEMP} 100
 
 # MSD: H atoms are group 4 in this model (Ba=0, Zr=1, Y=2, O=3, H=4)
 compute_msd 20 10000 group 0 4
-dump_thermo 1000
-dump_position 100
-dump_exyz 10000
-run 4000000
+dump_thermo 500
+dump_position 500
+dump_exyz 20000
+run 500000
 EOF_IN
 
 "$BIN" > gpumd_msd.log 2>&1
