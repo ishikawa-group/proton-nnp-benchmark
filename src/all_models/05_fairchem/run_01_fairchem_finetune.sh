@@ -32,7 +32,33 @@ source "$TMP_VENV/bin/activate"
 trap 'deactivate >/dev/null 2>&1 || true; rm -rf "$TMP_BASE"' EXIT
 
 pip install --no-cache-dir --upgrade pip
+pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cu128 torch
 pip install --no-cache-dir "fairchem-core" "ase"
+
+# fairchem-core imports torch_scatter at runtime but does not always install it.
+# Install a matching wheel from PyG index based on installed torch/cuda.
+TORCH_BASE_VERSION=$(python - <<'PY'
+import torch
+print(torch.__version__.split('+')[0])
+PY
+)
+TORCH_CUDA_TAG=$(python - <<'PY'
+import torch
+cuda = torch.version.cuda
+if not cuda:
+    raise SystemExit("Error: installed torch has no CUDA support. Expected CUDA torch wheel.")
+print(f"cu{cuda.replace('.', '')}")
+PY
+)
+
+PYG_WHL_INDEX="https://data.pyg.org/whl/torch-${TORCH_BASE_VERSION}+${TORCH_CUDA_TAG}.html"
+pip install --no-cache-dir torch-scatter -f "$PYG_WHL_INDEX"
+
+python - <<'PY'
+import torch
+import torch_scatter
+print("torch:", torch.__version__, "cuda:", torch.version.cuda, "torch_scatter: ok")
+PY
 
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
 OUT_DIR="$LOCAL_RESULTS_DIR/$TIMESTAMP"
