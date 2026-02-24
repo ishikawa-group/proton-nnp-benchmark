@@ -84,14 +84,28 @@ def load_model(model_key: str, model_name: str | None, checkpoint: str | None, d
         from fairchem.core import pretrained_mlip
         from torch_sim.models.fairchem import FairChemModel
         name = model_name or "eSEN-30M-OAM"
-        predictor = pretrained_mlip.get_predict_unit(name, device=device)
+        target = checkpoint or name
+        try:
+            predictor = pretrained_mlip.get_predict_unit(target, device=device)
+        except Exception:
+            if checkpoint:
+                print(f"[WARN] failed to load fairchem checkpoint: {checkpoint}")
+                print(f"[WARN] falling back to pretrained model: {name}")
+            predictor = pretrained_mlip.get_predict_unit(name, device=device)
         return FairChemModel(model=predictor, device=device)
 
     elif model_key == "sevennet":
         from sevenn.sevennet_calculator import SevenNetCalculator
         from torch_sim.models.sevennet import SevenNetModel
         name = model_name or "7net-0"
-        calc = SevenNetCalculator(name, device=device)
+        target = checkpoint or name
+        try:
+            calc = SevenNetCalculator(target, device=device)
+        except Exception:
+            if checkpoint:
+                print(f"[WARN] failed to load sevennet checkpoint: {checkpoint}")
+                print(f"[WARN] falling back to pretrained model: {name}")
+            calc = SevenNetCalculator(name, device=device)
         return SevenNetModel(model=calc.model, device=device)
 
     else:
@@ -111,12 +125,26 @@ def load_ase_calculator(model_key: str, model_name: str | None, checkpoint: str 
     if model_key == "fairchem":
         from fairchem.core import pretrained_mlip
         name = model_name or "eSEN-30M-OAM"
-        return pretrained_mlip.get_predict_unit(name, device=device)
+        target = checkpoint or name
+        try:
+            return pretrained_mlip.get_predict_unit(target, device=device)
+        except Exception:
+            if checkpoint:
+                print(f"[WARN] failed to load fairchem checkpoint for pre-opt: {checkpoint}")
+                print(f"[WARN] falling back to pretrained model: {name}")
+            return pretrained_mlip.get_predict_unit(name, device=device)
 
     if model_key == "sevennet":
         from sevenn.sevennet_calculator import SevenNetCalculator
         name = model_name or "7net-0"
-        return SevenNetCalculator(name, device=device)
+        target = checkpoint or name
+        try:
+            return SevenNetCalculator(target, device=device)
+        except Exception:
+            if checkpoint:
+                print(f"[WARN] failed to load sevennet checkpoint for pre-opt: {checkpoint}")
+                print(f"[WARN] falling back to pretrained model: {name}")
+            return SevenNetCalculator(name, device=device)
 
     raise ValueError(f"Unknown model key: {model_key}")
 

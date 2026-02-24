@@ -22,9 +22,28 @@ LOCK_DIR="$CONDA_ROOT/locks/ts312.lock"
 
 TASK_INDEX=$((SGE_TASK_ID - 1))
 TEMP="${TEMPERATURES[$TASK_INDEX]}"
+CHECKPOINT_ARG=""
+
+ROOT="${PROJECT_ROOT%/src}"
+SEVENNET_CANDIDATES=(
+    "$PROJECT_ROOT/model/04_sevennet/results/latest/run/checkpoint_best.pth"
+    "$ROOT/result/sevennet/finetune/latest/run/checkpoint_best.pth"
+)
+for candidate in "${SEVENNET_CANDIDATES[@]}"; do
+    if [ -f "$candidate" ]; then
+        CHECKPOINT_ARG="--checkpoint $candidate"
+        SN_CKPT="$candidate"
+        break
+    fi
+done
 
 echo "================================================"
 echo "Task ${SGE_TASK_ID}: model=sevennet  temp=${TEMP}K"
+if [ -n "$CHECKPOINT_ARG" ]; then
+    echo "Checkpoint: $SN_CKPT"
+else
+    echo "Checkpoint: pretrained"
+fi
 echo "================================================"
 
 cd "$WORK_DIR"
@@ -46,6 +65,7 @@ if [ -n "$MISSING_MODULES" ]; then
 fi
 rmdir "$LOCK_DIR" 2>/dev/null || true
 trap - EXIT
+# shellcheck disable=SC2086
 conda run -p "$CONDA_ENV_PREFIX" python run_torch_sim_msd.py \
     --model sevennet \
     --temp "$TEMP" \
@@ -54,6 +74,7 @@ conda run -p "$CONDA_ENV_PREFIX" python run_torch_sim_msd.py \
     --traj-format extxyz \
     --traj-freq 200 \
     --thermo-freq 50 \
-    --model-xyz "$MODEL_XYZ"
+    --model-xyz "$MODEL_XYZ" \
+    $CHECKPOINT_ARG
 
 echo "Task ${SGE_TASK_ID} done: sevennet at ${TEMP}K"

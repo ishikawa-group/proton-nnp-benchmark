@@ -43,9 +43,6 @@ python run_torch_sim_msd.py --model mace --temp 700 --preopt-steps 0
 # (Default) output extxyz trajectory only
 python run_torch_sim_msd.py --model mace --temp 700
 
-# Production — 3 models × 4 temperatures (SGE array job)
-qsub -g tga-takuetsu run_torch_sim_msd.sh
-
 # Production — split by model
 qsub -g tga-takuetsu run_mace_msd.sh
 qsub -g tga-takuetsu run_fairchem_msd.sh
@@ -56,7 +53,9 @@ Notes:
 
 - Run scripts auto-create a shared local conda prefix and install missing dependencies on first run.
 - `run_mace_msd.sh` first tries `model/03_mace/results/latest/*.model` as finetuned checkpoint.
-- If no checkpoint is found, it falls back to the MACE foundation model.
+- `run_fairchem_msd.sh` first tries checkpoint files under `model/05_fairchem/results/latest`.
+- `run_sevennet_msd.sh` first tries `model/04_sevennet/results/latest/run/checkpoint_best.pth`.
+- If no checkpoint is found (or checkpoint load fails), it falls back to the package pretrained model.
 - MD now performs a FIRE pre-optimization by default before dynamics.
 - Default pre-optimization threshold is `--preopt-fmax 0.01` eV/Å.
 - Qsub scripts use `--traj-freq 200` and `--thermo-freq 50`.

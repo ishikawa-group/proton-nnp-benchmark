@@ -22,9 +22,21 @@ LOCK_DIR="$CONDA_ROOT/locks/ts312.lock"
 
 TASK_INDEX=$((SGE_TASK_ID - 1))
 TEMP="${TEMPERATURES[$TASK_INDEX]}"
+CHECKPOINT_ARG=""
+
+FAIRCHEM_LATEST_DIR="$PROJECT_ROOT/model/05_fairchem/results/latest"
+FC_CKPT=$(find "$FAIRCHEM_LATEST_DIR" -maxdepth 4 -type f \( -name "*best*.pt" -o -name "*best*.pth" -o -name "checkpoint*.pt" -o -name "checkpoint*.pth" -o -name "*.pt" -o -name "*.pth" \) 2>/dev/null | head -1)
+if [ -n "$FC_CKPT" ]; then
+    CHECKPOINT_ARG="--checkpoint $FC_CKPT"
+fi
 
 echo "================================================"
 echo "Task ${SGE_TASK_ID}: model=fairchem  temp=${TEMP}K"
+if [ -n "$CHECKPOINT_ARG" ]; then
+    echo "Checkpoint: $FC_CKPT"
+else
+    echo "Checkpoint: pretrained"
+fi
 echo "================================================"
 
 cd "$WORK_DIR"
@@ -46,6 +58,7 @@ if [ -n "$MISSING_MODULES" ]; then
 fi
 rmdir "$LOCK_DIR" 2>/dev/null || true
 trap - EXIT
+# shellcheck disable=SC2086
 conda run -p "$CONDA_ENV_PREFIX" python run_torch_sim_msd.py \
     --model fairchem \
     --temp "$TEMP" \
@@ -54,6 +67,7 @@ conda run -p "$CONDA_ENV_PREFIX" python run_torch_sim_msd.py \
     --traj-format extxyz \
     --traj-freq 200 \
     --thermo-freq 50 \
-    --model-xyz "$MODEL_XYZ"
+    --model-xyz "$MODEL_XYZ" \
+    $CHECKPOINT_ARG
 
 echo "Task ${SGE_TASK_ID} done: fairchem at ${TEMP}K"
