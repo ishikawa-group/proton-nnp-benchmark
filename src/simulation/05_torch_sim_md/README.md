@@ -1,19 +1,15 @@
-# 05_torch_sim_md — Universal MLIP Benchmark via TorchSim
+# 05_torch_sim_md — TorchSim MD (MACE / FairChem / SevenNet)
 
 Use [TorchSim](https://github.com/TorchSim/torch-sim) to run NVT-MD and compute
-proton MSD for multiple MLIP models under a unified Python API.
+proton MSD for three torch models used in this benchmark.
 
 ## Supported models
 
-| Key         | Package           | Notes                      |
-| ----------- | ----------------- | -------------------------- |
-| `mace`      | `mace-torch`      | MACE-MP-0 foundation model |
-| `fairchem`  | `fairchem-core`   | eSEN / UMA                 |
-| `sevennet`  | `sevenn`          | SevenNet-0                 |
-| `orb`       | `orb-models`      | ORB v2                     |
-| `mattersim` | `mattersim`       | MatterSim-v1-1M            |
-| `graph-pes` | `graph-pes`       | graph-PES                  |
-| `metatomic` | `metatomic-torch` | metatomic                  |
+| Key        | Package         | Notes                      |
+| ---------- | --------------- | -------------------------- |
+| `mace`     | `mace-torch`    | MACE-MP-0 foundation model |
+| `fairchem` | `fairchem-core` | eSEN / UMA                 |
+| `sevennet` | `sevenn`        | SevenNet-0                 |
 
 ## Output layout
 
@@ -26,7 +22,6 @@ results/
     T1150K/
   fairchem/
     T700K/ ...
-  ...
 ```
 
 ## Quick start
@@ -38,15 +33,24 @@ pip install torch-sim-atomistic mace-torch
 # Single run (test)
 python run_torch_sim_msd.py --model mace --temp 700 --steps 1000
 
-# Production — all models × 4 temperatures (SGE array job)
+# Production — 3 models × 4 temperatures (SGE array job)
 qsub -g tga-takuetsu run_torch_sim_msd.sh
+
+# Production — split by model
+qsub -g tga-takuetsu run_mace_msd.sh
+qsub -g tga-takuetsu run_fairchem_msd.sh
+qsub -g tga-takuetsu run_sevennet_msd.sh
+
+Notes:
+- `run_mace_msd.sh` first tries `model/03_mace/results/latest/*.model` as finetuned checkpoint.
+- If no checkpoint is found, it falls back to the MACE foundation model.
 ```
 
 ## Key environment variables
 
-| Variable    | Default                                | Description                |
-| ----------- | -------------------------------------- | -------------------------- |
-| `MODEL`     | (required)                             | Model key from table above |
-| `TEMP`      | (required)                             | Temperature in K           |
-| `N_STEPS`   | `4000000`                              | MD steps (0.5 fs → 2 ns)   |
-| `MODEL_XYZ` | `../../data/mlmd_structures/model.xyz` | Input structure            |
+| Variable    | Default                                | Description                    |
+| ----------- | -------------------------------------- | ------------------------------ |
+| `MODEL`     | (required)                             | One of: mace/fairchem/sevennet |
+| `TEMP`      | (required)                             | Temperature in K               |
+| `N_STEPS`   | `4000000`                              | MD steps (0.5 fs → 2 ns)       |
+| `MODEL_XYZ` | `../../data/mlmd_structures/model.xyz` | Input structure                |
