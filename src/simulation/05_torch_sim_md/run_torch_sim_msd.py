@@ -7,15 +7,12 @@ Usage
 -----
 python run_torch_sim_msd.py --model mace --temp 700
 python run_torch_sim_msd.py --model sevennet --temp 1000 --steps 4000000
-python run_torch_sim_msd.py --model fairchem --temp 850 --model-name esen-md-direct-all-omol
-python run_torch_sim_msd.py --model orb --temp 850 --model-name orb_v3_conservative_inf_omat
 python run_torch_sim_msd.py --model mace --temp 700 --checkpoint /path/to/model.model
 
-Supported --model keys: mace, fairchem, sevennet, orb
+Supported --model keys: mace, sevennet
 """
 
 import argparse
-import os
 import time
 from pathlib import Path
 
@@ -25,46 +22,6 @@ from ase.io import read, write
 from ase.optimize import FIRE
 
 
-FAIRCHEM_MODEL_ALIASES = {
-    "eSEN-30M-OAM": "esen-md-direct-all-omol",
-    "esen-30m-oam": "esen-md-direct-all-omol",
-}
-
-ORB_MODEL_ALIASES = {
-    "orb": "orb_v3_conservative_inf_omat",
-    "orb_v3": "orb_v3_conservative_inf_omat",
-    "orb-v3": "orb_v3_conservative_inf_omat",
-}
-
-
-def resolve_fairchem_model_name(model_name: str | None) -> str:
-    name = model_name or "esen-md-direct-all-omol"
-    mapped = FAIRCHEM_MODEL_ALIASES.get(name, name)
-    if mapped != name:
-        print(f"[WARN] remap fairchem model '{name}' -> '{mapped}'")
-    return mapped
-
-
-def resolve_orb_model_name(model_name: str | None) -> str:
-    name = model_name or "orb_v3_conservative_inf_omat"
-    mapped = ORB_MODEL_ALIASES.get(name, name)
-    if mapped != name:
-        print(f"[WARN] remap orb model '{name}' -> '{mapped}'")
-    return mapped
-
-
-def load_orb_pretrained(model_name: str | None, device: torch.device):
-    from orb_models.forcefield import pretrained
-
-    name = resolve_orb_model_name(model_name)
-    if not hasattr(pretrained, name):
-        available = sorted(k for k in dir(pretrained) if k.startswith("orb_"))
-        raise KeyError(
-            f"Invalid ORB model_name '{name}'. Available pretrained ORB models: {available}"
-        )
-    return getattr(pretrained, name)(device=device, precision="float32-high")
-
-
 # ---------------------------------------------------------------------------
 # Argument parsing
 # ---------------------------------------------------------------------------
@@ -72,7 +29,7 @@ def load_orb_pretrained(model_name: str | None, device: torch.device):
 def parse_args():
     p = argparse.ArgumentParser()
     p.add_argument("--model", required=True,
-                   choices=["mace", "fairchem", "sevennet", "orb"],
+                   choices=["mace", "sevennet"],
                    help="MLIP model key")
     p.add_argument("--temp", type=float, required=True,
                    help="Temperature in K")
@@ -81,7 +38,7 @@ def parse_args():
     p.add_argument("--timestep", type=float, default=0.5e-3,  # ps
                    help="Timestep in ps (default: 0.5 fs)")
     p.add_argument("--model-name", default=None,
-                   help="Optional sub-model name (e.g. esen-md-direct-all-omol for fairchem, orb_v3_conservative_inf_omat for orb)")
+                   help="Optional sub-model name")
     p.add_argument("--checkpoint", default=None,
                    help="Optional finetuned checkpoint path. For mace, this is preferred over foundation model.")
     p.add_argument("--model-xyz",
@@ -121,25 +78,6 @@ def load_model(model_key: str, model_name: str | None, checkpoint: str | None, d
             raw = mace_mp(model=name, return_raw_model=True)
         return MaceModel(model=raw, device=device)
 
-    elif model_key == "fairchem":
-        from fairchem.core import pretrained_mlip
-        from torch_sim.models.fairchem import FairChemModel
-        name = resolve_fairchem_model_name(model_name)
-        target = checkpoint or name
-        try:
-            predictor = pretrained_mlip.get_predict_unit(target, device=device)
-        except Exception as exc:
-            if checkpoint:
-                print(f"[WARN] failed to load fairchem checkpoint: {checkpoint}")
-                print(f"[WARN] falling back to pretrained model: {name}")
-                predictor = pretrained_mlip.get_predict_unit(name, device=device)
-            else:
-                ckpts = tuple(pretrained_mlip._MODEL_CKPTS.checkpoints.keys())
-                raise KeyError(
-                    f"Invalid fairchem model_name '{name}'. Available models: {ckpts}"
-                ) from exc
-        return FairChemModel(model=predictor, device=device)
-
     elif model_key == "sevennet":
         from sevenn.sevennet_calculator import SevenNetCalculator
         from torch_sim.models.sevennet import SevenNetModel
@@ -153,14 +91,6 @@ def load_model(model_key: str, model_name: str | None, checkpoint: str | None, d
                 print(f"[WARN] falling back to pretrained model: {name}")
             calc = SevenNetCalculator(name, device=device)
         return SevenNetModel(model=calc.model, device=device)
-
-    elif model_key == "orb":
-        from torch_sim.models.orb import OrbModel
-
-        if checkpoint:
-            return OrbModel(model=checkpoint, device=device)
-        orb_ff = load_orb_pretrained(model_name, device)
-        return OrbModel(model=orb_ff, device=device)
 
     else:
         raise ValueError(f"Unknown model key: {model_key}")
@@ -176,22 +106,6 @@ def load_ase_calculator(model_key: str, model_name: str | None, checkpoint: str 
         name = model_name or "medium"
         return mace_mp(model=name, device=device.type)
 
-    if model_key == "fairchem":
-        from fairchem.core import pretrained_mlip
-        name = resolve_fairchem_model_name(model_name)
-        target = checkpoint or name
-        try:
-            return pretrained_mlip.get_predict_unit(target, device=device)
-        except Exception as exc:
-            if checkpoint:
-                print(f"[WARN] failed to load fairchem checkpoint for pre-opt: {checkpoint}")
-                print(f"[WARN] falling back to pretrained model: {name}")
-                return pretrained_mlip.get_predict_unit(name, device=device)
-            ckpts = tuple(pretrained_mlip._MODEL_CKPTS.checkpoints.keys())
-            raise KeyError(
-                f"Invalid fairchem model_name '{name}'. Available models: {ckpts}"
-            ) from exc
-
     if model_key == "sevennet":
         from sevenn.sevennet_calculator import SevenNetCalculator
         name = model_name or "7net-0"
@@ -203,15 +117,6 @@ def load_ase_calculator(model_key: str, model_name: str | None, checkpoint: str 
                 print(f"[WARN] failed to load sevennet checkpoint for pre-opt: {checkpoint}")
                 print(f"[WARN] falling back to pretrained model: {name}")
             return SevenNetCalculator(name, device=device)
-
-    if model_key == "orb":
-        from orb_models.forcefield.calculator import ORBCalculator
-
-        if checkpoint:
-            orb_model = torch.load(checkpoint, map_location=device)
-        else:
-            orb_model = load_orb_pretrained(model_name, device)
-        return ORBCalculator(model=orb_model, device=device)
 
     raise ValueError(f"Unknown model key: {model_key}")
 
