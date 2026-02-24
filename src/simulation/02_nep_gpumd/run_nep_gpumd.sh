@@ -10,7 +10,7 @@ set -euo pipefail
 module purge
 module load cuda/12.8.0 gcc/14.2.0
 
-ROOT="/gs/fs/tga-ishikawalab/yang/interface-diffusion-nnp/GPUMD"
+ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/model/02_nep/GPUMD"
 BIN="$ROOT/src/gpumd"
 WORK_DIR="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/simulation/02_nep_gpumd"
 PROJECT_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src"

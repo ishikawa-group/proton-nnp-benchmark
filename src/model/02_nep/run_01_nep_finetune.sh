@@ -8,7 +8,7 @@ module purge
 module load cuda/12.8.0 gcc/14.2.0
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
-GPUMD_ROOT="/gs/fs/tga-ishikawalab/yang/interface-diffusion-nnp/GPUMD"
+GPUMD_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/model/02_nep/GPUMD"
 GPUMD_ARCH="${GPUMD_ARCH:-sm_90}"
 NEP_BIN="$GPUMD_ROOT/src/nep"
 WORK_DIR="$ROOT/src/model/02_nep"

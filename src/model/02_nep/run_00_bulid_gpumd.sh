@@ -18,7 +18,7 @@ set -euo pipefail
 cd "$ROOT/src"
 
 make clean
-make -j1 NVCCFLAGS="-std=c++14 -O3 -arch=${GPUMD_ARCH} -Wno-deprecated-gpu-targets"
+make -j1 CUDA_ARCH="-arch=${GPUMD_ARCH}"
 
 echo "[DONE] Binaries:"
 ls -l "$ROOT/src/gpumd" "$ROOT/src/nep" || true
