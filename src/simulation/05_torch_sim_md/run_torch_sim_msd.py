@@ -8,8 +8,9 @@ Usage
 python run_torch_sim_msd.py --model mace --temp 700
 python run_torch_sim_msd.py --model sevennet --temp 1000 --steps 4000000
 python run_torch_sim_msd.py --model fairchem --temp 850 --model-name eSEN-30M-OAM
+python run_torch_sim_msd.py --model mace --temp 700 --checkpoint /path/to/model.model
 
-Supported --model keys: mace, fairchem, sevennet, orb, mattersim, graph-pes, metatomic
+Supported --model keys: mace, fairchem, sevennet
 """
 
 import argparse
@@ -19,7 +20,8 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from ase.io import read
+from ase.io import read, write
+from ase.optimize import FIRE
 
 
 # ---------------------------------------------------------------------------
@@ -29,8 +31,7 @@ from ase.io import read
 def parse_args():
     p = argparse.ArgumentParser()
     p.add_argument("--model", required=True,
-                   choices=["mace", "fairchem", "sevennet", "orb",
-                            "mattersim", "graph-pes", "metatomic"],
+                   choices=["mace", "fairchem", "sevennet"],
                    help="MLIP model key")
     p.add_argument("--temp", type=float, required=True,
                    help="Temperature in K")
@@ -40,6 +41,8 @@ def parse_args():
                    help="Timestep in ps (default: 0.5 fs)")
     p.add_argument("--model-name", default=None,
                    help="Optional sub-model name (e.g. eSEN-30M-OAM for fairchem)")
+    p.add_argument("--checkpoint", default=None,
+                   help="Optional finetuned checkpoint path. For mace, this is preferred over foundation model.")
     p.add_argument("--model-xyz",
                    default=str(Path(__file__).parent.parent.parent /
                                "data/mlmd_structures/model.xyz"),
@@ -50,6 +53,13 @@ def parse_args():
                    help="Save trajectory every N steps")
     p.add_argument("--thermo-freq", type=int, default=100,
                    help="Print thermo every N steps")
+    p.add_argument("--traj-format", default="extxyz",
+                   choices=["h5md", "extxyz", "both"],
+                   help="Trajectory output format (default: extxyz)")
+    p.add_argument("--preopt-steps", type=int, default=200,
+                   help="FIRE optimization steps before MD (default: 200, 0 disables)")
+    p.add_argument("--preopt-fmax", type=float, default=0.01,
+                   help="FIRE force convergence threshold in eV/Å (default: 0.01)")
     return p.parse_args()
 
 
@@ -57,61 +67,86 @@ def parse_args():
 # Model loaders
 # ---------------------------------------------------------------------------
 
-def load_model(model_key: str, model_name: str | None, device: torch.device):
+def load_model(model_key: str, model_name: str | None, checkpoint: str | None, device: torch.device):
     """Return a TorchSim-compatible model wrapper."""
 
     if model_key == "mace":
         from mace.calculators.foundations_models import mace_mp
         from torch_sim.models.mace import MaceModel
-        name = model_name or "medium"
-        raw = mace_mp(model=name, return_raw_model=True)
+        if checkpoint:
+            raw = mace_mp(model=checkpoint, return_raw_model=True)
+        else:
+            name = model_name or "medium"
+            raw = mace_mp(model=name, return_raw_model=True)
         return MaceModel(model=raw, device=device)
 
     elif model_key == "fairchem":
         from fairchem.core import pretrained_mlip
         from torch_sim.models.fairchem import FairChemModel
         name = model_name or "eSEN-30M-OAM"
-        predictor = pretrained_mlip.get_predict_unit(name, device=device)
+        target = checkpoint or name
+        try:
+            predictor = pretrained_mlip.get_predict_unit(target, device=device)
+        except Exception:
+            if checkpoint:
+                print(f"[WARN] failed to load fairchem checkpoint: {checkpoint}")
+                print(f"[WARN] falling back to pretrained model: {name}")
+            predictor = pretrained_mlip.get_predict_unit(name, device=device)
         return FairChemModel(model=predictor, device=device)
 
     elif model_key == "sevennet":
         from sevenn.sevennet_calculator import SevenNetCalculator
         from torch_sim.models.sevennet import SevenNetModel
         name = model_name or "7net-0"
-        calc = SevenNetCalculator(name, device=device)
+        target = checkpoint or name
+        try:
+            calc = SevenNetCalculator(target, device=device)
+        except Exception:
+            if checkpoint:
+                print(f"[WARN] failed to load sevennet checkpoint: {checkpoint}")
+                print(f"[WARN] falling back to pretrained model: {name}")
+            calc = SevenNetCalculator(name, device=device)
         return SevenNetModel(model=calc.model, device=device)
-
-    elif model_key == "orb":
-        from orb_models.forcefield import pretrained
-        from torch_sim.models.orb import OrbModel
-        name = model_name or "orb-v2"
-        orb = pretrained.orb_v2(device=device)
-        return OrbModel(model=orb, device=device)
-
-    elif model_key == "mattersim":
-        from mattersim.forcefield import MatterSimCalculator
-        from torch_sim.models.mattersim import MatterSimModel
-        name = model_name or "MatterSim-v1-1M"
-        calc = MatterSimCalculator(load_path=name, device=device)
-        return MatterSimModel(model=calc.model, device=device)
-
-    elif model_key == "graph-pes":
-        from graph_pes.models import load_model as gpes_load
-        from torch_sim.models.graph_pes import GraphPesModel
-        name = model_name or "mace-mp"
-        raw = gpes_load(name)
-        return GraphPesModel(model=raw, device=device)
-
-    elif model_key == "metatomic":
-        import metatensor.torch  # noqa: F401
-        from torch_sim.models.metatomic import MetatomicModel
-        import torch
-        name = model_name or "mace-mp-0-medium"
-        raw = torch.jit.load(name)
-        return MetatomicModel(model=raw, device=device)
 
     else:
         raise ValueError(f"Unknown model key: {model_key}")
+
+
+def load_ase_calculator(model_key: str, model_name: str | None, checkpoint: str | None, device: torch.device):
+    """Return ASE calculator for pre-MD geometry optimization."""
+
+    if model_key == "mace":
+        from mace.calculators.foundations_models import mace_mp
+        if checkpoint:
+            return mace_mp(model=checkpoint, device=device.type)
+        name = model_name or "medium"
+        return mace_mp(model=name, device=device.type)
+
+    if model_key == "fairchem":
+        from fairchem.core import pretrained_mlip
+        name = model_name or "eSEN-30M-OAM"
+        target = checkpoint or name
+        try:
+            return pretrained_mlip.get_predict_unit(target, device=device)
+        except Exception:
+            if checkpoint:
+                print(f"[WARN] failed to load fairchem checkpoint for pre-opt: {checkpoint}")
+                print(f"[WARN] falling back to pretrained model: {name}")
+            return pretrained_mlip.get_predict_unit(name, device=device)
+
+    if model_key == "sevennet":
+        from sevenn.sevennet_calculator import SevenNetCalculator
+        name = model_name or "7net-0"
+        target = checkpoint or name
+        try:
+            return SevenNetCalculator(target, device=device)
+        except Exception:
+            if checkpoint:
+                print(f"[WARN] failed to load sevennet checkpoint for pre-opt: {checkpoint}")
+                print(f"[WARN] falling back to pretrained model: {name}")
+            return SevenNetCalculator(name, device=device)
+
+    raise ValueError(f"Unknown model key: {model_key}")
 
 
 # ---------------------------------------------------------------------------
@@ -153,6 +188,8 @@ def main():
     print(f"[INFO] device  : {device}")
     print(f"[INFO] model   : {args.model}" +
           (f" ({args.model_name})" if args.model_name else ""))
+    if args.checkpoint:
+        print(f"[INFO] ckpt    : {args.checkpoint}")
     print(f"[INFO] temp    : {args.temp} K")
     print(f"[INFO] steps   : {args.steps}")
     print(f"[INFO] xyz     : {args.model_xyz}")
@@ -162,9 +199,12 @@ def main():
         Path(__file__).parent / f"results/{args.model}/T{int(args.temp)}K"
     )
     Path(out_dir).mkdir(parents=True, exist_ok=True)
+    keep_h5md = args.traj_format in ("h5md", "both")
+    write_extxyz = args.traj_format in ("extxyz", "both")
     traj_file = str(Path(out_dir) / "trajectory.h5md")
     msd_file  = str(Path(out_dir) / "msd.out")
-    log_file  = str(Path(out_dir) / "md.log")
+    opt_log_file = str(Path(out_dir) / "opt.log")
+    opt_file  = str(Path(out_dir) / "optimized.xyz")
     print(f"[INFO] out_dir : {out_dir}")
 
     # Load structure
@@ -176,8 +216,23 @@ def main():
     # Load model
     print(f"[INFO] loading model...")
     t0 = time.time()
-    model = load_model(args.model, args.model_name, device)
+    model = load_model(args.model, args.model_name, args.checkpoint, device)
     print(f"[INFO] model loaded in {time.time()-t0:.1f}s")
+
+    # Pre-MD optimization
+    if args.preopt_steps > 0:
+        print(f"[INFO] pre-opt : FIRE steps={args.preopt_steps}, fmax={args.preopt_fmax} eV/Å")
+        t_opt = time.time()
+        calc = load_ase_calculator(args.model, args.model_name, args.checkpoint, device)
+        atoms.calc = calc
+        opt = FIRE(atoms, logfile=opt_log_file)
+        opt.run(fmax=args.preopt_fmax, steps=args.preopt_steps)
+        write(opt_file, atoms, format="extxyz")
+        print(f"[INFO] pre-opt finished in {time.time()-t_opt:.1f}s")
+        print(f"[INFO] optimization log saved to {opt_log_file}")
+        print(f"[INFO] optimized structure saved to {opt_file}")
+    else:
+        print("[INFO] pre-opt : skipped (--preopt-steps 0)")
 
     # Run NVT MD
     print("[INFO] starting MD...")
@@ -207,6 +262,17 @@ def main():
             all_positions.append(traj.get_array("position")[i])
 
     positions = np.array(all_positions)   # (n_frames, n_atoms, 3)
+
+    if write_extxyz:
+        extxyz_file = str(Path(out_dir) / "trajectory.extxyz")
+        frames = []
+        for frame_pos in positions:
+            frame = atoms.copy()
+            frame.set_positions(frame_pos)
+            frames.append(frame)
+        write(extxyz_file, frames, format="extxyz")
+        print(f"[INFO] trajectory saved to {extxyz_file}")
+
     msd = compute_msd(positions, species, target="H")
     timestep_ps = args.timestep
     times = np.arange(len(msd)) * args.traj_freq * timestep_ps  # ps
@@ -216,6 +282,10 @@ def main():
                header="time_ps  msd_A2",
                fmt="%.6f")
     print(f"[INFO] MSD saved to {msd_file}")
+
+    if not keep_h5md and Path(traj_file).exists():
+        Path(traj_file).unlink()
+        print("[INFO] removed h5md trajectory (traj-format=extxyz)")
 
     # Simple diffusion coefficient estimate (Einstein relation, last 50%)
     half = len(msd) // 2

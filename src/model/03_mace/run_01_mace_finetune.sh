@@ -32,7 +32,7 @@ TEST_FILE="$DATA_DIR/test.xyz"
 VALID_FILE="$DATA_DIR/valid.xyz"
 FOUNDATION_MODEL="$WORK_DIR/mace_pretrain_model/mace-mpa-0-medium.model"
 FOUNDATION_NAME="${FOUNDATION_NAME:-medium}"
-MULTIHEADS_FINETUNING="${MULTIHEADS_FINETUNING:-false}"
+MULTIHEADS_FINETUNING="${MULTIHEADS_FINETUNING:-true}"
 E0S_FILE="$WORK_DIR/isolated/e0s.json"
 
 if [ ! -f "$TRAIN_FILE" ] || [ ! -f "$TEST_FILE" ]; then
@@ -101,9 +101,6 @@ fi
 
 echo "multiheads_finetuning=$MULTIHEADS_FINETUNING, E0s=$MACE_E0S_FILE"
 
-# Some cluster profiles export this and trigger torch warnings/behavior changes.
-unset TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD
-
 mace_run_train \
   --name="MACE_finetuned" \
   --foundation_model="$FOUNDATION_ARG" \
@@ -154,5 +151,3 @@ fi
 
 echo "Finetune output: $OUT_DIR"
 echo "Updated latest link: $RESULT_DIR/latest"
-
-conda deactivate

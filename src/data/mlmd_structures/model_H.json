@@ -4,11 +4,11 @@
   "host": "Zr",
   "doping_fraction": 0.125,
   "composition": {
-    "Zr": 56,
     "H": 8,
+    "Ba": 64,
     "Y": 8,
     "O": 192,
-    "Ba": 64
+    "Zr": 56
   },
   "n_atoms": 328,
   "add_proton": true,
