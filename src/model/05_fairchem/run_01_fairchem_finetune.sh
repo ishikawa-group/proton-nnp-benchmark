@@ -143,7 +143,6 @@ EOF
 # Run finetune (official CLI)
 conda run -p "$CONDA_ENV_PREFIX" fairchem \
   -c "$OUT_DIR/config.yaml" \
-  --mode train \
   2>&1 | tee "$OUT_DIR/training.log"
 
 rmdir "$LOCK_DIR" 2>/dev/null || true
