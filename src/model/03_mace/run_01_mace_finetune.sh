@@ -101,9 +101,6 @@ fi
 
 echo "multiheads_finetuning=$MULTIHEADS_FINETUNING, E0s=$MACE_E0S_FILE"
 
-# Some cluster profiles export this and trigger torch warnings/behavior changes.
-unset TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD
-
 mace_run_train \
   --name="MACE_finetuned" \
   --foundation_model="$FOUNDATION_ARG" \
@@ -154,5 +151,3 @@ fi
 
 echo "Finetune output: $OUT_DIR"
 echo "Updated latest link: $RESULT_DIR/latest"
-
-conda deactivate

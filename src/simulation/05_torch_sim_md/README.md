@@ -52,9 +52,7 @@ qsub -g tga-takuetsu run_sevennet_msd.sh
 Notes:
 
 - Run scripts auto-create a shared local conda prefix and install missing dependencies on first run.
-- `run_mace_msd.sh` requires a finetuned checkpoint and searches:
-  - `model/03_mace/results/latest`
-  - `result/mace/finetune/latest`
+- `run_mace_msd.sh` first tries `model/03_mace/results/latest/*.model` as finetuned checkpoint.
 - `run_fairchem_msd.sh` first tries checkpoint files under `model/05_fairchem/results/latest`.
 - `run_sevennet_msd.sh` first tries `model/04_sevennet/results/latest/run/checkpoint_best.pth`.
 - If no checkpoint is found (or checkpoint load fails), it falls back to the package pretrained model.
