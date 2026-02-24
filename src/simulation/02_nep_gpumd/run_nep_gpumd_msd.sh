@@ -17,7 +17,22 @@ PROJECT_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src"
 NEP_POTENTIAL="$PROJECT_ROOT/model/02_nep/results/latest/nep.txt"
 MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model.xyz"
 
-RUN_TAG="${RUN_TAG:-job_${JOB_ID:-$(date "+%Y%m%d_%H%M%S")}}"
+# Determine shared RUN_TAG for this job array submission (md_1, md_2, ...)
+RESULTS_DIR="$WORK_DIR/results"
+mkdir -p "$RESULTS_DIR"
+_RUN_TAG_FILE="/tmp/run_tag_${JOB_ID:-$$}"
+(
+    flock -x 200
+    if [ ! -f "$_RUN_TAG_FILE" ]; then
+        N=1
+        while [ -d "$RESULTS_DIR/md_${N}" ]; do
+            N=$((N+1))
+        done
+        echo "md_${N}" > "$_RUN_TAG_FILE"
+        mkdir -p "$RESULTS_DIR/md_${N}"
+    fi
+) 200>"$RESULTS_DIR/.run_tag.lock"
+RUN_TAG="$(cat "$_RUN_TAG_FILE")"
 
 # Check inputs
 if [ ! -f "$NEP_POTENTIAL" ]; then
@@ -39,9 +54,7 @@ if [ "$TASK_INDEX" -lt 0 ] || [ "$TASK_INDEX" -ge "${#TEMPERATURES[@]}" ]; then
 fi
 TEMP=${TEMPERATURES[$TASK_INDEX]}
 
-cd "$WORK_DIR"
-mkdir -p "$RUN_TAG"
-cd "$RUN_TAG"
+cd "$RESULTS_DIR/$RUN_TAG"
 
 # Use one shared optimized structure for all temperature-array tasks in this RUN_TAG
 OPT_DIR="shared_opt"
@@ -68,7 +81,7 @@ EOF_IN
 echo "Running MSD production at ${TEMP}K..."
 echo "Model : $MODEL_XYZ"
 echo "NEP   : $NEP_POTENTIAL"
-echo "Dir   : $RUN_TAG/T${TEMP}K/msd"
+echo "Dir   : results/$RUN_TAG/T${TEMP}K/msd"
 mkdir -p T${TEMP}K/msd
 cd T${TEMP}K/msd
 
