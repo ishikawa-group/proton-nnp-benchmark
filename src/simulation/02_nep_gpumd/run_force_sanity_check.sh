@@ -13,8 +13,7 @@ PROJECT_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src"
 ROOT="$PROJECT_ROOT/model/02_nep/GPUMD"
 BIN="$ROOT/src/gpumd"
 NEP_POTENTIAL="${NEP_POTENTIAL:-$PROJECT_ROOT/model/02_nep/results/latest/nep.txt}"
-MODEL_XYZ="${MODEL_XYZ:-$PROJECT_ROOT/data/mlmd_structures/model.xyz}"
-REPLICATE="${REPLICATE:-2 2 2}"
+MODEL_XYZ="${MODEL_XYZ:-$PROJECT_ROOT/data/mlmd_structures/model_2x2x2.xyz}"
 
 WORK_DIR="$PROJECT_ROOT/simulation/02_nep_gpumd/results/force_check"
 mkdir -p "$WORK_DIR"
@@ -29,20 +28,15 @@ if [ ! -f "$NEP_POTENTIAL" ]; then
     exit 1
 fi
 if [ ! -f "$MODEL_XYZ" ]; then
-    echo "ERROR: model.xyz not found: $MODEL_XYZ"
+    echo "ERROR: supercell model.xyz not found: $MODEL_XYZ"
     exit 1
 fi
 
 cp "$MODEL_XYZ" model.xyz
 cp "$NEP_POTENTIAL" nep.txt
 
-run_case() {
-    local case_name="$1"
-    local use_replicate="$2"
-
-    rm -f force.out run.in
-    cat > run.in <<EOF_IN
-${use_replicate}
+rm -f force.out run.in
+cat > run.in <<EOF_IN
 potential nep.txt
 velocity 300
 time_step 0.5
@@ -51,37 +45,33 @@ dump_force 1
 run 10
 EOF_IN
 
-    echo "Running ${case_name} ..."
-    set +e
-    "$BIN" > "${case_name}.log" 2>&1
-    rc=$?
-    set -e
+echo "Running force sanity check on prebuilt supercell..."
+set +e
+"$BIN" > force_supercell.log 2>&1
+rc=$?
+set -e
 
-    if [ $rc -ne 0 ]; then
-        echo "ERROR: ${case_name} failed with exit code $rc"
-        echo "Check: $WORK_DIR/${case_name}.log"
-        return $rc
-    fi
-    if [ ! -f force.out ]; then
-        echo "ERROR: ${case_name} did not generate force.out"
-        echo "Check: $WORK_DIR/${case_name}.log"
-        return 1
-    fi
+if [ $rc -ne 0 ]; then
+    echo "ERROR: supercell force check failed with exit code $rc"
+    echo "Check: $WORK_DIR/force_supercell.log"
+    echo "---- force_supercell.log (tail) ----"
+    tail -n 60 force_supercell.log || true
+    echo "------------------------------------"
+    exit $rc
+fi
 
-    cp force.out "force_${case_name}.out"
-    echo "Summarizing ${case_name} ..."
-    python3 "$PROJECT_ROOT/simulation/02_nep_gpumd/check_force_magnitude.py" \
-        --force "force_${case_name}.out" \
-        --model model.xyz \
-        --first-frame-only
-}
+if [ ! -f force.out ]; then
+    echo "ERROR: force.out was not generated. Check force_supercell.log"
+    exit 1
+fi
 
-echo "Case 1/2: no replicate (baseline)"
-run_case "baseline" ""
-
-echo "Case 2/2: replicate ${REPLICATE}"
-run_case "replicate" "replicate ${REPLICATE}"
+cp force.out force_supercell.out
+echo "Summarizing supercell force ..."
+python3 "$PROJECT_ROOT/simulation/02_nep_gpumd/check_force_magnitude.py" \
+    --force force_supercell.out \
+    --model model.xyz \
+    --first-frame-only
 
 echo "Done. Outputs in: $WORK_DIR"
-echo "- baseline.log / force_baseline.out"
-echo "- replicate.log / force_replicate.out"
+echo "- force_supercell.log"
+echo "- force_supercell.out"

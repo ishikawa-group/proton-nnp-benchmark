@@ -14,7 +14,7 @@ PROJECT_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src"
 ROOT="$PROJECT_ROOT/model/02_nep/GPUMD"
 BIN="$ROOT/src/gpumd"
 NEP_POTENTIAL="$PROJECT_ROOT/model/02_nep/results/latest/nep.txt"
-MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model.xyz"
+MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model_2x2x2.xyz"
 
 RESULTS_DIR="$PROJECT_ROOT/simulation/02_nep_gpumd/results/md"
 mkdir -p "$RESULTS_DIR"
@@ -45,21 +45,22 @@ cd "$RESULTS_DIR"
 OPT_DIR="shared_opt"
 (
     flock -x 200
-    if [ -f "$OPT_DIR/model.xyz" ]; then
+    if [ -f "$OPT_DIR/model.xyz" ] && [ -f "$OPT_DIR/.source_model" ] && grep -Fxq "$MODEL_XYZ" "$OPT_DIR/.source_model"; then
         echo "Task ${SGE_TASK_ID}: Reusing existing optimized structure in $OPT_DIR"
         exit 0
     fi
     echo "Task ${SGE_TASK_ID}: Performing optimization (build $OPT_DIR)..."
+    rm -rf "$OPT_DIR"
     mkdir -p "$OPT_DIR" && cd "$OPT_DIR"
     cp "$MODEL_XYZ" model.xyz
     cp "$NEP_POTENTIAL" nep.txt
     cat > run.in <<EOF_IN
-replicate 2 2 2
 potential nep.txt
 minimize fire 0.01 1000
 dump_position 1
 EOF_IN
     "$BIN" > opt.log 2>&1
+    echo "$MODEL_XYZ" > .source_model
     cd ..
 ) 200>/tmp/opt_lock_msd
 
@@ -75,7 +76,6 @@ cp "../${OPT_DIR}/model.xyz" model.xyz
 cp "$NEP_POTENTIAL" nep.txt
 
 cat > run.in <<EOF_IN
-replicate 2 2 2
 potential nep.txt
 velocity ${TEMP}
 time_step 0.5
