@@ -1,6 +1,6 @@
 # proton-nnp-benchmark
 
-Benchmarking workflow for proton diffusion in Y-doped BaZrO3 (BYZ/BZY), comparing VASP-DFT data with finetuned NNPs (NEP, Fairchem, SevenNet, MACE).
+Benchmarking workflow for proton diffusion in Y-doped BaZrO3 (BYZ/BZY), comparing VASP-DFT data with finetuned NNPs (NEP, SevenNet, MACE).
 
 ## Contact
 
