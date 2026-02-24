@@ -51,11 +51,17 @@ fi
 
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
 OUT_DIR="$LOCAL_RESULTS_DIR/$TIMESTAMP"
+TRAINING_LOG="$OUT_DIR/training.log"
 mkdir -p "$OUT_DIR"
 ln -sfn "$OUT_DIR" "$LOCAL_RESULTS_DIR/latest"
 
+exec > >(tee -a "$TRAINING_LOG") 2>&1
+echo "[INFO] ORB finetune job started: $(date '+%F %T')"
+echo "[INFO] WORK_DIR=$WORK_DIR"
+echo "[INFO] OUT_DIR=$OUT_DIR"
+
 # ORB finetune via Python API
-conda run -p "$CONDA_ENV_PREFIX" python -u - <<PYEOF 2>&1 | tee "$OUT_DIR/training.log"
+conda run -p "$CONDA_ENV_PREFIX" python -u - <<PYEOF
 import torch
 from ase.io import read
 from orb_models.forcefield import pretrained
@@ -88,5 +94,6 @@ finetune(
 print("ORB finetune complete.", flush=True)
 PYEOF
 
+echo "[INFO] ORB finetune job finished: $(date '+%F %T')"
 echo "Finetune output: $OUT_DIR"
 echo "Updated latest link: $LOCAL_RESULTS_DIR/latest"
