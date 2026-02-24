@@ -17,6 +17,8 @@ WORK_DIR="$ROOT/src/model/05_fairchem"
 TRAIN_FILE="$WORK_DIR/data/train.xyz"
 TEST_FILE="$WORK_DIR/data/test.xyz"
 LOCAL_RESULTS_DIR="$WORK_DIR/results"
+TEMPLATE_FILE="$WORK_DIR/uma_finetune_template.yaml"
+DATA_TEMPLATE_FILE="$WORK_DIR/uma_finetune_data_template.yaml"
 BASE_MODEL_NAME="${BASE_MODEL_NAME:-esen-md-direct-all-omol}"
 FAIRCHEM_CORE_VERSION="${FAIRCHEM_CORE_VERSION:-2.14.0}"
 TORCH_VERSION="${TORCH_VERSION:-2.8.0}"
@@ -27,6 +29,16 @@ LOCK_DIR="$CONDA_ROOT/locks/fairchem312.lock"
 
 if [ ! -f "$TRAIN_FILE" ] || [ ! -f "$TEST_FILE" ]; then
   echo "Error: dataset files missing. Run run_00_get_dataset.sh first."
+  exit 1
+fi
+
+if [ ! -f "$TEMPLATE_FILE" ]; then
+  echo "Error: missing template file: $TEMPLATE_FILE"
+  exit 1
+fi
+
+if [ ! -f "$DATA_TEMPLATE_FILE" ]; then
+  echo "Error: missing data template file: $DATA_TEMPLATE_FILE"
   exit 1
 fi
 
@@ -103,175 +115,35 @@ print("Converted:", train_src, "->", train_db)
 print("Converted:", val_src, "->", val_db)
 PY
 
-# Write YAML config for FairChem v2 UMA finetune
-cat > "$OUT_DIR/config.yaml" <<'EOF'
-base_model_name: __BASE_MODEL_NAME__
-max_neighbors: 300
-epochs: 100
-steps: null
-batch_size: 8
-lr: 1.0e-4
-weight_decay: 1.0e-3
-evaluate_every_n_steps: 200
-checkpoint_every_n_steps: 1000
+mkdir -p "$OUT_DIR/data"
+cp "$TEMPLATE_FILE" "$OUT_DIR/config.yaml"
+cp "$DATA_TEMPLATE_FILE" "$OUT_DIR/data/local_data.yaml"
 
-data:
-  dataset_name: bzy_local
-  normalizer_rmsd: 1.0
-  regress_stress: false
-  pass_through_head_outputs: true
-  heads:
-    efs:
-      module: fairchem.core.models.uma.escn_md.MLP_EFS_Head
-  tasks_list:
-    - _target_: fairchem.core.units.mlip_unit.mlip_unit.Task
-      name: forces
-      level: atom
-      property: forces
-      train_on_free_atoms: true
-      eval_on_free_atoms: true
-      loss_fn:
-        _target_: fairchem.core.modules.loss.DDPMTLoss
-        loss_fn:
-          _target_: fairchem.core.modules.loss.L2NormLoss
-        reduction: mean
-        coefficient: 1.0
-      out_spec:
-        dim: [3]
-        dtype: float32
-      normalizer:
-        _target_: fairchem.core.modules.normalization.normalizer.Normalizer
-        mean: 0.0
-        rmsd: ${data.normalizer_rmsd}
-      datasets:
-        - ${data.dataset_name}
-      metrics:
-        - mae
-        - cosine_similarity
-        - magnitude_error
-
-train_dataset:
-  _target_: fairchem.core.datasets.mt_concat_dataset.create_concat_dataset
-  dataset_configs:
-    DATASET_NAME:
-      splits:
-        train:
-          src: __TRAIN_DB__
-      format: ase_db
-      transforms:
-        common_transform:
-          dataset_name: ${data.dataset_name}
-  combined_dataset_config: { sampling: {type: temperature, temperature: 1.0} }
-
-val_dataset:
-  _target_: fairchem.core.datasets.mt_concat_dataset.create_concat_dataset
-  dataset_configs:
-    DATASET_NAME:
-      splits:
-        val:
-          src: __VAL_DB__
-      format: ase_db
-      transforms:
-        common_transform:
-          dataset_name: ${data.dataset_name}
-  combined_dataset_config: { sampling: {type: temperature, temperature: 1.0} }
-
-train_dataloader:
-  _target_: fairchem.core.components.common.dataloader_builder.get_dataloader
-  dataset: ${train_dataset}
-  batch_sampler_fn:
-    _target_: fairchem.core.common.data_parallel.BalancedBatchSampler
-    _partial_: true
-    batch_size: ${batch_size}
-    shuffle: true
-    seed: 0
-  num_workers: 4
-  collate_fn:
-    _target_: fairchem.core.units.mlip_unit.mlip_unit.mt_collater_adapter
-    tasks: ${data.tasks_list}
-
-eval_dataloader:
-  _target_: fairchem.core.components.common.dataloader_builder.get_dataloader
-  dataset: ${val_dataset}
-  batch_sampler_fn:
-    _target_: fairchem.core.common.data_parallel.BalancedBatchSampler
-    _partial_: true
-    batch_size: ${batch_size}
-    shuffle: false
-    seed: 0
-  num_workers: 4
-  collate_fn:
-    _target_: fairchem.core.units.mlip_unit.mlip_unit.mt_collater_adapter
-    tasks: ${data.tasks_list}
-
-runner:
-  _target_: fairchem.core.components.train.train_runner.TrainEvalRunner
-  train_dataloader: ${train_dataloader}
-  eval_dataloader: ${eval_dataloader}
-  train_eval_unit:
-    _target_: fairchem.core.units.mlip_unit.mlip_unit.MLIPTrainEvalUnit
-    job_config: ${job}
-    tasks: ${data.tasks_list}
-    model:
-      _target_: fairchem.core.units.mlip_unit.mlip_unit.initialize_finetuning_model
-      checkpoint_location:
-        _target_: fairchem.core.calculate.pretrained_mlip.pretrained_checkpoint_path_from_name
-        model_name: ${base_model_name}
-      overrides:
-        backbone:
-          otf_graph: true
-          max_neighbors: ${max_neighbors}
-          regress_stress: ${data.regress_stress}
-          always_use_pbc: false
-        pass_through_head_outputs: ${data.pass_through_head_outputs}
-      heads: ${data.heads}
-    optimizer_fn:
-      _target_: torch.optim.AdamW
-      _partial_: true
-      lr: ${lr}
-      weight_decay: ${weight_decay}
-    cosine_lr_scheduler_fn:
-      _target_: fairchem.core.units.mlip_unit.mlip_unit._get_consine_lr_scheduler
-      _partial_: true
-      warmup_factor: 0.2
-      warmup_epochs: 0.01
-      lr_min_factor: 0.01
-      epochs: ${epochs}
-      steps: ${steps}
-    print_every: 10
-    clip_grad_norm: 100
-  max_epochs: ${epochs}
-  max_steps: ${steps}
-  evaluate_every_n_steps: ${evaluate_every_n_steps}
-  callbacks:
-    - _target_: fairchem.core.components.train.train_runner.TrainCheckpointCallback
-      checkpoint_every_n_steps: ${checkpoint_every_n_steps}
-      max_saved_checkpoints: 5
-    - _target_: torchtnt.framework.callbacks.TQDMProgressBar
-
-job:
-  device_type: CUDA
-  scheduler:
-    mode: LOCAL
-    ranks_per_node: 1
-    num_nodes: 1
-  debug: false
-  run_dir: __OUT_DIR__
-  run_name: fairchem_bzy_finetune
-EOF
-
-conda run -p "$CONDA_ENV_PREFIX" python - <<PY
+python - <<PY
 from pathlib import Path
 
 config_path = Path("$OUT_DIR/config.yaml")
-text = config_path.read_text()
-text = text.replace("__BASE_MODEL_NAME__", "$BASE_MODEL_NAME")
-text = text.replace("__TRAIN_DB__", "$TRAIN_DB")
-text = text.replace("__VAL_DB__", "$VAL_DB")
-text = text.replace("__OUT_DIR__", "$OUT_DIR")
-config_path.write_text(text)
+data_path = Path("$OUT_DIR/data/local_data.yaml")
+
+config_text = config_path.read_text()
+config_text = config_text.replace("__BASE_MODEL_NAME__", "$BASE_MODEL_NAME")
+config_text = config_text.replace("__OUT_DIR__", "$OUT_DIR")
+config_path.write_text(config_text)
+
+data_text = data_path.read_text()
+data_text = data_text.replace("__TRAIN_DB__", "$TRAIN_DB")
+data_text = data_text.replace("__VAL_DB__", "$VAL_DB")
+data_path.write_text(data_text)
+
 print("Config written:", config_path)
+print("Data config written:", data_path)
 PY
+
+if grep -q "__[A-Z_][A-Z_]*__" "$OUT_DIR/config.yaml" "$OUT_DIR/data/local_data.yaml"; then
+  echo "Error: unresolved placeholders remain in config.yaml"
+  grep "__[A-Z_][A-Z_]*__" "$OUT_DIR/config.yaml" "$OUT_DIR/data/local_data.yaml" || true
+  exit 1
+fi
 
 conda run -p "$CONDA_ENV_PREFIX" python - <<PY
 import yaml
