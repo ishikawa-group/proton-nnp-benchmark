@@ -53,11 +53,13 @@ PY
 
 PYG_WHL_INDEX="https://data.pyg.org/whl/torch-${TORCH_BASE_VERSION}+${TORCH_CUDA_TAG}.html"
 pip install --no-cache-dir torch-scatter -f "$PYG_WHL_INDEX"
+pip install --no-cache-dir torch-sparse -f "$PYG_WHL_INDEX"
 
 python - <<'PY'
 import torch
 import torch_scatter
-print("torch:", torch.__version__, "cuda:", torch.version.cuda, "torch_scatter: ok")
+import torch_sparse
+print("torch:", torch.__version__, "cuda:", torch.version.cuda, "torch_scatter: ok", "torch_sparse: ok")
 PY
 
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
