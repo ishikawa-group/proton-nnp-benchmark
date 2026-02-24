@@ -8,12 +8,11 @@
 set -euo pipefail
 
 module purge
-module load cuda/12.8.0 gcc/14.2.0
+module load cuda/12.8.0 gcc/14.2.0 miniconda/24.1.2
 
 WORK_DIR="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/simulation/05_torch_sim_md"
 PROJECT_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src"
 MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model.xyz"
-PYTHON="$HOME/.local/micromamba/envs/ts312/bin/python"
 
 # 3 models × 4 temperatures = 12 tasks
 MODELS=(mace fairchem sevennet)
@@ -32,18 +31,13 @@ echo "Checkpoint: model package default"
 echo "================================================"
 
 cd "$WORK_DIR"
-MICROMAMBA_BIN="${MICROMAMBA_BIN:-$HOME/.local/bin/micromamba}"
-if [ ! -x "$MICROMAMBA_BIN" ]; then
-    echo "ERROR: micromamba not found at $MICROMAMBA_BIN"
-    exit 1
-fi
-if [ ! -x "$PYTHON" ]; then
-    "$MICROMAMBA_BIN" create -n ts312 python=3.12 -y
-    "$MICROMAMBA_BIN" run -n ts312 pip install torch torch-sim-atomistic mace-torch fairchem-core sevenn
+if ! conda env list | awk '{print $1}' | grep -qx ts312; then
+    conda create -n ts312 python=3.12 -y
+    conda run -n ts312 python -m pip install torch torch-sim-atomistic mace-torch fairchem-core sevenn
 fi
 
 # shellcheck disable=SC2086
-"$PYTHON" run_torch_sim_msd.py \
+conda run -n ts312 python run_torch_sim_msd.py \
     --model     "$MODEL" \
     --temp      "$TEMP" \
     --steps     20000 \
