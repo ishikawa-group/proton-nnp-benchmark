@@ -9,7 +9,7 @@ set -euo pipefail
 
 module purge
 module load cuda/12.8.0 gcc/14.2.0
-module load python/3.11 || true
+module load python/3.12 || true
 
 WORK_DIR="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/simulation/05_torch_sim_md"
 PROJECT_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src"
@@ -27,6 +27,11 @@ cleanup_env() {
 trap cleanup_env EXIT
 
 ensure_env() {
+    if ! python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 12) else 1)'; then
+        echo "ERROR: torch-sim-atomistic requires Python >= 3.12"
+        echo "Current python3: $(python3 --version 2>/dev/null || echo 'not found')"
+        exit 1
+    fi
     if [ ! -x "$PYTHON" ]; then
         python3 -m venv "$VENV_DIR"
     fi
