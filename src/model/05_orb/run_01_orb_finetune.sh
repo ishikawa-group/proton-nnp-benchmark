@@ -43,11 +43,25 @@ if [ ! -x "$CONDA_ENV_PREFIX/bin/python" ]; then
   conda create -p "$CONDA_ENV_PREFIX" python=3.12 -y --solver classic
 fi
 
-MISSING_MODULES=$(conda run -p "$CONDA_ENV_PREFIX" python -c "import importlib.util; mods=['numpy','ase','torch','orb_models','pynanoflann']; print(' '.join([m for m in mods if importlib.util.find_spec(m) is None]))")
+MISSING_MODULES=$(conda run -p "$CONDA_ENV_PREFIX" python -c "import importlib.util; mods=['numpy','ase','torch','orb_models','orb_models.common','pynanoflann']; print(' '.join([m for m in mods if importlib.util.find_spec(m) is None]))")
 if [ -n "$MISSING_MODULES" ]; then
   conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir --upgrade pip
   conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cu128 "torch==${TORCH_VERSION}"
   conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir numpy ase orb-models pynanoflann
+fi
+
+# Some orb-models builds don't include finetune/common training modules.
+# Force-upgrade from official repo if training modules are unavailable.
+if ! conda run -p "$CONDA_ENV_PREFIX" python -c "import importlib.util,sys; sys.exit(0 if importlib.util.find_spec('orb_models.common') else 1)"; then
+    echo "[WARN] orb_models.common missing. Reinstalling orb-models from official GitHub..."
+    conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir --upgrade "git+https://github.com/orbital-materials/orb-models.git"
+    conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir pynanoflann
+fi
+
+if ! conda run -p "$CONDA_ENV_PREFIX" python -c "import importlib.util,sys; sys.exit(0 if importlib.util.find_spec('orb_models.common') else 1)"; then
+    echo "[ERROR] orb_models.common still missing after reinstall."
+    echo "[ERROR] Please verify network/PyPI/GitHub access on compute node."
+    exit 1
 fi
 
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
