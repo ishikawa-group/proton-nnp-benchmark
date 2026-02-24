@@ -18,7 +18,7 @@ NEP_POTENTIAL="$PROJECT_ROOT/model/02_nep/results/latest/nep.txt"
 MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model.xyz"
 
 # Determine shared RUN_TAG for this job array submission (md_1, md_2, ...)
-RESULTS_DIR="$WORK_DIR/results"
+RESULTS_DIR="$PROJECT_ROOT/simulation/02_nep_gpumd/results"
 mkdir -p "$RESULTS_DIR"
 _RUN_TAG_FILE="/tmp/run_tag_${JOB_ID:-$$}"
 (
