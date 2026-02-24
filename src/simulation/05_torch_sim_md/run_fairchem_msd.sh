@@ -61,6 +61,7 @@ trap - EXIT
 # shellcheck disable=SC2086
 conda run -p "$CONDA_ENV_PREFIX" python run_torch_sim_msd.py \
     --model fairchem \
+    --model-name esen-md-direct-all-omol \
     --temp "$TEMP" \
     --steps 20000 \
     --timestep 0.0005 \
