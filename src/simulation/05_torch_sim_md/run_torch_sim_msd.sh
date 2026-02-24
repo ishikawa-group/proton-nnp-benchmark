@@ -62,6 +62,8 @@ conda run -p "$CONDA_ENV_PREFIX" python run_torch_sim_msd.py \
     --steps     20000 \
     --timestep  0.0005 \
     --traj-format extxyz \
+    --traj-freq 200 \
+    --thermo-freq 50 \
     --model-xyz "$MODEL_XYZ"
 
 echo "Task ${SGE_TASK_ID} done: ${MODEL} at ${TEMP}K"

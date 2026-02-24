@@ -58,4 +58,4 @@ Notes:
 - If no checkpoint is found, it falls back to the MACE foundation model.
 - MD now performs a FIRE pre-optimization by default before dynamics.
 - Default pre-optimization threshold is `--preopt-fmax 0.01` eV/Å.
-
+- Qsub scripts use `--traj-freq 200` and `--thermo-freq 50`.
