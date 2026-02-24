@@ -75,6 +75,7 @@ cp "../${OPT_DIR}/model.xyz" model.xyz
 cp "$NEP_POTENTIAL" nep.txt
 
 cat > run.in <<EOF_IN
+replicate 2 2 2
 potential nep.txt
 velocity ${TEMP}
 time_step 0.5
