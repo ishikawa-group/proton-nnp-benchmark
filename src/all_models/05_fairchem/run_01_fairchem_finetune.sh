@@ -104,8 +104,8 @@ print("Converted:", val_src, "->", val_db)
 PY
 
 # Write YAML config for FairChem v2 UMA finetune
-cat > "$OUT_DIR/config.yaml" <<EOF
-base_model_name: $BASE_MODEL_NAME
+cat > "$OUT_DIR/config.yaml" <<'EOF'
+base_model_name: __BASE_MODEL_NAME__
 max_neighbors: 300
 epochs: 100
 steps: null
@@ -156,7 +156,7 @@ train_dataset:
     DATASET_NAME:
       splits:
         train:
-          src: $TRAIN_DB
+          src: __TRAIN_DB__
       format: ase_db
       transforms:
         common_transform:
@@ -169,7 +169,7 @@ val_dataset:
     DATASET_NAME:
       splits:
         val:
-          src: $VAL_DB
+          src: __VAL_DB__
       format: ase_db
       transforms:
         common_transform:
@@ -256,9 +256,35 @@ job:
     ranks_per_node: 1
     num_nodes: 1
   debug: false
-  run_dir: $OUT_DIR
+  run_dir: __OUT_DIR__
   run_name: fairchem_bzy_finetune
 EOF
+
+conda run -p "$CONDA_ENV_PREFIX" python - <<PY
+from pathlib import Path
+
+config_path = Path("$OUT_DIR/config.yaml")
+text = config_path.read_text()
+text = text.replace("__BASE_MODEL_NAME__", "$BASE_MODEL_NAME")
+text = text.replace("__TRAIN_DB__", "$TRAIN_DB")
+text = text.replace("__VAL_DB__", "$VAL_DB")
+text = text.replace("__OUT_DIR__", "$OUT_DIR")
+config_path.write_text(text)
+print("Config written:", config_path)
+PY
+
+conda run -p "$CONDA_ENV_PREFIX" python - <<PY
+import yaml
+
+with open("$OUT_DIR/config.yaml", "r") as f:
+  cfg = yaml.safe_load(f)
+
+print("Config top-level keys:", sorted(cfg.keys()))
+required = {"job", "runner", "train_dataset", "val_dataset"}
+missing = sorted(required - set(cfg.keys()))
+if missing:
+  raise SystemExit(f"Error: generated config missing required keys: {missing}")
+PY
 
 # Run finetune (official CLI)
 conda run -p "$CONDA_ENV_PREFIX" fairchem \
