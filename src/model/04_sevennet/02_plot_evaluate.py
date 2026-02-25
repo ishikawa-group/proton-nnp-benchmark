@@ -66,7 +66,7 @@ def evaluate_trajectory(trajectory_file, checkpoint_path, output_dir):
     print(f"Loading checkpoint: {checkpoint_path}")
     calc = SevenNetCalculator(checkpoint_path)
     print(f"Loading trajectory: {trajectory_file}")
-    traj = ase.io.read(trajectory_file, index=':')
+    traj = ase.io.read(trajectory_file, index=':', format='extxyz')
 
     dft_energy, dft_forces, dft_stress = [], [], []
     nnp_energy, nnp_forces, nnp_stress = [], [], []
