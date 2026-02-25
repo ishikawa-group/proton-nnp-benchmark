@@ -54,6 +54,13 @@ def _density_scatter(ax, x, y, xlabel, ylabel, title):
     ax.set_title(title)
 
 
+def _finite_pair(x, y):
+    xa = np.asarray(x, dtype=float)
+    ya = np.asarray(y, dtype=float)
+    m = np.isfinite(xa) & np.isfinite(ya)
+    return xa[m], ya[m], int(np.sum(m)), len(xa)
+
+
 def evaluate_trajectory(trajectory_file, checkpoint_path, output_dir):
     os.makedirs(output_dir, exist_ok=True)
     print(f"Loading checkpoint: {checkpoint_path}")
@@ -100,42 +107,62 @@ def evaluate_trajectory(trajectory_file, checkpoint_path, output_dir):
             f.write(f"Error: {msg}\n")
         return float("nan"), float("nan"), float("nan")
 
-    # Metrics
-    def rmse(a, b):
-        return float(np.sqrt(np.mean((np.array(a) - np.array(b))**2))) if len(a) and len(b) else float("nan")
+    # Filter invalid numeric values before metrics/plots
+    dft_energy_f, nnp_energy_f, n_energy_valid, n_energy_total = _finite_pair(dft_energy, nnp_energy)
+    dft_forces_f, nnp_forces_f, n_force_valid, n_force_total = _finite_pair(dft_forces, nnp_forces)
+    dft_stress_f, nnp_stress_f, n_stress_valid, n_stress_total = _finite_pair(dft_stress, nnp_stress)
 
-    energy_rmse = rmse(dft_energy, nnp_energy)
-    force_rmse = rmse(dft_forces, nnp_forces)
-    stress_rmse = rmse(dft_stress, nnp_stress)
+    def rmse(a, b):
+        return float(np.sqrt(np.mean((np.asarray(a) - np.asarray(b)) ** 2))) if len(a) and len(b) else float("nan")
+
+    energy_rmse = rmse(dft_energy_f, nnp_energy_f)
+    force_rmse = rmse(dft_forces_f, nnp_forces_f)
+    stress_rmse = rmse(dft_stress_f, nnp_stress_f)
 
     print(f"\n=== Evaluation Results ===")
     print(f"Energy RMSE: {energy_rmse:.6f} eV/atom")
     print(f"Force RMSE:  {force_rmse:.6f} eV/Å")
     print(f"Stress RMSE: {stress_rmse:.6f} kbar")
+    print(f"Valid points: energy {n_energy_valid}/{n_energy_total}, "
+          f"force {n_force_valid}/{n_force_total}, stress {n_stress_valid}/{n_stress_total}")
 
     metrics_file = os.path.join(output_dir, 'metrics.txt')
     with open(metrics_file, 'w') as f:
         f.write(f"Energy RMSE: {energy_rmse:.6f} eV/atom\n")
         f.write(f"Force RMSE:  {force_rmse:.6f} eV/Å\n")
         f.write(f"Stress RMSE: {stress_rmse:.6f} kbar\n")
+        f.write(
+            f"Valid points: energy {n_energy_valid}/{n_energy_total}, "
+            f"force {n_force_valid}/{n_force_total}, stress {n_stress_valid}/{n_stress_total}\n"
+        )
+
+    if n_energy_valid == 0 and n_force_valid == 0 and n_stress_valid == 0:
+        msg = (
+            "All prediction/reference pairs are non-finite. "
+            "Model outputs may contain NaN/Inf or label conversion failed."
+        )
+        print(f"Error: {msg}")
+        with open(metrics_file, 'a') as f:
+            f.write(f"Error: {msg}\n")
+        return energy_rmse, force_rmse, stress_rmse
 
     # 2x2 summary figure
     fig, axs = plt.subplots(2, 2, figsize=(10, 9))
     _density_scatter(
         axs[0, 0],
-        dft_energy, nnp_energy,
+        dft_energy_f, nnp_energy_f,
         "DFT energy (eV/atom)", "SevenNet energy (eV/atom)",
         "Energy"
     )
     _density_scatter(
         axs[0, 1],
-        dft_forces, nnp_forces,
+        dft_forces_f, nnp_forces_f,
         r"DFT force (eV/$\AA$)", r"SevenNet force (eV/$\AA$)",
         "Force"
     )
     _density_scatter(
         axs[1, 0],
-        dft_stress, nnp_stress,
+        dft_stress_f, nnp_stress_f,
         "DFT stress (kbar)", "SevenNet stress (kbar)",
         "Stress"
     )
