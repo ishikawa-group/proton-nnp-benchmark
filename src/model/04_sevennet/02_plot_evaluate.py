@@ -73,15 +73,17 @@ def evaluate_trajectory(trajectory_file, checkpoint_path, output_dir):
     to_kbar = 1602.1766208
 
     print("Evaluating structures...")
-    for atoms in tqdm(traj):
-        atoms.calc = calc
-        nnp_energy.append(atoms.get_potential_energy() / len(atoms))
-        nnp_forces.append(atoms.get_forces())
-        nnp_stress.extend(-1 * atoms.get_stress() * to_kbar)
+    first_info_keys = None
+    first_array_keys = None
 
-        # DFT reference keys (support plain, REF_*, and DFT_* labels)
-        e_key = _pick_info_key(atoms.info, ["energy", "REF_energy", "DFT_energy"])
-        f_key = _pick_array_key(atoms.arrays, ["forces", "REF_forces", "DFT_forces"])
+    for atoms in tqdm(traj):
+        # Read reference labels first (before attaching calculator)
+        if first_info_keys is None:
+            first_info_keys = sorted(list(atoms.info.keys()))
+            first_array_keys = sorted(list(atoms.arrays.keys()))
+
+        e_key = _pick_info_key(atoms.info, ["energy", "free_energy", "REF_energy", "DFT_energy"])
+        f_key = _pick_array_key(atoms.arrays, ["forces", "force", "REF_forces", "DFT_forces"])
         s_key = _pick_info_key(atoms.info, ["stress", "REF_stress", "DFT_stress"])
         if e_key is not None:
             dft_energy.append(atoms.info[e_key] / len(atoms))
@@ -89,6 +91,12 @@ def evaluate_trajectory(trajectory_file, checkpoint_path, output_dir):
             dft_forces.append(atoms.arrays[f_key])
         if s_key is not None:
             dft_stress.append(-1 * atoms.info[s_key] * to_kbar)
+
+        # Then predict with SevenNet
+        atoms.calc = calc
+        nnp_energy.append(atoms.get_potential_energy() / len(atoms))
+        nnp_forces.append(atoms.get_forces())
+        nnp_stress.extend(-1 * atoms.get_stress() * to_kbar)
 
     dft_forces = np.concatenate([f.reshape(-1,) for f in dft_forces]) if dft_forces else np.array([])
     nnp_forces = np.concatenate([f.reshape(-1,) for f in nnp_forces]) if nnp_forces else np.array([])
@@ -105,6 +113,9 @@ def evaluate_trajectory(trajectory_file, checkpoint_path, output_dir):
         metrics_file = os.path.join(output_dir, 'metrics.txt')
         with open(metrics_file, 'w') as f:
             f.write(f"Error: {msg}\n")
+            f.write(f"Trajectory: {trajectory_file}\n")
+            f.write(f"First info keys: {first_info_keys}\n")
+            f.write(f"First array keys: {first_array_keys}\n")
         return float("nan"), float("nan"), float("nan")
 
     # Filter invalid numeric values before metrics/plots
