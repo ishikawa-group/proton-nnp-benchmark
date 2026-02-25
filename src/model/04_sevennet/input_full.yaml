@@ -90,4 +90,5 @@ data:
   # validset is needed if you want '_best.pth' during training. If not, both validset and testset is optional.
   load_trainset_path: ["./structure_list"] # Example of using ase as data_format, support multiple files and expansion(*)
   # load_validset_path: ["./valid.extxyz"]
-  load_testset_path: ["./sevenn_data/mydata.pt"] # Graph can be preprocessed using `sevenn_graph_build` and accessible like this
+  load_testset_path: ["./data/test.xyz"]
+  # load_testset_path: ["./sevenn_data/mydata.pt"] # Graph can be preprocessed using `sevenn_graph_build` and accessible like this

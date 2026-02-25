@@ -124,7 +124,7 @@ mace_run_train \
   --ema \
   --ema_decay=0.99 \
   --amsgrad \
-  --restart_latest \
+  # --restart_latest \
   --default_dtype="float64" \
   --device=cuda \
   --seed=123 \
