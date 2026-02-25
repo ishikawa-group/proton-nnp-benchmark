@@ -44,6 +44,8 @@ def to_sevennet_keys(atoms):
             atoms.info["stress"] = atoms.get_stress(voigt=True)
         except Exception:
             pass
+    # Avoid extxyz key collision with calculator results during write.
+    atoms.calc = None
     return atoms
 
 
