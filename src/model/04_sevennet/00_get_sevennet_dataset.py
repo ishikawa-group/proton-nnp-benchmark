@@ -99,12 +99,12 @@ def main():
 
     os.makedirs(args.output_dir, exist_ok=True)
     train_path = os.path.join(args.output_dir, "train.extxyz")
-    test_path = os.path.join(args.output_dir, "test.extxyz")
+    test_path = os.path.join(args.output_dir, "valid.extxyz")
     write(train_path, train_frames, format="extxyz")
     write(test_path, test_frames, format="extxyz")
 
     print(f"Saved train: {train_path} ({len(train_frames)} frames)")
-    print(f"Saved test:  {test_path} ({len(test_frames)} frames)")
+    print(f"Saved valid: {test_path} ({len(test_frames)} frames)")
 
     # Quick sanity check of in-memory keys.
     if train_frames:

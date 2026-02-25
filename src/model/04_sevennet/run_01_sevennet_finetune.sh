@@ -13,16 +13,16 @@ module load miniconda/24.1.2
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 WORK_DIR="$ROOT/src/model/04_sevennet"
 DATASET="$WORK_DIR/data/train.extxyz"
-TEST_DATA="$WORK_DIR/data/test.extxyz"
+VALID_DATA="$WORK_DIR/data/valid.extxyz"
 LOCAL_RESULTS_DIR="$WORK_DIR/results"
 JOB_TAG="${JOB_ID:-manual}_$$"
 TMP_BASE="/tmp/${USER:-$(id -un)}/sevennet_${JOB_TAG}"
 TMP_VENV="$TMP_BASE/venv"
 
-if [ ! -f "$DATASET" ] || [ ! -f "$TEST_DATA" ]; then
+if [ ! -f "$DATASET" ] || [ ! -f "$VALID_DATA" ]; then
   echo "Error: dataset files missing. Expected:"
   echo "  $DATASET"
-  echo "  $TEST_DATA"
+  echo "  $VALID_DATA"
   echo "Run run_00_get_dataset.sh first."
   exit 1
 fi
@@ -61,9 +61,9 @@ cp "$WORK_DIR/input_full.yaml" input.yaml
 # Point training/validation data to extxyz files
 sed -i "s|^  load_trainset_path:.*|  load_trainset_path: [\"$DATASET\"]|" input.yaml
 if rg -n "^  #load_validset_path:" input.yaml >/dev/null 2>&1; then
-  sed -i "s|^  #load_validset_path:.*|  load_validset_path: [\"$TEST_DATA\"]|" input.yaml
+  sed -i "s|^  #load_validset_path:.*|  load_validset_path: [\"$VALID_DATA\"]|" input.yaml
 elif rg -n "^  load_validset_path:" input.yaml >/dev/null 2>&1; then
-  sed -i "s|^  load_validset_path:.*|  load_validset_path: [\"$TEST_DATA\"]|" input.yaml
+  sed -i "s|^  load_validset_path:.*|  load_validset_path: [\"$VALID_DATA\"]|" input.yaml
 fi
 
 # 2) Train / finetune
@@ -73,7 +73,7 @@ sevenn input.yaml -s
 CHECKPOINT="$RUN_DIR/checkpoint_best.pth"
 if [ -f "$CHECKPOINT" ]; then
   python3 "$WORK_DIR/02_plot_evaluate.py" \
-    --trajectory "$TEST_DATA" \
+    --trajectory "$VALID_DATA" \
     --checkpoint "$CHECKPOINT" \
     --output_dir "$OUT_DIR/plots"
 fi
