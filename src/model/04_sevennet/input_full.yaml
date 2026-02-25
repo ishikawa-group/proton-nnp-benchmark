@@ -39,7 +39,7 @@ model:
 train:
   random_seed: 1
   is_train_stress: True # Includes stress in the loss function
-  epoch: 200 # Ends training after this number of epochs
+  epoch: 100 # Ends training after this number of epochs
 
   #loss: 'Huber'                                # Default is 'mse' (mean squared error)
   #loss_param:
