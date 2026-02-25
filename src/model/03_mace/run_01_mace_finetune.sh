@@ -32,7 +32,7 @@ TEST_FILE="$DATA_DIR/test.xyz"
 VALID_FILE="$DATA_DIR/valid.xyz"
 FOUNDATION_MODEL="$WORK_DIR/mace_pretrain_model/mace-mpa-0-medium.model"
 FOUNDATION_NAME="${FOUNDATION_NAME:-medium}"
-MULTIHEADS_FINETUNING="${MULTIHEADS_FINETUNING:-true}"
+MULTIHEADS_FINETUNING="${MULTIHEADS_FINETUNING:-false}"
 E0S_FILE="$WORK_DIR/isolated/e0s.json"
 
 if [ ! -f "$TRAIN_FILE" ] || [ ! -f "$TEST_FILE" ]; then
@@ -115,12 +115,12 @@ mace_run_train \
   --r_max=5.0 \
   --energy_weight=1.0 \
   --forces_weight=1.0 \
-  --lr=0.01 \
+  --lr=0.001 \
   --scaling="rms_forces_scaling" \
   --batch_size=64 \
-  --max_num_epochs=400 \
+  --max_num_epochs=200 \
   --stage_two \
-  --start_stage_two=250 \
+  --start_stage_two=150 \
   --ema \
   --ema_decay=0.99 \
   --amsgrad \
