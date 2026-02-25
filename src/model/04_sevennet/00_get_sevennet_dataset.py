@@ -20,13 +20,30 @@ def parse_args():
 
 
 def to_sevennet_keys(atoms):
-    # Convert MACE-style labels to SevenNet default labels.
+    # Prefer explicit REF_* labels if present.
     if "REF_energy" in atoms.info:
-        atoms.info["energy"] = atoms.info["REF_energy"]
+        atoms.info["energy"] = float(atoms.info["REF_energy"])
     if "REF_stress" in atoms.info:
         atoms.info["stress"] = atoms.info["REF_stress"]
     if "REF_forces" in atoms.arrays:
         atoms.arrays["forces"] = atoms.arrays["REF_forces"]
+
+    # Fallback to calculator results if labels are missing.
+    if "energy" not in atoms.info:
+        try:
+            atoms.info["energy"] = float(atoms.get_potential_energy())
+        except Exception:
+            pass
+    if "forces" not in atoms.arrays:
+        try:
+            atoms.arrays["forces"] = atoms.get_forces()
+        except Exception:
+            pass
+    if "stress" not in atoms.info:
+        try:
+            atoms.info["stress"] = atoms.get_stress(voigt=True)
+        except Exception:
+            pass
     return atoms
 
 
@@ -69,7 +86,12 @@ def main():
     print(f"Saved train: {train_path} ({len(train_frames)} frames)")
     print(f"Saved test:  {test_path} ({len(test_frames)} frames)")
 
+    # Quick sanity check of exported keys.
+    if train_frames:
+        sample = train_frames[0]
+        print(f"Sample info keys: {sorted(sample.info.keys())}")
+        print(f"Sample array keys: {sorted(sample.arrays.keys())}")
+
 
 if __name__ == "__main__":
     main()
-
