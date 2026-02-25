@@ -68,14 +68,15 @@ sed -i "s|^  load_validset_path:.*|  load_validset_path: [\"$VALID_DATA\"]|" inp
 # 2) Train / finetune
 sevenn input.yaml -s
 
-# 4) Evaluate (inference)
-CHECKPOINT="$RUN_DIR/checkpoint_best.pth"
-if [ -f "$CHECKPOINT" ]; then
-  python3 "$WORK_DIR/02_plot_evaluate.py" \
-    --trajectory "$VALID_DATA" \
-    --checkpoint "$CHECKPOINT" \
-    --output_dir "$OUT_DIR/plots"
-fi
+# 4) Custom evaluate/plot is disabled for now.
+# Use SevenNet's official train/valid metrics from training log.
+# CHECKPOINT="$RUN_DIR/checkpoint_best.pth"
+# if [ -f "$CHECKPOINT" ]; then
+#   python3 "$WORK_DIR/02_plot_evaluate.py" \
+#     --trajectory "$VALID_DATA" \
+#     --checkpoint "$CHECKPOINT" \
+#     --output_dir "$OUT_DIR/plots"
+# fi
 
 echo "Finetune output: $OUT_DIR"
 echo "Updated latest link: $LOCAL_RESULTS_DIR/latest"

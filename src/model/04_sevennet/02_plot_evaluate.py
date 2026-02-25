@@ -77,7 +77,9 @@ def evaluate_trajectory(trajectory_file, checkpoint_path, output_dir):
     first_array_keys = None
 
     for atoms in tqdm(traj):
-        # Read reference labels first (before attaching calculator)
+        # Read reference labels first (before attaching SevenNet calculator).
+        # extxyz labels may be in atoms.info/arrays OR in atoms.calc results
+        # (ASE SinglePointCalculator behavior).
         if first_info_keys is None:
             first_info_keys = sorted(list(atoms.info.keys()))
             first_array_keys = sorted(list(atoms.arrays.keys()))
@@ -85,12 +87,32 @@ def evaluate_trajectory(trajectory_file, checkpoint_path, output_dir):
         e_key = _pick_info_key(atoms.info, ["energy", "free_energy", "REF_energy", "DFT_energy"])
         f_key = _pick_array_key(atoms.arrays, ["forces", "force", "REF_forces", "DFT_forces"])
         s_key = _pick_info_key(atoms.info, ["stress", "REF_stress", "DFT_stress"])
+
+        ref_calc = atoms.calc
+
         if e_key is not None:
             dft_energy.append(atoms.info[e_key] / len(atoms))
+        elif ref_calc is not None:
+            try:
+                dft_energy.append(atoms.get_potential_energy() / len(atoms))
+            except Exception:
+                pass
+
         if f_key is not None:
             dft_forces.append(atoms.arrays[f_key])
+        elif ref_calc is not None:
+            try:
+                dft_forces.append(atoms.get_forces())
+            except Exception:
+                pass
+
         if s_key is not None:
             dft_stress.append(-1 * atoms.info[s_key] * to_kbar)
+        elif ref_calc is not None:
+            try:
+                dft_stress.append(-1 * atoms.get_stress() * to_kbar)
+            except Exception:
+                pass
 
         # Then predict with SevenNet
         atoms.calc = calc
