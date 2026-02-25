@@ -35,7 +35,7 @@ trap 'deactivate >/dev/null 2>&1 || true; rm -rf "$TMP_BASE"' EXIT
 export PIP_NO_CACHE_DIR=1
 export PYTHONUNBUFFERED=1
 python -m pip install --no-cache-dir --upgrade pip
-python -m pip install --no-cache-dir "sevenn==0.11.0"
+python -m pip install --no-cache-dir "sevenn==0.11.0" matplotlib scipy tqdm ase
 
 if ! command -v sevenn >/dev/null 2>&1; then
   echo "Error: sevenn CLI not found in temporary venv."
@@ -72,11 +72,10 @@ sevenn input.yaml -s
 # 4) Evaluate (inference)
 CHECKPOINT="$RUN_DIR/checkpoint_best.pth"
 if [ -f "$CHECKPOINT" ]; then
-  if command -v sevenn_inference >/dev/null 2>&1; then
-    sevenn_inference "$CHECKPOINT" "$TEST_DATA"
-  else
-    echo "sevenn_inference not found; skip inference step."
-  fi
+  python3 "$WORK_DIR/02_plot_evaluate.py" \
+    --trajectory "$TEST_DATA" \
+    --checkpoint "$CHECKPOINT" \
+    --output_dir "$OUT_DIR/plots"
 fi
 
 echo "Finetune output: $OUT_DIR"

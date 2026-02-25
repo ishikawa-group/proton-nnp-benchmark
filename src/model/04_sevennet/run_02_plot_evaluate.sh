@@ -6,19 +6,11 @@ module purge
 module load cuda/12.1.0
 module load miniconda/24.1.2
 
-eval "$(/apps/t4/rhel9/free/miniconda/24.1.2/bin/conda shell.bash hook)"
-
-CONDA_ENV_NAME="sevennet_env"
-if ! conda info --envs | grep -q ${CONDA_ENV_NAME}; then
-    conda create -y -n ${CONDA_ENV_NAME} python=3.10
-fi
-conda activate ${CONDA_ENV_NAME}
-
-pip install --upgrade pip
-pip install --upgrade sevenn
-
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 WORK_DIR="$ROOT/src/model/04_sevennet"
+JOB_TAG="${JOB_ID:-manual}_$$"
+TMP_BASE="/tmp/${USER:-$(id -un)}/sevennet_plot_${JOB_TAG}"
+TMP_VENV="$TMP_BASE/venv"
 
 if [ -z "$1" ]; then
   echo "Usage: $0 <finetune_result_dir>"
@@ -26,14 +18,19 @@ if [ -z "$1" ]; then
 fi
 
 RESULT_DIR="$1"
-CHECKPOINT="$RESULT_DIR/checkpoints/checkpoint_best.pth"
+CHECKPOINT="$RESULT_DIR/run/checkpoint_best.pth"
 TEST_DATA="$WORK_DIR/data/test.xyz"
 
-cd "$WORK_DIR" || exit 1
+mkdir -p "$TMP_BASE"
+python3 -m venv "$TMP_VENV"
+source "$TMP_VENV/bin/activate"
+trap 'deactivate >/dev/null 2>&1 || true; rm -rf "$TMP_BASE"' EXIT
 
-sevenn inference "$CHECKPOINT" "$TEST_DATA"
+export PIP_NO_CACHE_DIR=1
+python -m pip install --no-cache-dir --upgrade pip
+python -m pip install --no-cache-dir "sevenn==0.11.0" matplotlib scipy tqdm ase
 
-# Move inference results to result dir
-if [ -d inference_results ]; then
-  mv inference_results "$RESULT_DIR"/
-fi
+python3 "$WORK_DIR/02_plot_evaluate.py" \
+  --trajectory "$TEST_DATA" \
+  --checkpoint "$CHECKPOINT" \
+  --output_dir "$RESULT_DIR/plots"
