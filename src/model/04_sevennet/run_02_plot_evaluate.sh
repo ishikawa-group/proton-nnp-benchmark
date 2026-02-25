@@ -4,7 +4,7 @@
 #$ -l h_rt=24:00:00
 #$ -N sevennet_evaluate
 
-# SevenNet Model Evaluation Script (official CLI)
+# SevenNet evaluation (default: results/latest)
 
 module purge
 module load cuda/12.1.0
@@ -16,14 +16,16 @@ JOB_TAG="${JOB_ID:-manual}_$$"
 TMP_BASE="/tmp/${USER:-$(id -un)}/sevennet_plot_${JOB_TAG}"
 TMP_VENV="$TMP_BASE/venv"
 
-if [ -z "$1" ]; then
-  echo "Usage: $0 <finetune_result_dir>"
-  exit 1
-fi
-
-RESULT_DIR="$1"
+DEFAULT_RESULT_DIR="$WORK_DIR/results/latest"
+RESULT_DIR="${1:-$DEFAULT_RESULT_DIR}"
 CHECKPOINT="$RESULT_DIR/run/checkpoint_best.pth"
 TEST_DATA="$WORK_DIR/data/test.xyz"
+
+if [ ! -f "$CHECKPOINT" ]; then
+  echo "Error: checkpoint not found: $CHECKPOINT"
+  echo "Run finetune first or pass explicit result dir."
+  exit 1
+fi
 
 mkdir -p "$TMP_BASE"
 python3 -m venv "$TMP_VENV"
