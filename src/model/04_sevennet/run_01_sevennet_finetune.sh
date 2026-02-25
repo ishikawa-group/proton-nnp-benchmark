@@ -48,14 +48,11 @@ if ! command -v sevenn >/dev/null 2>&1; then
 fi
 
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
-OUT_DIR="$ROOT/result/sevennet/finetune/$TIMESTAMP"
-LINK_DIR="$LOCAL_RESULTS_DIR/$TIMESTAMP"
+OUT_DIR="$LOCAL_RESULTS_DIR/$TIMESTAMP"
 RUN_DIR="$OUT_DIR/run"
 mkdir -p "$OUT_DIR"
 mkdir -p "$LOCAL_RESULTS_DIR"
 mkdir -p "$RUN_DIR"
-ln -sfn "$OUT_DIR" "$LINK_DIR"
-ln -sfn "$OUT_DIR" "$ROOT/result/sevennet/finetune/latest"
 ln -sfn "$OUT_DIR" "$LOCAL_RESULTS_DIR/latest"
 
 cd "$RUN_DIR" || exit 1
@@ -81,4 +78,4 @@ if [ -f "$CHECKPOINT" ]; then
 fi
 
 echo "Finetune output: $OUT_DIR"
-echo "Updated latest link: $ROOT/result/sevennet/finetune/latest"
+echo "Updated latest link: $LOCAL_RESULTS_DIR/latest"
