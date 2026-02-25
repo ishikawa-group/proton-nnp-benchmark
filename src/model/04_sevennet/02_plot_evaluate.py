@@ -12,6 +12,20 @@ import ase.io
 from sevenn.calculator import SevenNetCalculator
 
 
+def _pick_info_key(info, candidates):
+    for k in candidates:
+        if k in info:
+            return k
+    return None
+
+
+def _pick_array_key(arrays, candidates):
+    for k in candidates:
+        if k in arrays:
+            return k
+    return None
+
+
 def _density_scatter(ax, x, y, xlabel, ylabel, title):
     if len(x) == 0 or len(y) == 0:
         ax.set_axis_off()
@@ -58,18 +72,33 @@ def evaluate_trajectory(trajectory_file, checkpoint_path, output_dir):
         nnp_forces.append(atoms.get_forces())
         nnp_stress.extend(-1 * atoms.get_stress() * to_kbar)
 
-        # DFT reference keys (plain keys for SevenNet)
-        if "energy" in atoms.info:
-            dft_energy.append(atoms.info["energy"] / len(atoms))
-        if "forces" in atoms.arrays:
-            dft_forces.append(atoms.arrays["forces"])
-        if "stress" in atoms.info:
-            dft_stress.append(-1 * atoms.info["stress"] * to_kbar)
+        # DFT reference keys (support plain, REF_*, and DFT_* labels)
+        e_key = _pick_info_key(atoms.info, ["energy", "REF_energy", "DFT_energy"])
+        f_key = _pick_array_key(atoms.arrays, ["forces", "REF_forces", "DFT_forces"])
+        s_key = _pick_info_key(atoms.info, ["stress", "REF_stress", "DFT_stress"])
+        if e_key is not None:
+            dft_energy.append(atoms.info[e_key] / len(atoms))
+        if f_key is not None:
+            dft_forces.append(atoms.arrays[f_key])
+        if s_key is not None:
+            dft_stress.append(-1 * atoms.info[s_key] * to_kbar)
 
     dft_forces = np.concatenate([f.reshape(-1,) for f in dft_forces]) if dft_forces else np.array([])
     nnp_forces = np.concatenate([f.reshape(-1,) for f in nnp_forces]) if nnp_forces else np.array([])
     dft_stress = np.concatenate([s.reshape(-1,) for s in dft_stress]) if dft_stress else np.array([])
     nnp_stress = np.concatenate([s.reshape(-1,) for s in nnp_stress]) if nnp_stress else np.array([])
+
+    if len(dft_energy) == 0 and len(dft_forces) == 0 and len(dft_stress) == 0:
+        msg = (
+            "No reference labels found in trajectory. "
+            "Expected one of energy/REF_energy/DFT_energy, "
+            "forces/REF_forces/DFT_forces, stress/REF_stress/DFT_stress."
+        )
+        print(f"Error: {msg}")
+        metrics_file = os.path.join(output_dir, 'metrics.txt')
+        with open(metrics_file, 'w') as f:
+            f.write(f"Error: {msg}\n")
+        return float("nan"), float("nan"), float("nan")
 
     # Metrics
     def rmse(a, b):
