@@ -98,19 +98,24 @@ def main():
     test_frames = all_frames[n_train:]
 
     os.makedirs(args.output_dir, exist_ok=True)
-    train_path = os.path.join(args.output_dir, "train.xyz")
-    test_path = os.path.join(args.output_dir, "test.xyz")
+    train_path = os.path.join(args.output_dir, "train.extxyz")
+    test_path = os.path.join(args.output_dir, "test.extxyz")
     write(train_path, train_frames, format="extxyz")
     write(test_path, test_frames, format="extxyz")
 
     print(f"Saved train: {train_path} ({len(train_frames)} frames)")
     print(f"Saved test:  {test_path} ({len(test_frames)} frames)")
 
-    # Quick sanity check of exported keys.
+    # Quick sanity check of in-memory keys.
     if train_frames:
         sample = train_frames[0]
         print(f"Sample info keys: {sorted(sample.info.keys())}")
         print(f"Sample array keys: {sorted(sample.arrays.keys())}")
+
+    # Critical sanity check: read back from disk as extxyz and verify labels exist.
+    test0 = read(test_path, index=0, format="extxyz")
+    print(f"Readback test info keys: {sorted(test0.info.keys())}")
+    print(f"Readback test array keys: {sorted(test0.arrays.keys())}")
 
 
 if __name__ == "__main__":

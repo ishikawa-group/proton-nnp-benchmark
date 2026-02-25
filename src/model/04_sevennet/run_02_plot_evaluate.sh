@@ -19,7 +19,7 @@ TMP_VENV="$TMP_BASE/venv"
 DEFAULT_RESULT_DIR="$WORK_DIR/results/latest"
 RESULT_DIR="${1:-$DEFAULT_RESULT_DIR}"
 CHECKPOINT="$RESULT_DIR/run/checkpoint_best.pth"
-TEST_DATA="$WORK_DIR/data/test.xyz"
+TEST_DATA="$WORK_DIR/data/test.extxyz"
 
 if [ ! -f "$CHECKPOINT" ]; then
   echo "Error: checkpoint not found: $CHECKPOINT"

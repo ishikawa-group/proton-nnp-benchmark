@@ -12,8 +12,8 @@ module load miniconda/24.1.2
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 WORK_DIR="$ROOT/src/model/04_sevennet"
-DATASET="$WORK_DIR/data/train.xyz"
-TEST_DATA="$WORK_DIR/data/test.xyz"
+DATASET="$WORK_DIR/data/train.extxyz"
+TEST_DATA="$WORK_DIR/data/test.extxyz"
 LOCAL_RESULTS_DIR="$WORK_DIR/results"
 JOB_TAG="${JOB_ID:-manual}_$$"
 TMP_BASE="/tmp/${USER:-$(id -un)}/sevennet_${JOB_TAG}"
