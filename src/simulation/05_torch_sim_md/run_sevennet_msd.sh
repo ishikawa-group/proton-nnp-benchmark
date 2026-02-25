@@ -25,25 +25,18 @@ TEMP="${TEMPERATURES[$TASK_INDEX]}"
 CHECKPOINT_ARG=""
 
 ROOT="${PROJECT_ROOT%/src}"
-SEVENNET_CANDIDATES=(
-    "$PROJECT_ROOT/model/04_sevennet/results/latest/run/checkpoint_best.pth"
-    "$ROOT/result/sevennet/finetune/latest/run/checkpoint_best.pth"
-)
-for candidate in "${SEVENNET_CANDIDATES[@]}"; do
-    if [ -f "$candidate" ]; then
-        CHECKPOINT_ARG="--checkpoint $candidate"
-        SN_CKPT="$candidate"
-        break
-    fi
-done
+SN_CKPT_DEFAULT="$PROJECT_ROOT/model/04_sevennet/results/latest/run/checkpoint_best.pth"
+SN_CKPT="${SEVENNET_CKPT:-$SN_CKPT_DEFAULT}"
+if [ ! -f "$SN_CKPT" ]; then
+    echo "Error: finetuned SevenNet checkpoint not found: $SN_CKPT"
+    echo "Run src/model/04_sevennet/run_01_sevennet_finetune.sh first, or set SEVENNET_CKPT=/abs/path/to/checkpoint_best.pth"
+    exit 1
+fi
+CHECKPOINT_ARG="--checkpoint $SN_CKPT"
 
 echo "================================================"
 echo "Task ${SGE_TASK_ID}: model=sevennet  temp=${TEMP}K"
-if [ -n "$CHECKPOINT_ARG" ]; then
-    echo "Checkpoint: $SN_CKPT"
-else
-    echo "Checkpoint: pretrained"
-fi
+echo "Checkpoint: $SN_CKPT"
 echo "================================================"
 
 cd "$WORK_DIR"
