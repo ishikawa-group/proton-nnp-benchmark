@@ -14,10 +14,16 @@ ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 WORK_DIR="$ROOT/src/model/04_sevennet"
 DATASET="$WORK_DIR/data/train.extxyz"
 VALID_DATA="$WORK_DIR/data/valid.extxyz"
+LEGACY_TEST_DATA="$WORK_DIR/data/test.extxyz"
 LOCAL_RESULTS_DIR="$WORK_DIR/results"
 JOB_TAG="${JOB_ID:-manual}_$$"
 TMP_BASE="/tmp/${USER:-$(id -un)}/sevennet_${JOB_TAG}"
 TMP_VENV="$TMP_BASE/venv"
+
+# Backward compatibility: old dataset generator used test.extxyz.
+if [ ! -f "$VALID_DATA" ] && [ -f "$LEGACY_TEST_DATA" ]; then
+  cp "$LEGACY_TEST_DATA" "$VALID_DATA"
+fi
 
 if [ ! -f "$DATASET" ] || [ ! -f "$VALID_DATA" ]; then
   echo "Error: dataset files missing. Expected:"
@@ -60,11 +66,8 @@ cp "$WORK_DIR/input_full.yaml" input.yaml
 
 # Point training/validation data to extxyz files
 sed -i "s|^  load_trainset_path:.*|  load_trainset_path: [\"$DATASET\"]|" input.yaml
-if rg -n "^  #load_validset_path:" input.yaml >/dev/null 2>&1; then
-  sed -i "s|^  #load_validset_path:.*|  load_validset_path: [\"$VALID_DATA\"]|" input.yaml
-elif rg -n "^  load_validset_path:" input.yaml >/dev/null 2>&1; then
-  sed -i "s|^  load_validset_path:.*|  load_validset_path: [\"$VALID_DATA\"]|" input.yaml
-fi
+sed -i "s|^  #load_validset_path:.*|  load_validset_path: [\"$VALID_DATA\"]|" input.yaml
+sed -i "s|^  load_validset_path:.*|  load_validset_path: [\"$VALID_DATA\"]|" input.yaml
 
 # 2) Train / finetune
 sevenn input.yaml -s
