@@ -1,4 +1,8 @@
 #!/bin/bash
+#$ -cwd
+#$ -l cpu_4=1
+#$ -l h_rt=24:00:00
+#$ -N sevennet_evaluate
 
 # SevenNet Model Evaluation Script (official CLI)
 
