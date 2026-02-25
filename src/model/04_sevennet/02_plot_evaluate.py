@@ -6,6 +6,7 @@ import os
 import argparse
 import numpy as np
 import matplotlib.pyplot as plt
+import csv
 from scipy.stats import gaussian_kde
 from tqdm import tqdm
 import ase.io
@@ -216,6 +217,82 @@ def evaluate_trajectory(trajectory_file, checkpoint_path, output_dir):
     return energy_rmse, force_rmse, stress_rmse
 
 
+def plot_loss_curve_from_lc(checkpoint_path, output_dir):
+    run_dir = os.path.dirname(checkpoint_path)
+    lc_path = os.path.join(run_dir, "lc.csv")
+    if not os.path.isfile(lc_path):
+        print(f"Skip loss plot: lc.csv not found at {lc_path}")
+        return
+
+    with open(lc_path, "r", newline="") as f:
+        reader = csv.DictReader(f)
+        rows = list(reader)
+        headers = reader.fieldnames or []
+
+    if not rows or not headers:
+        print("Skip loss plot: empty lc.csv")
+        return
+
+    def _find_col(keys, must_have):
+        lower = {k: k.lower() for k in keys}
+        for k, v in lower.items():
+            if all(token in v for token in must_have):
+                return k
+        return None
+
+    epoch_col = _find_col(headers, ["epoch"])
+    train_loss_col = _find_col(headers, ["trainset", "totalloss"])
+    valid_loss_col = _find_col(headers, ["validset", "totalloss"])
+
+    if epoch_col is None:
+        print("Skip loss plot: epoch column not found in lc.csv")
+        return
+    if train_loss_col is None and valid_loss_col is None:
+        print("Skip loss plot: TotalLoss columns not found in lc.csv")
+        return
+
+    epochs = []
+    train_losses = []
+    valid_losses = []
+
+    for r in rows:
+        try:
+            e = float(r[epoch_col])
+        except Exception:
+            continue
+        epochs.append(e)
+        if train_loss_col is not None:
+            try:
+                train_losses.append(float(r[train_loss_col]))
+            except Exception:
+                train_losses.append(np.nan)
+        if valid_loss_col is not None:
+            try:
+                valid_losses.append(float(r[valid_loss_col]))
+            except Exception:
+                valid_losses.append(np.nan)
+
+    if len(epochs) == 0:
+        print("Skip loss plot: no valid numeric rows in lc.csv")
+        return
+
+    plt.figure(figsize=(6, 4))
+    if train_loss_col is not None:
+        plt.plot(epochs, train_losses, label="train TotalLoss", linewidth=1.5)
+    if valid_loss_col is not None:
+        plt.plot(epochs, valid_losses, label="valid TotalLoss", linewidth=1.5)
+    plt.xlabel("Epoch")
+    plt.ylabel("TotalLoss")
+    plt.title("SevenNet Loss Curve")
+    plt.grid(alpha=0.3)
+    plt.legend()
+    plt.tight_layout()
+    out = os.path.join(output_dir, "loss_curve.png")
+    plt.savefig(out, dpi=300, bbox_inches="tight")
+    plt.close()
+    print(f"Plot saved: {out}")
+
+
 def main():
     parser = argparse.ArgumentParser(description='Evaluate SevenNet model')
     parser.add_argument('--trajectory', type=str, required=True,
@@ -228,6 +305,7 @@ def main():
     args = parser.parse_args()
     
     evaluate_trajectory(args.trajectory, args.checkpoint, args.output_dir)
+    plot_loss_curve_from_lc(args.checkpoint, args.output_dir)
 
 
 if __name__ == '__main__':
