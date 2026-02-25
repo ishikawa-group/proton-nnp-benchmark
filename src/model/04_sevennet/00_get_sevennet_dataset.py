@@ -47,6 +47,16 @@ def to_sevennet_keys(atoms):
     return atoms
 
 
+def validate_labeled(frames):
+    missing_e, missing_f = 0, 0
+    for a in frames:
+        if "energy" not in a.info:
+            missing_e += 1
+        if "forces" not in a.arrays:
+            missing_f += 1
+    return missing_e, missing_f
+
+
 def main():
     args = parse_args()
     random.seed(args.seed)
@@ -71,6 +81,14 @@ def main():
         raise SystemExit("No frames were extracted from input directories.")
 
     all_frames = [to_sevennet_keys(a) for a in all_frames]
+
+    missing_e, missing_f = validate_labeled(all_frames)
+    if missing_e > 0 or missing_f > 0:
+        raise SystemExit(
+            f"Generated unlabeled dataset: missing energy in {missing_e}/{len(all_frames)} "
+            f"and forces in {missing_f}/{len(all_frames)} frames. "
+            "Check input source; it must come from labeled DFT outputs (OUTCAR/vasprun)."
+        )
 
     n_total = len(all_frames)
     n_train = int(n_total * args.train_ratio)
