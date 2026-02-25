@@ -20,7 +20,6 @@ JOB_TAG="${JOB_ID:-manual}_$$"
 TMP_BASE="/tmp/${USER:-$(id -un)}/sevennet_${JOB_TAG}"
 TMP_VENV="$TMP_BASE/venv"
 
-# Backward compatibility: old dataset generator used test.extxyz.
 if [ ! -f "$VALID_DATA" ] && [ -f "$LEGACY_TEST_DATA" ]; then
   cp "$LEGACY_TEST_DATA" "$VALID_DATA"
 fi
