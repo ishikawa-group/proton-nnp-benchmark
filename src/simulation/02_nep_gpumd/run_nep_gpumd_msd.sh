@@ -19,6 +19,10 @@ MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model.xyz"
 RESULTS_DIR="$PROJECT_ROOT/simulation/02_nep_gpumd/results/md"
 mkdir -p "$RESULTS_DIR"
 
+RUN_TAG="${RUN_TAG:-job_${JOB_ID:-$(date "+%Y%m%d_%H%M%S")}}"
+OUT_DIR="$RESULTS_DIR/$RUN_TAG"
+mkdir -p "$OUT_DIR"
+
 # Check inputs
 if [ ! -f "$NEP_POTENTIAL" ]; then
     echo "ERROR: NEP potential not found at $NEP_POTENTIAL"; exit 1
@@ -39,7 +43,7 @@ if [ "$TASK_INDEX" -lt 0 ] || [ "$TASK_INDEX" -ge "${#TEMPERATURES[@]}" ]; then
 fi
 TEMP=${TEMPERATURES[$TASK_INDEX]}
 
-cd "$RESULTS_DIR"
+cd "$OUT_DIR"
 
 # GPU sanity check (helps diagnose random CUDA 100 failures)
 echo "Host: $(hostname)"
@@ -68,7 +72,8 @@ cd ..
 echo "Running MSD production at ${TEMP}K..."
 echo "Model : $MODEL_XYZ"
 echo "NEP   : $NEP_POTENTIAL"
-echo "Dir   : results/md/T${TEMP}K"
+echo "Run   : $RUN_TAG"
+echo "Dir   : results/md/${RUN_TAG}/T${TEMP}K"
 echo "dt(fs): 0.5"
 echo "steps : 2000000"
 mkdir -p T${TEMP}K
