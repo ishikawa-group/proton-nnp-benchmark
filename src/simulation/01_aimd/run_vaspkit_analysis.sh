@@ -34,9 +34,7 @@ if [ ! -d "$AIMD_ROOT" ]; then
     exit 1
 fi
 
-if [ -n "$RUN_SCOPE" ]; then
-    TASK_GLOB="$RUN_SCOPE"
-fi
+[ -n "$RUN_SCOPE" ] && TASK_GLOB="$RUN_SCOPE"
 
 mkdir -p "$RESULTS_ROOT"
 
@@ -133,19 +131,34 @@ fi
 
 for task_dir in "${TASK_DIRS[@]}"; do
     [ -d "$task_dir" ] || continue
-    task_name="$(basename "$task_dir")"
+    task_name_raw="$(basename "$task_dir")"
+    task_group="$task_name_raw"
+    task_temp=""
+    if [[ "$task_name_raw" =~ ^(task_[0-9]+)_([0-9]+K)$ ]]; then
+        task_group="${BASH_REMATCH[1]}"
+        task_temp="${BASH_REMATCH[2]}"
+    fi
 
     if [ ! -f "$task_dir/OUTCAR" ] && [ ! -f "$task_dir/XDATCAR" ] && [ ! -f "$task_dir/vasprun.xml" ]; then
         echo "[SKIP] $(basename "$task_dir"): no VASP output found (OUTCAR/XDATCAR/vasprun.xml)"
         continue
     fi
 
-    echo "[TASK] $task_name"
-    ANALYSIS_ROOT="$RESULTS_ROOT/$task_name"
+    task_result_rel="$task_group${task_temp:+/$task_temp}"
+    if [ "$task_name_raw" = "$task_result_rel" ]; then
+        echo "[TASK] $task_name_raw"
+    else
+        echo "[TASK] $task_name_raw -> $task_result_rel"
+    fi
+    ANALYSIS_ROOT="$RESULTS_ROOT/$task_result_rel"
     mkdir -p "$ANALYSIS_ROOT"
     SUMMARY_FILE="$ANALYSIS_ROOT/summary.txt"
     {
-        echo "Task: $task_name"
+        echo "Task: $task_name_raw"
+        echo "Task group: $task_group"
+        if [ -n "$task_temp" ]; then
+            echo "Temperature tag: $task_temp"
+        fi
         echo "Source: $task_dir"
         echo "Results: $ANALYSIS_ROOT"
         echo "Benchmark set: $BENCHMARK_SET"
@@ -184,14 +197,10 @@ for task_dir in "${TASK_DIRS[@]}"; do
         return 0
     }
 
-    msd_done=0
-
     for analysis in $BENCHMARK_SET; do
         case "$analysis" in
             msd)
-                if run_task "msd" "$VASPKIT_TASK_MSD"; then
-                    msd_done=1
-                fi
+                run_task "msd" "$VASPKIT_TASK_MSD" || true
                 ;;
             rdf)
                 run_task "rdf" "$VASPKIT_TASK_RDF" || true
@@ -200,12 +209,10 @@ for task_dir in "${TASK_DIRS[@]}"; do
                 run_task "vacf" "$VASPKIT_TASK_VACF" || true
                 ;;
             diffusion)
-                if [ $msd_done -eq 0 ] && [ ! -f "$ANALYSIS_ROOT/msd/MSD.dat" ]; then
+                if [ ! -f "$ANALYSIS_ROOT/msd/MSD.dat" ]; then
                     echo "  [INFO] diffusion needs MSD.dat; running msd first"
                     echo "[INFO] diffusion needs MSD.dat; running msd first" >> "$SUMMARY_FILE"
-                    if run_task "msd" "$VASPKIT_TASK_MSD"; then
-                        msd_done=1
-                    fi
+                    run_task "msd" "$VASPKIT_TASK_MSD" || true
                 fi
                 run_task "diffusion" "$VASPKIT_TASK_DIFFUSION" || true
                 ;;
