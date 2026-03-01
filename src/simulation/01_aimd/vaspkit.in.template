@@ -1,0 +1,8 @@
+# Example VASPKIT batch input script
+# Replace these lines with the menu sequence you want.
+# One menu entry per line. Blank lines are ignored by most shells but kept for readability.
+
+# Example (placeholder only):
+# 601
+# 1
+# 0

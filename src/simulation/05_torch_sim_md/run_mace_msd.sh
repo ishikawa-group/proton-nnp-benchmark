@@ -15,13 +15,22 @@ WORK_DIR="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/simulation/05_tor
 PROJECT_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src"
 MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model.xyz"
 TEMPERATURES=(700 850 1000 1150)
+RESULTS_DIR="$WORK_DIR/results"
+RUN_TAG="${RUN_TAG:-job_${JOB_ID:-$(date "+%Y%m%d_%H%M%S")}}"
+OUT_DIR="$RESULTS_DIR/$RUN_TAG"
+OPT_DIR="$OUT_DIR/opt_${SGE_TASK_ID}"
 CONDA_ROOT="$WORK_DIR/.conda"
 CONDA_ENV_PREFIX="$CONDA_ROOT/envs/ts312"
 CONDA_PKGS_DIR="$CONDA_ROOT/pkgs"
 LOCK_DIR="$CONDA_ROOT/locks/ts312.lock"
 
 TASK_INDEX=$((SGE_TASK_ID - 1))
+if [ "$TASK_INDEX" -lt 0 ] || [ "$TASK_INDEX" -ge "${#TEMPERATURES[@]}" ]; then
+    echo "ERROR: SGE_TASK_ID=$SGE_TASK_ID out of range for TEMPERATURES (${#TEMPERATURES[@]} entries)"
+    exit 1
+fi
 TEMP="${TEMPERATURES[$TASK_INDEX]}"
+TEMP_DIR="$OUT_DIR/T${TEMP}K"
 
 CHECKPOINT_ARG=""
 CKPT=$(find "$PROJECT_ROOT/model/03_mace/results/latest" -maxdepth 1 -name "*.model" 2>/dev/null | head -1)
@@ -31,6 +40,8 @@ fi
 
 echo "================================================"
 echo "Task ${SGE_TASK_ID}: model=mace  temp=${TEMP}K"
+echo "Run tag   : ${RUN_TAG}"
+echo "Output dir: ${TEMP_DIR}"
 if [ -n "$CHECKPOINT_ARG" ]; then
     echo "Checkpoint: $CKPT"
 else
@@ -39,6 +50,15 @@ fi
 echo "================================================"
 
 cd "$WORK_DIR"
+mkdir -p "$RESULTS_DIR" "$OUT_DIR" "$OPT_DIR" "$TEMP_DIR"
+
+echo "Host: $(hostname)"
+if ! command -v nvidia-smi >/dev/null 2>&1; then
+    echo "ERROR: nvidia-smi not found on this node. Likely not a GPU node."
+    exit 1
+fi
+nvidia-smi || { echo "ERROR: No CUDA-capable device visible on this node."; exit 1; }
+
 mkdir -p "$CONDA_PKGS_DIR" "$CONDA_ROOT/envs" "$CONDA_ROOT/locks" "$WORK_DIR/.tmp"
 export CONDA_PKGS_DIRS="$CONDA_PKGS_DIR"
 export TMPDIR="$WORK_DIR/.tmp"
@@ -61,12 +81,29 @@ trap - EXIT
 conda run -p "$CONDA_ENV_PREFIX" python run_torch_sim_msd.py \
     --model mace \
     --temp "$TEMP" \
-    --steps 20000 \
+    --steps 2000000 \
     --timestep 0.0005 \
+    --out-dir "$TEMP_DIR" \
     --traj-format extxyz \
-    --traj-freq 200 \
-    --thermo-freq 50 \
+    --traj-freq 2000 \
+    --thermo-freq 2000 \
     --model-xyz "$MODEL_XYZ" \
     $CHECKPOINT_ARG
 
+for f in optimized.xyz opt.log; do
+    if [ -f "$TEMP_DIR/$f" ]; then
+        cp "$TEMP_DIR/$f" "$OPT_DIR/$f"
+    fi
+done
+
 echo "Task ${SGE_TASK_ID} done: mace at ${TEMP}K"
+
+# Usage:
+#   qsub -g tga-ishikawalab run_mace_msd.sh
+#   qsub -g tga-ishikawalab -v RUN_TAG=md1 run_mace_msd.sh
+#   qsub -g tga-ishikawalab -v RUN_TAG=md2 run_mace_msd.sh
+#
+# Notes:
+#   - Array tasks are fixed at -t 1-4 for temperatures: 700, 850, 1000, 1150 K.
+#   - Outputs are written to: results/<RUN_TAG>/T{TEMP}K
+#   - Optimization artifacts are mirrored to: results/<RUN_TAG>/opt_{SGE_TASK_ID}

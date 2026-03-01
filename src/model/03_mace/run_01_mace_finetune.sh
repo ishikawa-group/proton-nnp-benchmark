@@ -24,8 +24,7 @@ pip install --upgrade mace-torch matplotlib numpy ase scikit-learn
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 WORK_DIR="$ROOT/src/model/03_mace"
 DATA_DIR="$WORK_DIR/data"
-RESULT_DIR="$ROOT/result/mace/finetune"
-LOCAL_RESULTS_DIR="$WORK_DIR/results"
+RESULT_DIR="$WORK_DIR/results"
 
 TRAIN_FILE="$DATA_DIR/train.xyz"
 TEST_FILE="$DATA_DIR/test.xyz"
@@ -57,12 +56,8 @@ fi
 
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
 OUT_DIR="$RESULT_DIR/$TIMESTAMP"
-LINK_DIR="$LOCAL_RESULTS_DIR/$TIMESTAMP"
 mkdir -p "$OUT_DIR"
-mkdir -p "$LOCAL_RESULTS_DIR"
-ln -sfn "$OUT_DIR" "$LINK_DIR"
 ln -sfn "$OUT_DIR" "$RESULT_DIR/latest"
-ln -sfn "$OUT_DIR" "$LOCAL_RESULTS_DIR/latest"
 
 # Convert E0s keys to atomic numbers for MACE if needed.
 MACE_E0S_FILE="$OUT_DIR/e0s_mace.json"
