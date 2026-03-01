@@ -16,7 +16,7 @@ BIN="${BIN:-$ROOT/src/gpumd}"
 NEP_POTENTIAL="$PROJECT_ROOT/model/02_nep/results/latest/nep.txt"
 MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model.xyz"
 
-RESULTS_DIR="$PROJECT_ROOT/simulation/02_nep_gpumd/results/md"
+RESULTS_DIR="$PROJECT_ROOT/simulation/02_nep_gpumd/results"
 mkdir -p "$RESULTS_DIR"
 
 RUN_TAG="${RUN_TAG:-job_${JOB_ID:-$(date "+%Y%m%d_%H%M%S")}}"
@@ -73,7 +73,7 @@ echo "Running MSD production at ${TEMP}K..."
 echo "Model : $MODEL_XYZ"
 echo "NEP   : $NEP_POTENTIAL"
 echo "Run   : $RUN_TAG"
-echo "Dir   : results/md/${RUN_TAG}/T${TEMP}K"
+echo "Dir   : results/${RUN_TAG}/T${TEMP}K"
 echo "dt(fs): 0.5"
 echo "steps : 2000000"
 mkdir -p T${TEMP}K
@@ -102,11 +102,11 @@ EOF_IN
 echo "MSD production completed for task ${SGE_TASK_ID} at ${TEMP}K."
 
 # Usage:
-#   qsub run_nep_gpumd_msd.sh
-#   qsub -v RUN_TAG=md1 run_nep_gpumd_msd.sh
-#   qsub -v RUN_TAG=md2 run_nep_gpumd_msd.sh
+#   qsub -g tga-ishikawalab  run_nep_gpumd_msd.sh
+#   qsub -g tga-ishikawalab -v RUN_TAG=md1 run_nep_gpumd_msd.sh
+#   qsub -g tga-ishikawalab -v RUN_TAG=md2 run_nep_gpumd_msd.sh
 #
 # Notes:
 #   - Array tasks are fixed at -t 1-4 for temperatures: 700, 850, 1000, 1150 K.
-#   - Outputs are written to: results/md/<RUN_TAG>/T{TEMP}K
+#   - Outputs are written to: results/<RUN_TAG>/T{TEMP}K
 #   - If RUN_TAG is not provided, a timestamp/job-id based name is used.
