@@ -31,14 +31,14 @@ def main() -> int:
 
     failed = 0
     for script in SCRIPTS:
-        cmd = [sys.executable, str(this_dir / script), *cmd_extra]
-        print(f"[RUN ] {' '.join(cmd)}")
+        cmd = [sys.executable, "-u", str(this_dir / script), *cmd_extra]
+        print(f"[RUN ] {' '.join(cmd)}", flush=True)
         rc = subprocess.run(cmd, check=False).returncode
         if rc != 0:
             failed += 1
-            print(f"[FAIL] {script} rc={rc}")
+            print(f"[FAIL] {script} rc={rc}", flush=True)
         else:
-            print(f"[OK  ] {script}")
+            print(f"[OK  ] {script}", flush=True)
 
     if failed:
         print(f"[DONE] completed with failures: {failed}")

@@ -11,6 +11,15 @@ import matplotlib.pyplot as plt
 from _common import find_dat_files, load_numeric_table
 
 
+def _find_rdf_files(root: Path) -> list[Path]:
+    files = find_dat_files(root, "rdf", "RDF.dat")
+    if files:
+        return files
+    candidates = sorted(root.glob("**/rdf/*.dat")) + sorted(root.glob("**/rdf/*.DAT"))
+    keywords = ("rdf", "gofr", "g_r", "radial")
+    return [p for p in candidates if any(k in p.name.lower() for k in keywords)]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Plot RDF.dat to RDF.png")
     parser.add_argument("results_root", nargs="?", default="results")
@@ -18,9 +27,9 @@ def main() -> int:
     args = parser.parse_args()
 
     root = Path(args.results_root).expanduser().resolve()
-    files = find_dat_files(root, "rdf", "RDF.dat")
+    files = _find_rdf_files(root)
     if not files:
-        print(f"[WARN] no RDF.dat found under: {root}")
+        print(f"[WARN] no rdf .dat found under: {root}")
         return 0
 
     made = 0

@@ -21,6 +21,22 @@ from _common import (
 )
 
 
+def _find_diffusion_files(root: Path) -> list[Path]:
+    files: list[Path] = []
+    files.extend(find_dat_files(root, "msd", "DIFFUSION_COEFFICIENT.dat"))
+    files.extend(find_dat_files(root, "diffusion", "DIFFUSION_COEFFICIENT.dat"))
+    if files:
+        return sorted(set(files))
+
+    candidates = (
+        sorted(root.glob("**/msd/*.dat"))
+        + sorted(root.glob("**/msd/*.DAT"))
+        + sorted(root.glob("**/diffusion/*.dat"))
+        + sorted(root.glob("**/diffusion/*.DAT"))
+    )
+    return sorted(set(p for p in candidates if "diff" in p.name.lower()))
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Compute Arrhenius Ea from diffusion outputs")
     parser.add_argument("results_root", nargs="?", default="results")
@@ -28,9 +44,9 @@ def main() -> int:
     args = parser.parse_args()
 
     root = Path(args.results_root).expanduser().resolve()
-    files = find_dat_files(root, "diffusion", "DIFFUSION_COEFFICIENT.dat")
+    files = _find_diffusion_files(root)
     if not files:
-        print(f"[WARN] no DIFFUSION_COEFFICIENT.dat found under: {root}")
+        print(f"[WARN] no diffusion .dat found under: {root}")
         return 0
 
     grouped: dict[str, list[tuple[int, float, Path]]] = defaultdict(list)
