@@ -16,8 +16,6 @@ from _common import (
     extract_task_group,
     extract_temperature_k,
     find_dat_files,
-    load_numeric_table,
-    pick_last_positive,
 )
 
 
@@ -35,6 +33,38 @@ def _find_diffusion_files(root: Path) -> list[Path]:
         + sorted(root.glob("**/diffusion/*.DAT"))
     )
     return sorted(set(p for p in candidates if "diff" in p.name.lower()))
+
+
+def _extract_diffusion_value(dat: Path) -> float | None:
+    try:
+        data = np.loadtxt(dat)
+    except Exception:
+        return None
+
+    if data.ndim == 1:
+        vals = data[np.isfinite(data) & (data > 0)]
+        if vals.size == 0:
+            return None
+        return float(vals[-1])
+
+    if data.shape[1] < 2:
+        return None
+
+    cols = data[:, 1:]
+    best_last: float | None = None
+    best_count = -1
+    for idx in range(cols.shape[1]):
+        col = cols[:, idx]
+        valid = col[np.isfinite(col) & (col > 0)]
+        count = int(valid.size)
+        if count == 0:
+            continue
+        last_val = float(valid[-1])
+        if count > best_count:
+            best_count = count
+            best_last = last_val
+
+    return best_last
 
 
 def main() -> int:
@@ -56,8 +86,7 @@ def main() -> int:
             temp_k = extract_temperature_k(dat)
             if temp_k is None:
                 continue
-            data = load_numeric_table(dat)
-            d_val = pick_last_positive(data[:, 1])
+            d_val = _extract_diffusion_value(dat)
             if d_val is None:
                 continue
             task_group = extract_task_group(dat)
