@@ -7,7 +7,8 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-RESULTS_ROOT="$SCRIPT_DIR/results"
+WORK_DIR="${SGE_O_WORKDIR:-$PWD}"
+RESULTS_ROOT="${RESULTS_ROOT:-$WORK_DIR/results}"
 
 FOLDER_NAME="${1:-${RUN_TAG:-md1}}"
 TEMP_PLOT_SET="${TEMP_PLOT_SET:-msd msd_all msd_conv sdc thermo}"
@@ -25,6 +26,7 @@ fi
 if [ ! -d "$TARGET_FOLDER" ]; then
     echo "[ERROR] Target folder not found: $TARGET_FOLDER"
     echo "[USAGE] qsub -g tga-ishikawalab run_gpumdkit_analysis.sh [run_tag_or_abs_path]"
+    echo "[USAGE] RESULTS_ROOT=/abs/path qsub -g tga-ishikawalab run_gpumdkit_analysis.sh [run_tag_or_abs_path]"
     echo "[EXAMPLE] qsub -g tga-ishikawalab run_gpumdkit_analysis.sh md1"
     exit 1
 fi
@@ -46,8 +48,8 @@ trap cleanup EXIT
 GPUMDKIT_BIN="${GPUMDKIT_BIN:-}"
 if [ -n "$GPUMDKIT_BIN" ] && [ -x "$GPUMDKIT_BIN" ]; then
     :
-elif [ -x "$SCRIPT_DIR/tools/GPUMDkit/gpumdkit.sh" ]; then
-    GPUMDKIT_BIN="$SCRIPT_DIR/tools/GPUMDkit/gpumdkit.sh"
+elif [ -x "$WORK_DIR/tools/GPUMDkit/gpumdkit.sh" ]; then
+    GPUMDKIT_BIN="$WORK_DIR/tools/GPUMDkit/gpumdkit.sh"
 elif command -v gpumdkit.sh >/dev/null 2>&1; then
     GPUMDKIT_BIN="$(command -v gpumdkit.sh)"
 else
@@ -63,18 +65,20 @@ if [ ! -x "$GPUMDKIT_BIN" ]; then
 fi
 
 if [ -z "${GPUMD_path:-}" ]; then
-    export GPUMD_path="${GPUMD_ROOT:-$SCRIPT_DIR}"
+    export GPUMD_path="${GPUMD_ROOT:-$WORK_DIR}"
 fi
 
 if [ -z "${GPUMDkit_path:-}" ]; then
-    if [ -d "$SCRIPT_DIR/tools/GPUMDkit" ]; then
-        export GPUMDkit_path="$SCRIPT_DIR/tools/GPUMDkit"
+    if [ -d "$WORK_DIR/tools/GPUMDkit" ]; then
+        export GPUMDkit_path="$WORK_DIR/tools/GPUMDkit"
     elif [ -n "$TMP_DIR" ] && [ -d "$TMP_DIR/GPUMDkit" ]; then
         export GPUMDkit_path="$TMP_DIR/GPUMDkit"
     fi
 fi
 
 echo "[INFO] Analyzing folder: $FOLDER_NAME"
+echo "[INFO] Work dir      : $WORK_DIR"
+echo "[INFO] Script dir    : $SCRIPT_DIR"
 echo "[INFO] Target folder  : $TARGET_FOLDER"
 echo "[INFO] GPUMDkit    : $GPUMDKIT_BIN"
 echo "[INFO] GPUMD_path   : ${GPUMD_path:-<unset>}"
@@ -192,3 +196,4 @@ fi
 echo "[DONE] GPUMDkit analysis completed!"
 echo "[DONE] Plots saved to: $PLOTS_ROOT"
 echo "[USAGE] qsub -g tga-ishikawalab run_gpumdkit_analysis.sh [run_tag_or_abs_path]"
+echo "[USAGE] RESULTS_ROOT=/abs/path qsub -g tga-ishikawalab run_gpumdkit_analysis.sh [run_tag_or_abs_path]"
