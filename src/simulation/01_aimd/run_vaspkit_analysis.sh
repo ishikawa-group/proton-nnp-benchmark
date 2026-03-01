@@ -8,6 +8,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORK_DIR="${SGE_O_WORKDIR:-$SCRIPT_DIR}"
+RESULTS_ROOT="${RESULTS_ROOT:-$WORK_DIR/results}"
 TOOLS_DIR="$WORK_DIR/tools"
 INSTALL_DIR="$TOOLS_DIR/VASPKIT"
 LINK_PATH="$WORK_DIR/vaspkit"
@@ -36,6 +37,8 @@ fi
 if [ -n "$RUN_SCOPE" ]; then
     TASK_GLOB="$RUN_SCOPE"
 fi
+
+mkdir -p "$RESULTS_ROOT"
 
 install_from_tarball() {
     local tarball="$1"
@@ -116,6 +119,7 @@ fi
 echo "[INFO] AIMD root          : $AIMD_ROOT"
 echo "[INFO] Work dir           : $WORK_DIR"
 echo "[INFO] Script dir         : $SCRIPT_DIR"
+echo "[INFO] Results root       : $RESULTS_ROOT"
 echo "[INFO] VASPKIT bin        : $VASPKIT_BIN"
 echo "[INFO] Benchmark set      : $BENCHMARK_SET"
 echo "[INFO] Task map           : msd=$VASPKIT_TASK_MSD rdf=$VASPKIT_TASK_RDF vacf=$VASPKIT_TASK_VACF diffusion=$VASPKIT_TASK_DIFFUSION"
@@ -129,14 +133,15 @@ fi
 
 for task_dir in "${TASK_DIRS[@]}"; do
     [ -d "$task_dir" ] || continue
+    task_name="$(basename "$task_dir")"
 
     if [ ! -f "$task_dir/OUTCAR" ] && [ ! -f "$task_dir/XDATCAR" ] && [ ! -f "$task_dir/vasprun.xml" ]; then
         echo "[SKIP] $(basename "$task_dir"): no VASP output found (OUTCAR/XDATCAR/vasprun.xml)"
         continue
     fi
 
-    echo "[TASK] $(basename "$task_dir")"
-    ANALYSIS_ROOT="$task_dir/benchmark_vaspkit"
+    echo "[TASK] $task_name"
+    ANALYSIS_ROOT="$RESULTS_ROOT/$task_name/benchmark_vaspkit"
     mkdir -p "$ANALYSIS_ROOT"
 
     run_task() {
@@ -145,9 +150,20 @@ for task_dir in "${TASK_DIRS[@]}"; do
         local out_dir="$ANALYSIS_ROOT/$label"
         mkdir -p "$out_dir"
 
+        local input_file
+        for input_file in OUTCAR XDATCAR vasprun.xml CONTCAR POSCAR OSZICAR; do
+            if [ -f "$task_dir/$input_file" ] && [ ! -e "$out_dir/$input_file" ]; then
+                ln -s "$task_dir/$input_file" "$out_dir/$input_file"
+            fi
+        done
+
+        if [ "$label" = "diffusion" ] && [ ! -e "$out_dir/MSD.dat" ] && [ -f "$ANALYSIS_ROOT/msd/MSD.dat" ]; then
+            ln -s "$ANALYSIS_ROOT/msd/MSD.dat" "$out_dir/MSD.dat"
+        fi
+
         echo "  [RUN ] $label (task $task_id)"
         if ! (
-            cd "$task_dir"
+            cd "$out_dir"
             "$VASPKIT_BIN" -task "$task_id" > "$out_dir/vaspkit.log" 2>&1
         ); then
             echo "  [WARN] $label failed, see $out_dir/vaspkit.log"
@@ -172,7 +188,7 @@ for task_dir in "${TASK_DIRS[@]}"; do
                 run_task "vacf" "$VASPKIT_TASK_VACF" || true
                 ;;
             diffusion)
-                if [ $msd_done -eq 0 ] && [ ! -f "$task_dir/MSD.dat" ]; then
+                if [ $msd_done -eq 0 ] && [ ! -f "$ANALYSIS_ROOT/msd/MSD.dat" ]; then
                     echo "  [INFO] diffusion needs MSD.dat; running msd first"
                     if run_task "msd" "$VASPKIT_TASK_MSD"; then
                         msd_done=1
@@ -188,3 +204,4 @@ for task_dir in "${TASK_DIRS[@]}"; do
 done
 
 echo "[DONE] VASPKIT benchmark analysis completed."
+echo "[DONE] Results saved under: $RESULTS_ROOT"
