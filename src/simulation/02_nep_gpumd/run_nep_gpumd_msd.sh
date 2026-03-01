@@ -14,7 +14,7 @@ PROJECT_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src"
 ROOT="/gs/fs/tga-ishikawalab/yang/surface-diffusion-nnp/GPUMD"
 BIN="${BIN:-$ROOT/src/gpumd}"
 NEP_POTENTIAL="$PROJECT_ROOT/model/02_nep/results/latest/nep.txt"
-MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model_2x2x2.xyz"
+MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model.xyz"
 
 RESULTS_DIR="$PROJECT_ROOT/simulation/02_nep_gpumd/results/md"
 mkdir -p "$RESULTS_DIR"
@@ -69,6 +69,8 @@ echo "Running MSD production at ${TEMP}K..."
 echo "Model : $MODEL_XYZ"
 echo "NEP   : $NEP_POTENTIAL"
 echo "Dir   : results/md/T${TEMP}K"
+echo "dt(fs): 0.5"
+echo "steps : 2000000"
 mkdir -p T${TEMP}K
 cd T${TEMP}K
 
@@ -83,11 +85,11 @@ time_step 0.5
 ensemble nvt_nhc ${TEMP} ${TEMP} 100
 
 # MSD: H atoms are group 4 in this model (Ba=0, Zr=1, Y=2, O=3, H=4)
-compute_msd 20 10000 group 0 4
-dump_thermo 500
-dump_position 500
-dump_exyz 20000
-run 500000
+compute_msd 20 10000 group 0 4 every save_every 100000
+dump_thermo 2000
+dump_position 2000
+dump_exyz 50000
+run 2000000
 EOF_IN
 
 "$BIN" > gpumd_msd.log 2>&1
