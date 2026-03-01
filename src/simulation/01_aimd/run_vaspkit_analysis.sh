@@ -173,11 +173,16 @@ for task_dir in "${TASK_DIRS[@]}"; do
         mkdir -p "$out_dir"
 
         local input_file
-        for input_file in OUTCAR XDATCAR vasprun.xml CONTCAR POSCAR OSZICAR; do
+        for input_file in INCAR KPOINTS POTCAR OUTCAR XDATCAR vasprun.xml CONTCAR POSCAR OSZICAR; do
             if [ -f "$task_dir/$input_file" ] && [ ! -e "$out_dir/$input_file" ]; then
                 ln -s "$task_dir/$input_file" "$out_dir/$input_file"
             fi
         done
+
+        if [ ! -e "$out_dir/INCAR" ]; then
+            : > "$out_dir/INCAR"
+            echo "[INFO] Created empty INCAR for VASPKIT compatibility: $out_dir/INCAR" >> "$SUMMARY_FILE"
+        fi
 
         if [ "$label" = "diffusion" ] && [ ! -e "$out_dir/MSD.dat" ] && [ -f "$ANALYSIS_ROOT/msd/MSD.dat" ]; then
             ln -s "$ANALYSIS_ROOT/msd/MSD.dat" "$out_dir/MSD.dat"
