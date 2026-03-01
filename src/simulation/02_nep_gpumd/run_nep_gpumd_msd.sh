@@ -85,7 +85,7 @@ time_step 0.5
 ensemble nvt_nhc ${TEMP} ${TEMP} 100
 
 # MSD: H atoms are group 4 in this model (Ba=0, Zr=1, Y=2, O=3, H=4)
-compute_msd 20 10000 group 0 4 every save_every 100000
+compute_msd 20 10000 group 0 4 save_every 100000
 dump_thermo 2000
 dump_position 2000
 dump_exyz 50000
