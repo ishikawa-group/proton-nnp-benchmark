@@ -143,6 +143,15 @@ for task_dir in "${TASK_DIRS[@]}"; do
     echo "[TASK] $task_name"
     ANALYSIS_ROOT="$RESULTS_ROOT/$task_name"
     mkdir -p "$ANALYSIS_ROOT"
+    SUMMARY_FILE="$ANALYSIS_ROOT/summary.txt"
+    {
+        echo "Task: $task_name"
+        echo "Source: $task_dir"
+        echo "Results: $ANALYSIS_ROOT"
+        echo "Benchmark set: $BENCHMARK_SET"
+        echo "Timestamp: $(date '+%F %T')"
+        echo
+    } > "$SUMMARY_FILE"
 
     run_task() {
         local label="$1"
@@ -162,13 +171,16 @@ for task_dir in "${TASK_DIRS[@]}"; do
         fi
 
         echo "  [RUN ] $label (task $task_id)"
+        echo "[RUN ] $label (task $task_id)" >> "$SUMMARY_FILE"
         if ! (
             cd "$out_dir"
             "$VASPKIT_BIN" -task "$task_id" > "$out_dir/vaspkit.log" 2>&1
         ); then
             echo "  [WARN] $label failed, see $out_dir/vaspkit.log"
+            echo "[FAIL] $label log=$out_dir/vaspkit.log" >> "$SUMMARY_FILE"
             return 1
         fi
+        echo "[OK  ] $label log=$out_dir/vaspkit.log" >> "$SUMMARY_FILE"
         return 0
     }
 
@@ -190,6 +202,7 @@ for task_dir in "${TASK_DIRS[@]}"; do
             diffusion)
                 if [ $msd_done -eq 0 ] && [ ! -f "$ANALYSIS_ROOT/msd/MSD.dat" ]; then
                     echo "  [INFO] diffusion needs MSD.dat; running msd first"
+                    echo "[INFO] diffusion needs MSD.dat; running msd first" >> "$SUMMARY_FILE"
                     if run_task "msd" "$VASPKIT_TASK_MSD"; then
                         msd_done=1
                     fi
@@ -198,9 +211,13 @@ for task_dir in "${TASK_DIRS[@]}"; do
                 ;;
             *)
                 echo "  [SKIP] Unknown analysis key: $analysis"
+                echo "[SKIP] Unknown analysis key: $analysis" >> "$SUMMARY_FILE"
                 ;;
         esac
     done
+
+    echo >> "$SUMMARY_FILE"
+    echo "Finished: $(date '+%F %T')" >> "$SUMMARY_FILE"
 done
 
 echo "[DONE] VASPKIT benchmark analysis completed."
