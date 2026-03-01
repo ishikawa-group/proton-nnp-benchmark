@@ -22,6 +22,8 @@ mkdir -p "$RESULTS_DIR"
 RUN_TAG="${RUN_TAG:-job_${JOB_ID:-$(date "+%Y%m%d_%H%M%S")}}"
 OUT_DIR="$RESULTS_DIR/$RUN_TAG"
 mkdir -p "$OUT_DIR"
+STATUS_DIR="$OUT_DIR/_status"
+mkdir -p "$STATUS_DIR"
 
 # Check inputs
 if [ ! -f "$NEP_POTENTIAL" ]; then
@@ -42,6 +44,28 @@ if [ "$TASK_INDEX" -lt 0 ] || [ "$TASK_INDEX" -ge "${#TEMPERATURES[@]}" ]; then
     exit 1
 fi
 TEMP=${TEMPERATURES[$TASK_INDEX]}
+TASK_STATUS_FILE="$STATUS_DIR/task_${SGE_TASK_ID}_${TEMP}K.status"
+
+on_error() {
+    local line_no="$1"
+    {
+        echo "status=FAILED"
+        echo "task_id=${SGE_TASK_ID:-NA}"
+        echo "temperature=${TEMP}K"
+        echo "host=$(hostname)"
+        echo "line=$line_no"
+        echo "time=$(date '+%F %T')"
+    } > "$TASK_STATUS_FILE"
+}
+trap 'on_error $LINENO' ERR
+
+{
+    echo "status=STARTED"
+    echo "task_id=${SGE_TASK_ID:-NA}"
+    echo "temperature=${TEMP}K"
+    echo "host=$(hostname)"
+    echo "time=$(date '+%F %T')"
+} > "$TASK_STATUS_FILE"
 
 cd "$OUT_DIR"
 
@@ -97,9 +121,31 @@ dump_exyz 50000
 run 2000000
 EOF_IN
 
-"$BIN" > gpumd_msd.log 2>&1
+MAX_RETRIES="${MAX_RETRIES:-2}"
+attempt=1
+while true; do
+    if "$BIN" > gpumd_msd.log 2>&1; then
+        break
+    fi
+
+    if [ "$attempt" -ge "$MAX_RETRIES" ]; then
+        echo "ERROR: GPUMD failed after ${MAX_RETRIES} attempts at ${TEMP}K"
+        exit 1
+    fi
+
+    echo "WARN: GPUMD failed at ${TEMP}K (attempt ${attempt}/${MAX_RETRIES}), retrying..."
+    attempt=$((attempt+1))
+    sleep 5
+done
 
 echo "MSD production completed for task ${SGE_TASK_ID} at ${TEMP}K."
+{
+    echo "status=DONE"
+    echo "task_id=${SGE_TASK_ID:-NA}"
+    echo "temperature=${TEMP}K"
+    echo "host=$(hostname)"
+    echo "time=$(date '+%F %T')"
+} > "$TASK_STATUS_FILE"
 
 # Usage:
 #   qsub -g tga-ishikawalab  run_nep_gpumd_msd.sh
@@ -110,3 +156,5 @@ echo "MSD production completed for task ${SGE_TASK_ID} at ${TEMP}K."
 #   - Array tasks are fixed at -t 1-4 for temperatures: 700, 850, 1000, 1150 K.
 #   - Outputs are written to: results/<RUN_TAG>/T{TEMP}K
 #   - If RUN_TAG is not provided, a timestamp/job-id based name is used.
+#   - Per-task status files are written to: results/<RUN_TAG>/_status/
+#     (task_<SGE_TASK_ID>_<TEMP>K.status)
