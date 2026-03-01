@@ -100,3 +100,13 @@ EOF_IN
 "$BIN" > gpumd_msd.log 2>&1
 
 echo "MSD production completed for task ${SGE_TASK_ID} at ${TEMP}K."
+
+# Usage:
+#   qsub run_nep_gpumd_msd.sh
+#   qsub -v RUN_TAG=md1 run_nep_gpumd_msd.sh
+#   qsub -v RUN_TAG=md2 run_nep_gpumd_msd.sh
+#
+# Notes:
+#   - Array tasks are fixed at -t 1-4 for temperatures: 700, 850, 1000, 1150 K.
+#   - Outputs are written to: results/md/<RUN_TAG>/T{TEMP}K
+#   - If RUN_TAG is not provided, a timestamp/job-id based name is used.
