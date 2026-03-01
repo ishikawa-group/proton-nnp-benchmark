@@ -8,11 +8,11 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WORK_DIR="${SGE_O_WORKDIR:-$SCRIPT_DIR}"
-POST_DIR="$SCRIPT_DIR/postprocess"
+POST_DIR="$WORK_DIR/postprocess"
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 RUNNER_PY="$POST_DIR/run_all_postprocess.py"
 
-RESULTS_ROOT_DEFAULT="$SCRIPT_DIR/results"
+RESULTS_ROOT_DEFAULT="$WORK_DIR/results"
 RESULTS_ROOT="${1:-${RESULTS_ROOT:-$RESULTS_ROOT_DEFAULT}}"
 
 EXTRA_ARGS=()
@@ -38,6 +38,7 @@ fi
 
 echo "[INFO] Work dir     : $WORK_DIR"
 echo "[INFO] Script dir   : $SCRIPT_DIR"
+echo "[INFO] Post dir     : $POST_DIR"
 echo "[INFO] Results root : $RESULTS_ROOT"
 if [[ ${#EXTRA_ARGS[@]} -gt 0 ]]; then
     echo "[INFO] Extra args   : ${EXTRA_ARGS[*]}"
@@ -46,6 +47,6 @@ fi
 "$PYTHON_BIN" "$RUNNER_PY" "$RESULTS_ROOT" "${EXTRA_ARGS[@]}"
 
 echo "[DONE] qsub postprocess finished."
-echo "[USAGE] qsub -g tga-ishikawalab run_postprocess_qsub.sh [results_root]"
-echo "[EXAMPLE] qsub -g tga-ishikawalab run_postprocess_qsub.sh"
-echo "[EXAMPLE] OVERWRITE=1 qsub -g tga-ishikawalab run_postprocess_qsub.sh"
+echo "[USAGE] qsub -g tga-ishikawalab run_postprocess.sh [results_root]"
+echo "[EXAMPLE] qsub -g tga-ishikawalab run_postprocess.sh"
+echo "[EXAMPLE] OVERWRITE=1 qsub -g tga-ishikawalab run_postprocess.sh"
