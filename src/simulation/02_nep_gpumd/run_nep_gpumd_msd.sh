@@ -11,7 +11,7 @@ module purge
 module load cuda/11.8.0 gcc/14.2.0
 
 PROJECT_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src"
-ROOT="/gs/fs/tga-ishikawalab/yang/surface-diffusion-nnp/GPUMD"
+ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/model/02_nep/GPUMD"
 BIN="${BIN:-$ROOT/src/gpumd}"
 NEP_POTENTIAL="$PROJECT_ROOT/model/02_nep/results/latest/nep.txt"
 MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model.xyz"
