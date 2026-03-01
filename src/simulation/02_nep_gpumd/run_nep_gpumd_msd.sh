@@ -41,28 +41,28 @@ TEMP=${TEMPERATURES[$TASK_INDEX]}
 
 cd "$RESULTS_DIR"
 
-# Use one shared optimized structure for all temperature-array tasks
-OPT_DIR="shared_opt"
-(
-    flock -x 200
-    if [ -f "$OPT_DIR/model.xyz" ] && [ -f "$OPT_DIR/.source_model" ] && grep -Fxq "$MODEL_XYZ" "$OPT_DIR/.source_model"; then
-        echo "Task ${SGE_TASK_ID}: Reusing existing optimized structure in $OPT_DIR"
-        exit 0
-    fi
-    echo "Task ${SGE_TASK_ID}: Performing optimization (build $OPT_DIR)..."
-    rm -rf "$OPT_DIR"
-    mkdir -p "$OPT_DIR" && cd "$OPT_DIR"
-    cp "$MODEL_XYZ" model.xyz
-    cp "$NEP_POTENTIAL" nep.txt
-    cat > run.in <<EOF_IN
+# GPU sanity check (helps diagnose random CUDA 100 failures)
+echo "Host: $(hostname)"
+if ! command -v nvidia-smi >/dev/null 2>&1; then
+    echo "ERROR: nvidia-smi not found on this node. Likely not a GPU node."
+    exit 1
+fi
+nvidia-smi || { echo "ERROR: No CUDA-capable device visible on this node."; exit 1; }
+
+# Per-task optimization directory (avoid race between array tasks)
+OPT_DIR="opt_${SGE_TASK_ID}"
+echo "Task ${SGE_TASK_ID}: Performing optimization (build $OPT_DIR)..."
+rm -rf "$OPT_DIR"
+mkdir -p "$OPT_DIR" && cd "$OPT_DIR"
+cp "$MODEL_XYZ" model.xyz
+cp "$NEP_POTENTIAL" nep.txt
+cat > run.in <<EOF_IN
 potential nep.txt
 minimize fire 0.01 1000
 dump_position 1
 EOF_IN
-    "$BIN" > opt.log 2>&1
-    echo "$MODEL_XYZ" > .source_model
-    cd ..
-) 200>/tmp/opt_lock_msd
+"$BIN" > opt.log 2>&1
+cd ..
 
 # MSD production simulation at one temperature
 echo "Running MSD production at ${TEMP}K..."
