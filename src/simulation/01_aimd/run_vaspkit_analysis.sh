@@ -7,9 +7,10 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TOOLS_DIR="$SCRIPT_DIR/tools"
+WORK_DIR="${SGE_O_WORKDIR:-$SCRIPT_DIR}"
+TOOLS_DIR="$WORK_DIR/tools"
 INSTALL_DIR="$TOOLS_DIR/VASPKIT"
-LINK_PATH="$SCRIPT_DIR/vaspkit"
+LINK_PATH="$WORK_DIR/vaspkit"
 DOWNLOAD_DIR="$TOOLS_DIR/downloads"
 
 AIMD_ROOT="${AIMD_ROOT:-/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/model/01_vasp/2_aimd_tasks}"
@@ -113,6 +114,8 @@ if [ ! -x "$VASPKIT_BIN" ]; then
 fi
 
 echo "[INFO] AIMD root          : $AIMD_ROOT"
+echo "[INFO] Work dir           : $WORK_DIR"
+echo "[INFO] Script dir         : $SCRIPT_DIR"
 echo "[INFO] VASPKIT bin        : $VASPKIT_BIN"
 echo "[INFO] Benchmark set      : $BENCHMARK_SET"
 echo "[INFO] Task map           : msd=$VASPKIT_TASK_MSD rdf=$VASPKIT_TASK_RDF vacf=$VASPKIT_TASK_VACF diffusion=$VASPKIT_TASK_DIFFUSION"
