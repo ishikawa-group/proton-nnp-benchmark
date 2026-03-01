@@ -141,7 +141,7 @@ for task_dir in "${TASK_DIRS[@]}"; do
     fi
 
     echo "[TASK] $task_name"
-    ANALYSIS_ROOT="$RESULTS_ROOT/$task_name/benchmark_vaspkit"
+    ANALYSIS_ROOT="$RESULTS_ROOT/$task_name"
     mkdir -p "$ANALYSIS_ROOT"
 
     run_task() {
