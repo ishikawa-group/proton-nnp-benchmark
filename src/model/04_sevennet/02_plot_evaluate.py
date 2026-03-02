@@ -213,14 +213,14 @@ def evaluate_trajectory(trajectory_file, checkpoint_path, output_dir):
     fig, axs = plt.subplots(2, 2, figsize=(10, 9))
     _density_scatter(
         axs[0, 0],
-        dft_energy_mev, nnp_energy_mev,
-        "DFT energy (meV/atom)", "SevenNet energy (meV/atom)",
+        dft_energy_f, nnp_energy_f,
+        "DFT energy (eV/atom)", "SevenNet energy (eV/atom)",
         "Energy"
     )
     _density_scatter(
         axs[0, 1],
-        dft_forces_mev, nnp_forces_mev,
-        r"DFT force (meV/$\AA$)", r"SevenNet force (meV/$\AA$)",
+        dft_forces_f, nnp_forces_f,
+        r"DFT force (eV/$\AA$)", r"SevenNet force (eV/$\AA$)",
         "Force"
     )
     _density_scatter(

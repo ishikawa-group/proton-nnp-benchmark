@@ -55,7 +55,7 @@ def collect_parity_data(ref_xyz: Path, pred_xyz: Path):
     ref = ref[:n]
     pred = pred[:n]
 
-    # Energy parity (per atom, meV/atom)
+    # Energy parity (per atom, eV/atom)
     er, ep = [], []
     for a_ref, a_pred in zip(ref, pred):
         e_ref = a_ref.info.get("REF_energy")
@@ -68,10 +68,10 @@ def collect_parity_data(ref_xyz: Path, pred_xyz: Path):
         if e_pred is None:
             continue
         nat = len(a_ref)
-        er.append((float(e_ref) / nat) * EV_TO_MEV)
-        ep.append((float(e_pred) / nat) * EV_TO_MEV)
+        er.append(float(e_ref) / nat)
+        ep.append(float(e_pred) / nat)
 
-    # Force parity (all components, meV/A)
+    # Force parity (all components, eV/A)
     fr, fp = [], []
     for a_ref, a_pred in zip(ref, pred):
         if "REF_forces" not in a_ref.arrays:
@@ -82,8 +82,8 @@ def collect_parity_data(ref_xyz: Path, pred_xyz: Path):
         f_ref = np.asarray(a_ref.arrays["REF_forces"]).reshape(-1)
         f_pred = np.asarray(a_pred.arrays[pred_key]).reshape(-1)
         m = min(len(f_ref), len(f_pred))
-        fr.extend((f_ref[:m] * EV_TO_MEV).tolist())
-        fp.extend((f_pred[:m] * EV_TO_MEV).tolist())
+        fr.extend(f_ref[:m].tolist())
+        fp.extend(f_pred[:m].tolist())
 
     # Stress parity (all components)
     sr, sp = [], []
@@ -106,7 +106,18 @@ def collect_parity_data(ref_xyz: Path, pred_xyz: Path):
     return er, ep, fr, fp, sr, sp
 
 
-def _scatter_parity(ax, xr, xp, xlabel, ylabel, title_prefix, size=8, alpha=0.5):
+def _scatter_parity(
+    ax,
+    xr,
+    xp,
+    xlabel,
+    ylabel,
+    title_prefix,
+    size=8,
+    alpha=0.5,
+    error_scale=1.0,
+    error_unit="",
+):
     if not xr or not xp:
         ax.set_axis_off()
         return
@@ -117,7 +128,10 @@ def _scatter_parity(ax, xr, xp, xlabel, ylabel, title_prefix, size=8, alpha=0.5)
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
     r2 = _r2_score(xr, xp)
-    ax.set_title(f"{title_prefix}  MAE={_mae(xr, xp):.4f}, RMSE={_rmse(xr, xp):.4f}, R²={r2:.4f}")
+    mae_val = _mae(xr, xp) * error_scale
+    rmse_val = _rmse(xr, xp) * error_scale
+    unit_suffix = f" {error_unit}" if error_unit else ""
+    ax.set_title(f"{title_prefix}  MAE={mae_val:.4f}{unit_suffix}, RMSE={rmse_val:.4f}{unit_suffix}, R²={r2:.4f}")
 
 
 def plot_parity(ref_xyz: Path, pred_xyz: Path, out_dir: Path) -> None:
@@ -202,8 +216,30 @@ def plot_summary_2x2(out_dir: Path, loss_xy, parity_data):
         ax_loss.set_axis_off()
 
     er, ep, fr, fp, sr, sp = parity_data
-    _scatter_parity(ax_e, er, ep, "DFT Energy (meV/atom)", "MACE Energy (meV/atom)", "Energy", size=8, alpha=0.55)
-    _scatter_parity(ax_f, fr, fp, "DFT Force (meV/A)", "MACE Force (meV/A)", "Force", size=3, alpha=0.3)
+    _scatter_parity(
+        ax_e,
+        er,
+        ep,
+        "DFT Energy (eV/atom)",
+        "MACE Energy (eV/atom)",
+        "Energy",
+        size=8,
+        alpha=0.55,
+        error_scale=EV_TO_MEV,
+        error_unit="meV",
+    )
+    _scatter_parity(
+        ax_f,
+        fr,
+        fp,
+        "DFT Force (eV/A)",
+        "MACE Force (eV/A)",
+        "Force",
+        size=3,
+        alpha=0.3,
+        error_scale=EV_TO_MEV,
+        error_unit="meV",
+    )
     _scatter_parity(ax_s, sr, sp, "DFT Stress", "MACE Stress", "Stress", size=6, alpha=0.4)
 
     fig.tight_layout()
