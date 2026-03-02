@@ -21,8 +21,8 @@ OUT_DIR="$RESULTS_DIR/$RUN_TAG"
 OPT_DIR="$OUT_DIR/opt_${SGE_TASK_ID}"
 CONDA_ROOT="$WORK_DIR/.conda"
 CONDA_PKGS_DIR="$CONDA_ROOT/pkgs"
-LOCK_DIR="$CONDA_ROOT/locks/mace_env.lock"
-CONDA_ENV_NAME="mace_env"
+LOCK_DIR="$CONDA_ROOT/locks/ts312_mace.lock"
+CONDA_ENV_NAME="ts312_mace"
 PIN_FILE="$PROJECT_ROOT/model/03_mace/mace_env_pins.txt"
 
 TASK_INDEX=$((SGE_TASK_ID - 1))
@@ -72,12 +72,15 @@ mkdir -p "$XDG_CACHE_HOME" "$PIP_CACHE_DIR"
 while ! mkdir "$LOCK_DIR" 2>/dev/null; do sleep 5; done
 trap 'rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
 if ! conda info --envs | grep -q "${CONDA_ENV_NAME}"; then
-    conda create -y -n "${CONDA_ENV_NAME}" python=3.10 --solver classic
+    conda create -y -n "${CONDA_ENV_NAME}" python=3.12 --solver classic
 fi
 
 if [ -f "$PIN_FILE" ]; then
     echo "Installing pinned MACE runtime deps from: $PIN_FILE"
-    conda run -n "$CONDA_ENV_NAME" python -m pip install --no-cache-dir -r "$PIN_FILE"
+    if ! conda run -n "$CONDA_ENV_NAME" python -m pip install --no-cache-dir -r "$PIN_FILE"; then
+        echo "Warning: pinned deps install failed in ${CONDA_ENV_NAME}; falling back to compatible latest deps"
+        conda run -n "$CONDA_ENV_NAME" python -m pip install --no-cache-dir mace-torch matplotlib numpy ase scikit-learn
+    fi
 else
     echo "Pin file not found, using fallback deps (run finetune once to generate pins): $PIN_FILE"
     conda run -n "$CONDA_ENV_NAME" python -m pip install --no-cache-dir mace-torch matplotlib numpy ase scikit-learn
