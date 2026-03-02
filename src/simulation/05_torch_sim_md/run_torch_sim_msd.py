@@ -71,10 +71,16 @@ def load_model(model_key: str, model_name: str | None, checkpoint: str | None, d
     if model_key == "mace":
         from mace.calculators.foundations_models import mace_mp
         from torch_sim.models.mace import MaceModel
+        name = model_name or "medium"
         if checkpoint:
-            raw = mace_mp(model=checkpoint, return_raw_model=True)
+            try:
+                raw = mace_mp(model=checkpoint, return_raw_model=True)
+            except Exception as exc:
+                print(f"[WARN] failed to load mace checkpoint: {checkpoint}")
+                print(f"[WARN] reason: {exc}")
+                print(f"[WARN] falling back to foundation model: {name}")
+                raw = mace_mp(model=name, return_raw_model=True)
         else:
-            name = model_name or "medium"
             raw = mace_mp(model=name, return_raw_model=True)
         return MaceModel(model=raw, device=device)
 
@@ -101,9 +107,15 @@ def load_ase_calculator(model_key: str, model_name: str | None, checkpoint: str 
 
     if model_key == "mace":
         from mace.calculators.foundations_models import mace_mp
-        if checkpoint:
-            return mace_mp(model=checkpoint, device=device.type)
         name = model_name or "medium"
+        if checkpoint:
+            try:
+                return mace_mp(model=checkpoint, device=device.type)
+            except Exception as exc:
+                print(f"[WARN] failed to load mace checkpoint for pre-opt: {checkpoint}")
+                print(f"[WARN] reason: {exc}")
+                print(f"[WARN] falling back to foundation model for pre-opt: {name}")
+                return mace_mp(model=name, device=device.type)
         return mace_mp(model=name, device=device.type)
 
     if model_key == "sevennet":

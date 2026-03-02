@@ -80,6 +80,7 @@ if [ -n "$MISSING_MODULES" ]; then
 fi
 rmdir "$LOCK_DIR" 2>/dev/null || true
 trap - EXIT
+unset TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD
 # shellcheck disable=SC2086
 conda run -p "$CONDA_ENV_PREFIX" python run_torch_sim_msd.py \
     --model mace \
