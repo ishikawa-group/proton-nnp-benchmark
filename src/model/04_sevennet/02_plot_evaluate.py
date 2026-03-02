@@ -13,6 +13,9 @@ import ase.io
 from sevenn.calculator import SevenNetCalculator
 
 
+EV_TO_MEV = 1000.0
+
+
 def _pick_info_key(info, candidates):
     for k in candidates:
         if k in info:
@@ -60,6 +63,18 @@ def _finite_pair(x, y):
     ya = np.asarray(y, dtype=float)
     m = np.isfinite(xa) & np.isfinite(ya)
     return xa[m], ya[m], int(np.sum(m)), len(xa)
+
+
+def r2_score(y_true, y_pred):
+    yt = np.asarray(y_true, dtype=float)
+    yp = np.asarray(y_pred, dtype=float)
+    if yt.size == 0 or yp.size == 0:
+        return float("nan")
+    ss_tot = float(np.sum((yt - np.mean(yt)) ** 2))
+    if ss_tot == 0.0:
+        return float("nan")
+    ss_res = float(np.sum((yt - yp) ** 2))
+    return 1.0 - ss_res / ss_tot
 
 
 def evaluate_trajectory(trajectory_file, checkpoint_path, output_dir):
@@ -149,22 +164,36 @@ def evaluate_trajectory(trajectory_file, checkpoint_path, output_dir):
     def rmse(a, b):
         return float(np.sqrt(np.mean((np.asarray(a) - np.asarray(b)) ** 2))) if len(a) and len(b) else float("nan")
 
-    energy_rmse = rmse(dft_energy_f, nnp_energy_f)
-    force_rmse = rmse(dft_forces_f, nnp_forces_f)
+    dft_energy_mev = dft_energy_f * EV_TO_MEV
+    nnp_energy_mev = nnp_energy_f * EV_TO_MEV
+    dft_forces_mev = dft_forces_f * EV_TO_MEV
+    nnp_forces_mev = nnp_forces_f * EV_TO_MEV
+
+    energy_rmse = rmse(dft_energy_mev, nnp_energy_mev)
+    force_rmse = rmse(dft_forces_mev, nnp_forces_mev)
     stress_rmse = rmse(dft_stress_f, nnp_stress_f)
+    energy_r2 = r2_score(dft_energy_mev, nnp_energy_mev)
+    force_r2 = r2_score(dft_forces_mev, nnp_forces_mev)
+    stress_r2 = r2_score(dft_stress_f, nnp_stress_f)
 
     print(f"\n=== Evaluation Results ===")
-    print(f"Energy RMSE: {energy_rmse:.6f} eV/atom")
-    print(f"Force RMSE:  {force_rmse:.6f} eV/Å")
+    print(f"Energy RMSE: {energy_rmse:.6f} meV/atom")
+    print(f"Energy R²:   {energy_r2:.6f}")
+    print(f"Force RMSE:  {force_rmse:.6f} meV/Å")
+    print(f"Force R²:    {force_r2:.6f}")
     print(f"Stress RMSE: {stress_rmse:.6f} kbar")
+    print(f"Stress R²:   {stress_r2:.6f}")
     print(f"Valid points: energy {n_energy_valid}/{n_energy_total}, "
           f"force {n_force_valid}/{n_force_total}, stress {n_stress_valid}/{n_stress_total}")
 
     metrics_file = os.path.join(output_dir, 'metrics.txt')
     with open(metrics_file, 'w') as f:
-        f.write(f"Energy RMSE: {energy_rmse:.6f} eV/atom\n")
-        f.write(f"Force RMSE:  {force_rmse:.6f} eV/Å\n")
+        f.write(f"Energy RMSE: {energy_rmse:.6f} meV/atom\n")
+        f.write(f"Energy R²:   {energy_r2:.6f}\n")
+        f.write(f"Force RMSE:  {force_rmse:.6f} meV/Å\n")
+        f.write(f"Force R²:    {force_r2:.6f}\n")
         f.write(f"Stress RMSE: {stress_rmse:.6f} kbar\n")
+        f.write(f"Stress R²:   {stress_r2:.6f}\n")
         f.write(
             f"Valid points: energy {n_energy_valid}/{n_energy_total}, "
             f"force {n_force_valid}/{n_force_total}, stress {n_stress_valid}/{n_stress_total}\n"
@@ -184,14 +213,14 @@ def evaluate_trajectory(trajectory_file, checkpoint_path, output_dir):
     fig, axs = plt.subplots(2, 2, figsize=(10, 9))
     _density_scatter(
         axs[0, 0],
-        dft_energy_f, nnp_energy_f,
-        "DFT energy (eV/atom)", "SevenNet energy (eV/atom)",
+        dft_energy_mev, nnp_energy_mev,
+        "DFT energy (meV/atom)", "SevenNet energy (meV/atom)",
         "Energy"
     )
     _density_scatter(
         axs[0, 1],
-        dft_forces_f, nnp_forces_f,
-        r"DFT force (eV/$\AA$)", r"SevenNet force (eV/$\AA$)",
+        dft_forces_mev, nnp_forces_mev,
+        r"DFT force (meV/$\AA$)", r"SevenNet force (meV/$\AA$)",
         "Force"
     )
     _density_scatter(
@@ -203,9 +232,12 @@ def evaluate_trajectory(trajectory_file, checkpoint_path, output_dir):
     axs[1, 1].axis("off")
     axs[1, 1].text(
         0.05, 0.8,
-        f"Energy RMSE: {energy_rmse:.4f} eV/atom\n"
-        f"Force RMSE:  {force_rmse:.4f} eV/Å\n"
-        f"Stress RMSE: {stress_rmse:.4f} kbar",
+        f"Energy RMSE: {energy_rmse:.4f} meV/atom\n"
+        f"Energy R²:   {energy_r2:.4f}\n"
+        f"Force RMSE:  {force_rmse:.4f} meV/Å\n"
+        f"Force R²:    {force_r2:.4f}\n"
+        f"Stress RMSE: {stress_rmse:.4f} kbar\n"
+        f"Stress R²:   {stress_r2:.4f}",
         fontsize=10
     )
     fig.tight_layout()
