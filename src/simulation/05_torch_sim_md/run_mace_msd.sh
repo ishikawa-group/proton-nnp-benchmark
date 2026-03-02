@@ -75,8 +75,9 @@ trap 'rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
 if [ -x "$CONDA_ENV_PREFIX/bin/python" ]; then
     echo "Using existing conda env: $CONDA_ENV_PREFIX"
 elif [ -d "$CONDA_ENV_PREFIX" ]; then
-    echo "Conda prefix exists but python missing; repairing env: $CONDA_ENV_PREFIX"
-    conda install -y -p "$CONDA_ENV_PREFIX" python=3.12 --solver classic
+    echo "Conda prefix exists but is invalid; recreating env: $CONDA_ENV_PREFIX"
+    rm -rf "$CONDA_ENV_PREFIX"
+    conda create -y -p "$CONDA_ENV_PREFIX" python=3.12 --solver classic
 else
     echo "Creating conda env: $CONDA_ENV_PREFIX"
     conda create -y -p "$CONDA_ENV_PREFIX" python=3.12 --solver classic
