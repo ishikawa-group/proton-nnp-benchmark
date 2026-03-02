@@ -28,8 +28,8 @@ lambda_e   1
 lambda_f   5
 lambda_v   0.05
 batch      5000
-population 10
-generation 80000
+population 50
+generation 60000
 save_potential 5000 0 1
 """
     Path("nep.in").write_text(nep_in)
