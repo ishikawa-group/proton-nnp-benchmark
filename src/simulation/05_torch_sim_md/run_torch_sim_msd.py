@@ -162,41 +162,21 @@ def compute_msd(positions: np.ndarray, species: list[str], target: str = "H"):
 
 def load_positions_from_trajectory(ts, traj_file: str):
     with ts.TorchSimTrajectory(traj_file) as traj:
-        candidate_keys = ["position", "positions", "pos", "coords", "coordinate"]
+        try:
+            arr = np.asarray(traj.get_array("positions"))
+            if arr.ndim >= 3 and arr.shape[-1] == 3:
+                return arr, "positions"
+        except Exception:
+            pass
 
-        for key in candidate_keys:
-            try:
-                arr = np.asarray(traj.get_array(key))
-                if arr.ndim >= 3 and arr.shape[-1] == 3:
-                    return arr, key
-            except Exception:
-                pass
+        try:
+            arr = np.asarray(traj.get_array("position"))
+            if arr.ndim >= 3 and arr.shape[-1] == 3:
+                return arr, "position"
+        except Exception:
+            pass
 
-        discovered = []
-        for attr in ("registry", "_registry", "array_registry", "_array_registry"):
-            reg = getattr(traj, attr, None)
-            if reg is None:
-                continue
-            try:
-                if isinstance(reg, dict):
-                    discovered.extend(list(reg.keys()))
-                else:
-                    discovered.extend(list(reg))
-            except Exception:
-                pass
-
-        for key in list(dict.fromkeys([str(k) for k in discovered])):
-            try:
-                arr = np.asarray(traj.get_array(key))
-                if arr.ndim >= 3 and arr.shape[-1] == 3:
-                    return arr, key
-            except Exception:
-                pass
-
-        raise ValueError(
-            "No position-like array found in trajectory. "
-            f"Tried keys={candidate_keys}; discovered={list(dict.fromkeys(discovered))}"
-        )
+        raise ValueError("Trajectory does not contain 'positions' (or fallback 'position') array.")
 
 
 # ---------------------------------------------------------------------------

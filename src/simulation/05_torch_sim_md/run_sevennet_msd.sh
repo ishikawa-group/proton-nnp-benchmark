@@ -102,7 +102,7 @@ unset TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD
 conda run -p "$CONDA_ENV_PREFIX" python run_torch_sim_msd.py \
     --model sevennet \
     --temp "$TEMP" \
-    --steps 20000 \
+    --steps 2000000 \
     --timestep 0.0005 \
     --out-dir "$TEMP_DIR" \
     --traj-format extxyz \
