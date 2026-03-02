@@ -23,8 +23,10 @@ def main():
                        help='Data files (extxyz, OUTCAR, etc.)')
     parser.add_argument('--work_dir', type=str, default='./sevennet_finetune',
                        help='Working directory')
-    parser.add_argument('--pretrained', type=str, default='7net-0',
-                       help='Pretrained model (7net-0 or checkpoint path)')
+    parser.add_argument('--pretrained', type=str, default='SevenNet-Omni',
+                       help='Pretrained model name (e.g., SevenNet-Omni) or checkpoint path')
+    parser.add_argument('--modal', type=str, default='mpa',
+                       help='Task/modal name for multi-task pretrained models (e.g., mpa, matpes_r2scan)')
     parser.add_argument('--train_ratio', type=float, default=0.9,
                        help='Training data ratio')
     parser.add_argument('--valid_size', type=int, default=50,
@@ -38,12 +40,27 @@ def main():
     
     # Load model
     print(f"Loading model: {args.pretrained}")
-    if args.pretrained == '7net-0':
-        cp_path = util.pretrained_name_to_path('7net-0')
+
+    alias_map = {
+        'omni': 'SevenNet-Omni',
+        'sevennet-omni': 'SevenNet-Omni',
+        '7net-omni': 'SevenNet-Omni',
+        '7net-0': '7net-0',
+    }
+    key = args.pretrained.strip()
+
+    if os.path.isfile(key):
+        cp_path = key
+        print(f"Using checkpoint path: {cp_path}")
     else:
-        cp_path = args.pretrained
+        model_name = alias_map.get(key.lower(), key)
+        cp_path = util.pretrained_name_to_path(model_name)
+        print(f"Resolved pretrained name '{model_name}' -> {cp_path}")
     
     model, config = util.model_from_checkpoint(cp_path)
+    if args.modal:
+        config['modal'] = args.modal
+        print(f"Using modal/task: {args.modal}")
     
     # Make shift/scale trainable for faster convergence
     shift_scale = model._modules['rescale_atomic_energy']
