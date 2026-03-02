@@ -23,6 +23,7 @@ CONDA_ROOT="$WORK_DIR/.conda"
 CONDA_PKGS_DIR="$CONDA_ROOT/pkgs"
 LOCK_DIR="$CONDA_ROOT/locks/ts312_mace.lock"
 CONDA_ENV_NAME="ts312_mace"
+CONDA_ENV_PREFIX="$HOME/.conda/envs/$CONDA_ENV_NAME"
 PIN_FILE="$PROJECT_ROOT/model/03_mace/mace_env_pins.txt"
 
 TASK_INDEX=$((SGE_TASK_ID - 1))
@@ -71,32 +72,32 @@ export PIP_CACHE_DIR="$WORK_DIR/.cache/pip"
 mkdir -p "$XDG_CACHE_HOME" "$PIP_CACHE_DIR"
 while ! mkdir "$LOCK_DIR" 2>/dev/null; do sleep 5; done
 trap 'rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
-if ! conda info --envs | grep -q "${CONDA_ENV_NAME}"; then
-    conda create -y -n "${CONDA_ENV_NAME}" python=3.12 --solver classic
+if [ ! -x "$CONDA_ENV_PREFIX/bin/python" ]; then
+    conda create -y -p "$CONDA_ENV_PREFIX" python=3.12 --solver classic
 fi
 
 if [ -f "$PIN_FILE" ]; then
     echo "Installing pinned MACE runtime deps from: $PIN_FILE"
-    if ! conda run -n "$CONDA_ENV_NAME" python -m pip install --no-cache-dir -r "$PIN_FILE"; then
+    if ! conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir -r "$PIN_FILE"; then
         echo "Warning: pinned deps install failed in ${CONDA_ENV_NAME}; falling back to compatible latest deps"
-        conda run -n "$CONDA_ENV_NAME" python -m pip install --no-cache-dir mace-torch matplotlib numpy ase scikit-learn
+        conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir mace-torch matplotlib numpy ase scikit-learn
     fi
 else
     echo "Pin file not found, using fallback deps (run finetune once to generate pins): $PIN_FILE"
-    conda run -n "$CONDA_ENV_NAME" python -m pip install --no-cache-dir mace-torch matplotlib numpy ase scikit-learn
+    conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir mace-torch matplotlib numpy ase scikit-learn
 fi
 
-MISSING_MODULES=$(conda run -n "$CONDA_ENV_NAME" python -c "import importlib.util; mods=['torch_sim']; print(' '.join([m for m in mods if importlib.util.find_spec(m) is None]))")
+MISSING_MODULES=$(conda run -p "$CONDA_ENV_PREFIX" python -c "import importlib.util; mods=['torch_sim']; print(' '.join([m for m in mods if importlib.util.find_spec(m) is None]))")
 if [ -n "$MISSING_MODULES" ]; then
     echo "Installing missing modules: $MISSING_MODULES"
-    conda run -n "$CONDA_ENV_NAME" python -m pip install --no-cache-dir torch-sim-atomistic
+    conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir torch-sim-atomistic
 fi
 
 rmdir "$LOCK_DIR" 2>/dev/null || true
 trap - EXIT
 unset TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD
 # shellcheck disable=SC2086
-conda run -n "$CONDA_ENV_NAME" python run_torch_sim_msd.py \
+conda run -p "$CONDA_ENV_PREFIX" python run_torch_sim_msd.py \
     --model mace \
     --temp "$TEMP" \
     --steps 2000000 \
