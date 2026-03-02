@@ -141,10 +141,10 @@ def _extract_diffusion_value_fallback(dat: Path) -> float | None:
     return float(candidate_values[-1])
 
 
-def _load_from_diffusion_files(root: Path) -> tuple[dict[str, list[tuple[int, float, float | None, Path]]], int, int]:
+def _load_from_diffusion_files(root: Path) -> tuple[dict[str, list[tuple[int, float, float | None, Path]]], int, int, int]:
     files = _find_diffusion_files(root)
     if not files:
-        return {}, 0, 0
+        return {}, 0, 0, 0
 
     grouped: dict[str, list[tuple[int, float, float | None, Path]]] = defaultdict(list)
     skipped_no_temp = 0
@@ -162,7 +162,7 @@ def _load_from_diffusion_files(root: Path) -> tuple[dict[str, list[tuple[int, fl
         task_group = extract_task_group(dat)
         grouped[task_group].append((temp_k, d_val, None, dat))
 
-    return grouped, skipped_no_temp, skipped_no_diff
+    return grouped, skipped_no_temp, skipped_no_diff, len(files)
 
 
 def main() -> int:
@@ -175,12 +175,19 @@ def main() -> int:
     grouped = _load_from_msd_fit_summary(root)
     skipped_no_temp = 0
     skipped_no_diff = 0
+    scanned_files = 0
     if grouped:
         print(f"[INFO] using MSD fit summary: {root / 'msd_fit_summary.csv'}")
     else:
-        grouped, skipped_no_temp, skipped_no_diff = _load_from_diffusion_files(root)
+        grouped, skipped_no_temp, skipped_no_diff, scanned_files = _load_from_diffusion_files(root)
         if not grouped:
-            print(f"[WARN] no diffusion .dat found under: {root}")
+            if scanned_files == 0:
+                print(f"[WARN] no diffusion .dat found under: {root}")
+            else:
+                print("[WARN] no valid temperature-diffusion pairs for Ea fitting")
+                print(
+                    f"[INFO] scanned_files={scanned_files}, no_temp={skipped_no_temp}, no_positive_diff={skipped_no_diff}"
+                )
             return 0
 
     if not grouped:
