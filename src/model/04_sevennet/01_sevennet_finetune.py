@@ -32,8 +32,8 @@ def main():
     parser.add_argument('--valid_size', type=int, default=50,
                        help='Validation set size')
     parser.add_argument('--batch_size', type=int, default=16)
-    parser.add_argument('--lr', type=float, default=0.005)
-    parser.add_argument('--epochs', type=int, default=150)
+    parser.add_argument('--lr', type=float, default=0.001)
+    parser.add_argument('--epochs', type=int, default=200)
     
     args = parser.parse_args()
     os.makedirs(args.work_dir, exist_ok=True)
