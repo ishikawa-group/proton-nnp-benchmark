@@ -85,7 +85,7 @@ def load_model(model_key: str, model_name: str | None, checkpoint: str | None, d
         return MaceModel(model=raw, device=device)
 
     elif model_key == "sevennet":
-        from sevenn.sevennet_calculator import SevenNetCalculator
+        from sevenn.calculator import SevenNetCalculator
         from torch_sim.models.sevennet import SevenNetModel
         name = model_name or "7net-0"
         target = checkpoint or name
@@ -119,7 +119,7 @@ def load_ase_calculator(model_key: str, model_name: str | None, checkpoint: str 
         return mace_mp(model=name, device=device.type)
 
     if model_key == "sevennet":
-        from sevenn.sevennet_calculator import SevenNetCalculator
+        from sevenn.calculator import SevenNetCalculator
         name = model_name or "7net-0"
         target = checkpoint or name
         try:
@@ -158,6 +158,45 @@ def compute_msd(positions: np.ndarray, species: list[str], target: str = "H"):
     disp = pos - pos[0:1]               # displacement from t=0
     msd = np.mean(np.sum(disp**2, axis=-1), axis=-1)  # (n_frames,)
     return msd
+
+
+def load_positions_from_trajectory(ts, traj_file: str):
+    with ts.TorchSimTrajectory(traj_file) as traj:
+        candidate_keys = ["position", "positions", "pos", "coords", "coordinate"]
+
+        for key in candidate_keys:
+            try:
+                arr = np.asarray(traj.get_array(key))
+                if arr.ndim >= 3 and arr.shape[-1] == 3:
+                    return arr, key
+            except Exception:
+                pass
+
+        discovered = []
+        for attr in ("registry", "_registry", "array_registry", "_array_registry"):
+            reg = getattr(traj, attr, None)
+            if reg is None:
+                continue
+            try:
+                if isinstance(reg, dict):
+                    discovered.extend(list(reg.keys()))
+                else:
+                    discovered.extend(list(reg))
+            except Exception:
+                pass
+
+        for key in list(dict.fromkeys([str(k) for k in discovered])):
+            try:
+                arr = np.asarray(traj.get_array(key))
+                if arr.ndim >= 3 and arr.shape[-1] == 3:
+                    return arr, key
+            except Exception:
+                pass
+
+        raise ValueError(
+            "No position-like array found in trajectory. "
+            f"Tried keys={candidate_keys}; discovered={list(dict.fromkeys(discovered))}"
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -239,13 +278,8 @@ def main():
 
     # Extract positions from trajectory and compute MSD
     print("[INFO] computing MSD...")
-    all_positions = []
-    with ts.TorchSimTrajectory(traj_file) as traj:
-        n_frames = traj.get_array("position").shape[0]
-        for i in range(n_frames):
-            all_positions.append(traj.get_array("position")[i])
-
-    positions = np.array(all_positions)   # (n_frames, n_atoms, 3)
+    positions, pos_key = load_positions_from_trajectory(ts, traj_file)
+    print(f"[INFO] trajectory array key used: {pos_key}")
 
     if write_extxyz:
         extxyz_file = str(Path(out_dir) / "trajectory.extxyz")
