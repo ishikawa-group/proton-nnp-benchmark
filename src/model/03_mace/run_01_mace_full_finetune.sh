@@ -127,6 +127,7 @@ mace_run_train \
 
 MODEL_PATH=$(find "$OUT_DIR" -name "*.model" -type f | head -1)
 if [ -n "$MODEL_PATH" ]; then
+  unset TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD
     mace_eval_configs \
       --configs="$TEST_FILE" \
       --model="$MODEL_PATH" \

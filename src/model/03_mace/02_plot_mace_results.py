@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import argparse
+import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -108,15 +109,61 @@ def plot_parity(ref_xyz: Path, pred_xyz: Path, out_dir: Path) -> None:
     return er, ep, fr, fp, sr, sp
 
 
+def _find_first_numeric_value(obj, key_hint: str):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if key_hint in str(k).lower() and isinstance(v, (int, float)):
+                return float(v)
+        for v in obj.values():
+            out = _find_first_numeric_value(v, key_hint)
+            if out is not None:
+                return out
+    elif isinstance(obj, list):
+        for v in obj:
+            out = _find_first_numeric_value(v, key_hint)
+            if out is not None:
+                return out
+    return None
+
+
+def _load_loss_from_json_lines(path: Path):
+    xs, ys = [], []
+    with path.open("r", encoding="utf-8") as f:
+        for i, raw in enumerate(f, start=1):
+            line = raw.strip()
+            if not line:
+                continue
+            try:
+                obj = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            y = _find_first_numeric_value(obj, "loss")
+            if y is None:
+                continue
+            x = _find_first_numeric_value(obj, "epoch")
+            if x is None:
+                x = _find_first_numeric_value(obj, "step")
+            if x is None:
+                x = float(len(xs) + 1)
+            xs.append(float(x))
+            ys.append(float(y))
+    if not xs:
+        return None
+    return np.asarray(xs, dtype=float), np.asarray(ys, dtype=float)
+
+
 def plot_loss(out_dir: Path) -> None:
     train_txt = next(iter(sorted(out_dir.glob("*_train.txt"))), None)
     if train_txt is None:
         return None
-    data = np.loadtxt(train_txt, comments="#")
+    try:
+        data = np.loadtxt(train_txt, comments="#")
+    except ValueError:
+        return _load_loss_from_json_lines(train_txt)
     if data.ndim == 1:
         data = np.expand_dims(data, axis=0)
     if data.shape[1] < 2:
-        return None
+        return _load_loss_from_json_lines(train_txt)
     x = data[:, 0]
     y = data[:, 1]
     return x, y
