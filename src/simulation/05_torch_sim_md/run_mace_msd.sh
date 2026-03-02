@@ -33,7 +33,9 @@ TEMP="${TEMPERATURES[$TASK_INDEX]}"
 TEMP_DIR="$OUT_DIR/T${TEMP}K"
 
 CHECKPOINT_ARG=""
-CKPT=$(find "$PROJECT_ROOT/model/03_mace/results/latest" -maxdepth 1 -name "*.model" 2>/dev/null | head -1)
+MACE_RESULTS_DIR="$PROJECT_ROOT/model/03_mace/results"
+MACE_LATEST_DIR="$MACE_RESULTS_DIR/latest"
+CKPT=$(find "$MACE_LATEST_DIR/" -maxdepth 2 -type f -name "*.model" 2>/dev/null | head -1)
 if [ -n "$CKPT" ]; then
     CHECKPOINT_ARG="--checkpoint $CKPT"
 fi
@@ -46,6 +48,7 @@ if [ -n "$CHECKPOINT_ARG" ]; then
     echo "Checkpoint: $CKPT"
 else
     echo "Checkpoint: pretrained"
+    echo "(No finetuned .model found under: $MACE_LATEST_DIR/)"
 fi
 echo "================================================"
 
