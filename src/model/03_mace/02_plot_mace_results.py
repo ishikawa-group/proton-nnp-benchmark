@@ -44,8 +44,23 @@ def _r2_score(x_true, y_pred):
 
 
 def _pick_stress_key(info: dict) -> str | None:
-    keys = [k for k in info.keys() if "stress" in k.lower() and not k.startswith("REF_")]
+    keys = [
+        k for k in info.keys()
+        if (("stress" in k.lower()) or ("virial" in k.lower())) and not k.startswith("REF_")
+    ]
     return sorted(keys)[0] if keys else None
+
+
+def _to_1d_float_array(value):
+    arr = np.asarray(value)
+    if arr.dtype.kind in "iuf":
+        return arr.astype(float).reshape(-1)
+    if isinstance(value, str):
+        txt = value.strip().replace("[", " ").replace("]", " ").replace(",", " ")
+        vals = np.fromstring(txt, sep=" ")
+        if vals.size > 0:
+            return vals.reshape(-1)
+    return np.array([], dtype=float)
 
 
 def collect_parity_data(ref_xyz: Path, pred_xyz: Path):
@@ -87,21 +102,40 @@ def collect_parity_data(ref_xyz: Path, pred_xyz: Path):
 
     # Stress parity (all components)
     sr, sp = [], []
+    stress_pairs = 0
+    ref_stress_missing = 0
+    pred_stress_missing = 0
     for a_ref, a_pred in zip(ref, pred):
         s_ref = a_ref.info.get("REF_stress")
         if s_ref is None:
+            s_ref = a_ref.info.get("stress")
+        if s_ref is None:
+            ref_stress_missing += 1
             continue
         pred_key = _pick_stress_key(a_pred.info)
         if pred_key is None:
+            pred_stress_missing += 1
             continue
         s_pred = a_pred.info.get(pred_key)
         if s_pred is None:
+            pred_stress_missing += 1
             continue
-        r = np.asarray(s_ref).reshape(-1)
-        p = np.asarray(s_pred).reshape(-1)
+        r = _to_1d_float_array(s_ref)
+        p = _to_1d_float_array(s_pred)
+        if len(r) == 0 or len(p) == 0:
+            pred_stress_missing += 1
+            continue
         m = min(len(r), len(p))
         sr.extend(r[:m].tolist())
         sp.extend(p[:m].tolist())
+        stress_pairs += 1
+
+    print(
+        "[INFO] stress diagnostics: "
+        f"pairs_used={stress_pairs}, "
+        f"ref_missing={ref_stress_missing}, "
+        f"pred_missing={pred_stress_missing}"
+    )
 
     return er, ep, fr, fp, sr, sp
 
