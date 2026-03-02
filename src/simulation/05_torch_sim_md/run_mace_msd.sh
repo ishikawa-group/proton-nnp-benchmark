@@ -37,17 +37,20 @@ TEMP="${TEMPERATURES[$TASK_INDEX]}"
 TEMP_DIR="$OUT_DIR/T${TEMP}K"
 
 CHECKPOINT_ARG=""
+MODEL_SOURCE="pretrained"
 MACE_RESULTS_DIR="$PROJECT_ROOT/model/03_mace/results"
 MACE_LATEST_DIR="$MACE_RESULTS_DIR/latest"
 CKPT=$(find "$MACE_LATEST_DIR/" -maxdepth 2 -type f -name "*.model" 2>/dev/null | head -1)
 if [ -n "$CKPT" ]; then
     CHECKPOINT_ARG="--checkpoint $CKPT"
+    MODEL_SOURCE="$CKPT"
 fi
 
 echo "================================================"
 echo "Task ${SGE_TASK_ID}: model=mace  temp=${TEMP}K"
 echo "Run tag   : ${RUN_TAG}"
 echo "Output dir: ${TEMP_DIR}"
+echo "Model used: $MODEL_SOURCE"
 if [ -n "$CHECKPOINT_ARG" ]; then
     echo "Checkpoint: $CKPT"
 else
@@ -58,6 +61,15 @@ echo "================================================"
 
 cd "$WORK_DIR"
 mkdir -p "$RESULTS_DIR" "$OUT_DIR" "$OPT_DIR" "$TEMP_DIR"
+
+{
+    echo "run_tag=$RUN_TAG"
+    echo "task_id=${SGE_TASK_ID}"
+    echo "temperature_k=$TEMP"
+    echo "model_source=$MODEL_SOURCE"
+    echo "checkpoint_arg=${CHECKPOINT_ARG:-none}"
+    echo "timestamp=$(date '+%Y-%m-%d %H:%M:%S')"
+} > "$TEMP_DIR/model_used.txt"
 
 echo "Host: $(hostname)"
 if ! command -v nvidia-smi >/dev/null 2>&1; then

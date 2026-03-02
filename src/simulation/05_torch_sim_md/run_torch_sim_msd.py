@@ -54,7 +54,7 @@ def parse_args():
     p.add_argument("--traj-format", default="extxyz",
                    choices=["h5md", "extxyz", "both"],
                    help="Trajectory output format (default: extxyz)")
-    p.add_argument("--preopt-steps", type=int, default=200,
+    p.add_argument("--preopt-steps", type=int, default=500,
                    help="FIRE optimization steps before MD (default: 200, 0 disables)")
     p.add_argument("--preopt-fmax", type=float, default=0.01,
                    help="FIRE force convergence threshold in eV/Å (default: 0.01)")
