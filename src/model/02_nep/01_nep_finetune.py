@@ -25,11 +25,11 @@ neuron     80
 # Training parameters (can be adjusted)
 lambda_1   0.1
 lambda_e   1
-lambda_f   4
+lambda_f   5
 lambda_v   0.05
 batch      5000
-population 50
-generation 50000
+population 10
+generation 80000
 save_potential 5000 0 1
 """
     Path("nep.in").write_text(nep_in)
