@@ -23,8 +23,10 @@ CONDA_ROOT="$WORK_DIR/.conda"
 CONDA_PKGS_DIR="$CONDA_ROOT/pkgs"
 LOCK_DIR="$CONDA_ROOT/locks/ts312_mace.lock"
 CONDA_ENV_NAME="ts312_mace"
-CONDA_ENV_PREFIX="$HOME/.conda/envs/$CONDA_ENV_NAME"
-PIN_FILE="$PROJECT_ROOT/model/03_mace/mace_env_pins.txt"
+CONDA_ENV_PREFIX="$CONDA_ROOT/envs/$CONDA_ENV_NAME"
+CLEANUP_SCRIPT="$WORK_DIR/run_cleanup_env.sh"
+AUTO_CLEANUP="${AUTO_CLEANUP:-1}"
+REMOVE_ENV_AFTER_RUN="${REMOVE_ENV_AFTER_RUN:-1}"
 
 TASK_INDEX=$((SGE_TASK_ID - 1))
 if [ "$TASK_INDEX" -lt 0 ] || [ "$TASK_INDEX" -ge "${#TEMPERATURES[@]}" ]; then
@@ -74,31 +76,15 @@ while ! mkdir "$LOCK_DIR" 2>/dev/null; do sleep 5; done
 trap 'rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
 if [ -x "$CONDA_ENV_PREFIX/bin/python" ]; then
     echo "Using existing conda env: $CONDA_ENV_PREFIX"
-elif [ -d "$CONDA_ENV_PREFIX" ]; then
-    echo "Conda prefix exists but is invalid; recreating env: $CONDA_ENV_PREFIX"
+else
+    echo "Creating/recreating conda env: $CONDA_ENV_PREFIX"
     rm -rf "$CONDA_ENV_PREFIX"
     conda create -y -p "$CONDA_ENV_PREFIX" python=3.12 --solver classic
-else
-    echo "Creating conda env: $CONDA_ENV_PREFIX"
-    conda create -y -p "$CONDA_ENV_PREFIX" python=3.12 --solver classic
 fi
 
-if [ -f "$PIN_FILE" ]; then
-    echo "Installing pinned MACE runtime deps from: $PIN_FILE"
-    if ! conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir -r "$PIN_FILE"; then
-        echo "Warning: pinned deps install failed in ${CONDA_ENV_NAME}; falling back to compatible latest deps"
-        conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir mace-torch matplotlib numpy ase scikit-learn
-    fi
-else
-    echo "Pin file not found, using fallback deps (run finetune once to generate pins): $PIN_FILE"
-    conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir mace-torch matplotlib numpy ase scikit-learn
-fi
-
-MISSING_MODULES=$(conda run -p "$CONDA_ENV_PREFIX" python -c "import importlib.util; mods=['torch_sim']; print(' '.join([m for m in mods if importlib.util.find_spec(m) is None]))")
-if [ -n "$MISSING_MODULES" ]; then
-    echo "Installing missing modules: $MISSING_MODULES"
-    conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir torch-sim-atomistic
-fi
+conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir --upgrade pip
+conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir \
+    mace-torch torch-sim-atomistic matplotlib numpy ase scikit-learn
 
 rmdir "$LOCK_DIR" 2>/dev/null || true
 trap - EXIT
@@ -124,10 +110,26 @@ done
 
 echo "Task ${SGE_TASK_ID} done: mace at ${TEMP}K"
 
+if [ "$REMOVE_ENV_AFTER_RUN" = "1" ] && [ -d "$CONDA_ENV_PREFIX" ]; then
+    echo "Removing conda env after run: $CONDA_ENV_PREFIX"
+    rm -rf "$CONDA_ENV_PREFIX"
+fi
+
+if [ "$AUTO_CLEANUP" = "1" ] && [ "${SGE_TASK_ID:-1}" = "1" ] && [ -n "${JOB_ID:-}" ]; then
+    if [ -f "$CLEANUP_SCRIPT" ] && command -v qsub >/dev/null 2>&1; then
+        qsub -g tga-ishikawalab -hold_jid "$JOB_ID" "$CLEANUP_SCRIPT" \
+            && echo "Submitted cleanup job (hold_jid=$JOB_ID): $CLEANUP_SCRIPT"
+    else
+        echo "Reminder: run cleanup manually after job: qsub -g tga-ishikawalab $CLEANUP_SCRIPT"
+    fi
+fi
+
 # Usage:
 #   qsub -g tga-ishikawalab run_mace_msd.sh
 #   qsub -g tga-ishikawalab -v RUN_TAG=md1 run_mace_msd.sh
 #   qsub -g tga-ishikawalab -v RUN_TAG=md2 run_mace_msd.sh
+#   qsub -g tga-ishikawalab -v AUTO_CLEANUP=0 run_mace_msd.sh
+#   qsub -g tga-ishikawalab -v REMOVE_ENV_AFTER_RUN=0 run_mace_msd.sh
 #
 # Notes:
 #   - Array tasks are fixed at -t 1-4 for temperatures: 700, 850, 1000, 1150 K.
