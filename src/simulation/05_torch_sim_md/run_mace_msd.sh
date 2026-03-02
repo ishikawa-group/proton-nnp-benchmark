@@ -8,7 +8,7 @@
 set -euo pipefail
 
 module purge
-module load cuda/12.8.0 gcc/14.2.0 miniconda/24.1.2
+module load cuda/12.1.0 miniconda/24.1.2
 eval "$(/apps/t4/rhel9/free/miniconda/24.1.2/bin/conda shell.bash hook)"
 
 WORK_DIR="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/simulation/05_torch_sim_md"
@@ -20,9 +20,10 @@ RUN_TAG="${RUN_TAG:-job_${JOB_ID:-$(date "+%Y%m%d_%H%M%S")}}"
 OUT_DIR="$RESULTS_DIR/$RUN_TAG"
 OPT_DIR="$OUT_DIR/opt_${SGE_TASK_ID}"
 CONDA_ROOT="$WORK_DIR/.conda"
-CONDA_ENV_PREFIX="$CONDA_ROOT/envs/ts312"
 CONDA_PKGS_DIR="$CONDA_ROOT/pkgs"
-LOCK_DIR="$CONDA_ROOT/locks/ts312.lock"
+LOCK_DIR="$CONDA_ROOT/locks/mace_env.lock"
+CONDA_ENV_NAME="mace_env"
+PIN_FILE="$PROJECT_ROOT/model/03_mace/mace_env_pins.txt"
 
 TASK_INDEX=$((SGE_TASK_ID - 1))
 if [ "$TASK_INDEX" -lt 0 ] || [ "$TASK_INDEX" -ge "${#TEMPERATURES[@]}" ]; then
@@ -70,19 +71,29 @@ export PIP_CACHE_DIR="$WORK_DIR/.cache/pip"
 mkdir -p "$XDG_CACHE_HOME" "$PIP_CACHE_DIR"
 while ! mkdir "$LOCK_DIR" 2>/dev/null; do sleep 5; done
 trap 'rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
-if [ ! -x "$CONDA_ENV_PREFIX/bin/python" ]; then
-    conda create -p "$CONDA_ENV_PREFIX" python=3.12 -y --solver classic
+if ! conda info --envs | grep -q "${CONDA_ENV_NAME}"; then
+    conda create -y -n "${CONDA_ENV_NAME}" python=3.10 --solver classic
 fi
-MISSING_MODULES=$(conda run -p "$CONDA_ENV_PREFIX" python -c "import importlib.util; mods=['numpy','ase','torch','torch_sim','mace']; print(' '.join([m for m in mods if importlib.util.find_spec(m) is None]))")
+
+if [ -f "$PIN_FILE" ]; then
+    echo "Installing pinned MACE runtime deps from: $PIN_FILE"
+    conda run -n "$CONDA_ENV_NAME" python -m pip install --no-cache-dir -r "$PIN_FILE"
+else
+    echo "Pin file not found, using fallback deps (run finetune once to generate pins): $PIN_FILE"
+    conda run -n "$CONDA_ENV_NAME" python -m pip install --no-cache-dir mace-torch matplotlib numpy ase scikit-learn
+fi
+
+MISSING_MODULES=$(conda run -n "$CONDA_ENV_NAME" python -c "import importlib.util; mods=['torch_sim']; print(' '.join([m for m in mods if importlib.util.find_spec(m) is None]))")
 if [ -n "$MISSING_MODULES" ]; then
     echo "Installing missing modules: $MISSING_MODULES"
-    conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir numpy ase torch torch-sim-atomistic mace-torch
+    conda run -n "$CONDA_ENV_NAME" python -m pip install --no-cache-dir torch-sim-atomistic
 fi
+
 rmdir "$LOCK_DIR" 2>/dev/null || true
 trap - EXIT
 unset TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD
 # shellcheck disable=SC2086
-conda run -p "$CONDA_ENV_PREFIX" python run_torch_sim_msd.py \
+conda run -n "$CONDA_ENV_NAME" python run_torch_sim_msd.py \
     --model mace \
     --temp "$TEMP" \
     --steps 2000000 \

@@ -26,6 +26,36 @@ WORK_DIR="$ROOT/src/model/03_mace"
 DATA_DIR="$WORK_DIR/data"
 RESULT_DIR="$WORK_DIR/results"
 
+PIN_FILE="$WORK_DIR/mace_env_pins.txt"
+python - <<'PY' > "$PIN_FILE"
+import re
+import subprocess
+
+want = {
+  "torch",
+  "mace-torch",
+  "e3nn",
+  "numpy",
+  "ase",
+  "scikit-learn",
+  "matplotlib",
+}
+
+out = subprocess.check_output(["python", "-m", "pip", "freeze"], text=True)
+lines = []
+for line in out.splitlines():
+  m = re.match(r"^([A-Za-z0-9_.-]+)==(.+)$", line.strip())
+  if not m:
+    continue
+  pkg = m.group(1).lower()
+  if pkg in want:
+    lines.append(line.strip())
+
+for item in sorted(set(lines), key=str.lower):
+  print(item)
+PY
+echo "Wrote pinned runtime deps: $PIN_FILE"
+
 TRAIN_FILE="$DATA_DIR/train.xyz"
 TEST_FILE="$DATA_DIR/test.xyz"
 VALID_FILE="$DATA_DIR/valid.xyz"
@@ -112,7 +142,7 @@ mace_run_train \
   --lr=0.001 \
   --scaling="rms_forces_scaling" \
   --batch_size=64 \
-  --max_num_epochs=300 \
+  --max_num_epochs=350 \
   --ema \
   --ema_decay=0.99 \
   --amsgrad \
