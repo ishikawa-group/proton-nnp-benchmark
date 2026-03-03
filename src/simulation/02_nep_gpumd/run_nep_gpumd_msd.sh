@@ -98,8 +98,7 @@ echo "Model : $MODEL_XYZ"
 echo "NEP   : $NEP_POTENTIAL"
 echo "Run   : $RUN_TAG"
 echo "Dir   : results/${RUN_TAG}/T${TEMP}K"
-echo "dt(fs): 0.5"
-echo "steps : 4200000 (equil 200000 + prod 4000000)"
+
 mkdir -p T${TEMP}K
 cd T${TEMP}K
 
@@ -111,9 +110,9 @@ potential nep.txt
 velocity ${TEMP}
 time_step 0.5
 
-# 100 ps equilibration with Langevin thermostat (200000 steps at 0.5 fs)
-ensemble nvt_lan ${TEMP} ${TEMP} 100
-run 1000000
+# # 100 ps equilibration with Langevin thermostat (200000 steps at 0.5 fs)
+# ensemble nvt_lan ${TEMP} ${TEMP} 100
+# run 1000000
 
 # production for diffusion statistics
 ensemble nvt_nhc ${TEMP} ${TEMP} 100
