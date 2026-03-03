@@ -118,11 +118,11 @@ time_step 0.5
 ensemble nvt_nhc ${TEMP} ${TEMP} 100
 
 # MSD: H atoms are group 4 in this model (Ba=0, Zr=1, Y=2, O=3, H=4)
-compute_msd 50 8000 group 0 4 save_every 200000
-dump_thermo 4000
-dump_position 4000
+compute_msd 50 2000 group 0 4 save_every 200000
+dump_thermo 5000
+dump_position 10000
 dump_exyz 50000
-run 4000000
+run 2000000
 EOF_IN
 
 MAX_RETRIES="${MAX_RETRIES:-2}"
