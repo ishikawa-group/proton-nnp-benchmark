@@ -29,7 +29,7 @@ fi
 
 LATEST_RUN=$(cd "$FINETUNE_DIR" && pwd -P)
 
-MODEL_PATH=$(find "$LATEST_RUN" -type f -name "*.model" | head -1)
+MODEL_PATH=$(find "$LATEST_RUN" -type f -name "*.model" -print0 | xargs -0 ls -1t 2>/dev/null | head -1)
 if [ -z "$MODEL_PATH" ]; then
     echo "Error: no .model file found in $LATEST_RUN"
     exit 1
@@ -40,9 +40,11 @@ OUT_DIR="$WORK_DIR/results/lammps/$TIMESTAMP"
 LOCAL_RESULTS_DIR="$WORK_DIR/results/lammps"
 mkdir -p "$OUT_DIR"
 mkdir -p "$LOCAL_RESULTS_DIR"
+ln -sfn "$OUT_DIR" "$LOCAL_RESULTS_DIR/latest"
 
 # Convert to MLIAP format
 python -m mace.cli.create_lammps_model "$MODEL_PATH" --format=mliap --output "$OUT_DIR/model.mliap.pt"
 
 echo "Source model: $MODEL_PATH"
 echo "MLIAP model written to: $OUT_DIR/model.mliap.pt"
+echo "Updated latest link: $LOCAL_RESULTS_DIR/latest"

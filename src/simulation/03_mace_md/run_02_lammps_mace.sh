@@ -12,6 +12,8 @@ LMP_BIN="$ROOT/src/simulation/03_mace_md/lammps_mliap_build/lammps/build/lmp"
 RUN_TAG="${RUN_TAG:-latest}"
 RUN_DIR="$ROOT/src/simulation/03_mace_md/results/lammps/$RUN_TAG"
 STRUCTURE_DATA="${STRUCTURE_DATA:-$ROOT/src/data/mlmd_structures/structure.data}"
+RDF_O_TYPE="${RDF_O_TYPE:-4}"
+RDF_H_TYPE="${RDF_H_TYPE:-5}"
 
 if [ ! -d "$RUN_DIR" ]; then
 	echo "Error: run directory not found: $RUN_DIR"
@@ -24,6 +26,18 @@ if [ ! -f "$STRUCTURE_DATA" ]; then
 fi
 
 cd "$RUN_DIR" || exit 1
+
+if [ ! -f "$RUN_DIR/model.mliap.pt" ]; then
+	echo "Error: converted model not found: $RUN_DIR/model.mliap.pt"
+	echo "Run run_01_convert_mliap.sh first (or pass matching RUN_TAG)."
+	exit 1
+fi
+
 ln -sfn "$STRUCTURE_DATA" structure.data
 
-mpirun -np 4 "$LMP_BIN" -in "$ROOT/src/simulation/03_mace_md/in.mace"
+echo "Using RDF types: O=$RDF_O_TYPE, H=$RDF_H_TYPE"
+
+mpirun -np 4 "$LMP_BIN" \
+	-var rdf_o_type "$RDF_O_TYPE" \
+	-var rdf_h_type "$RDF_H_TYPE" \
+	-in "$ROOT/src/simulation/03_mace_md/in.mace"
