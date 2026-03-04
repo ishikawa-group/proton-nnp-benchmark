@@ -12,7 +12,9 @@ GPUMD_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/model/02_nep/GP
 GPUMD_ARCH="${GPUMD_ARCH:-sm_90}"
 NEP_BIN="$GPUMD_ROOT/src/nep"
 WORK_DIR="$ROOT/src/model/02_nep"
-TRAIN_XYZ="$WORK_DIR/train.xyz"
+DATA_DIR="$WORK_DIR/data"
+TRAIN_XYZ="$DATA_DIR/train.xyz"
+TEST_XYZ="$DATA_DIR/test.xyz"
 MODEL_ROOT="/gs/fs/tga-ishikawalab/yang/interface-diffusion-nnp"
 RESULT_DIR="$WORK_DIR/results"
 
@@ -26,6 +28,10 @@ NEP_RESTART="${NEP_RESTART:-$(find "$MODEL_ROOT" -type f -name 'nep89*.restart' 
 
 if [ ! -f "$TRAIN_XYZ" ]; then
     echo "Error: missing train.xyz at $TRAIN_XYZ"
+    exit 1
+fi
+if [ ! -f "$TEST_XYZ" ]; then
+    echo "Error: missing test.xyz at $TEST_XYZ"
     exit 1
 fi
 if [ -z "$NEP_MODEL" ] || [ ! -f "$NEP_MODEL" ]; then
@@ -42,6 +48,7 @@ OUT_DIR="$RESULT_DIR/$TIMESTAMP"
 mkdir -p "$OUT_DIR"
 ln -sfn "$OUT_DIR" "$RESULT_DIR/latest"
 cp "$TRAIN_XYZ" "$OUT_DIR"/train.xyz
+cp "$TEST_XYZ" "$OUT_DIR"/test.xyz
 cd "$OUT_DIR" || exit 1
 
 # Prepare train.xyz + nep.in
