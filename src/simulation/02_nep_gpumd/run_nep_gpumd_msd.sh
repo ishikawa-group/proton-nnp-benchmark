@@ -112,7 +112,7 @@ time_step 0.5
 
 # # 100 ps equilibration with Langevin thermostat (200000 steps at 0.5 fs)
 # ensemble nvt_nhc ${TEMP} ${TEMP} 100
-run 1000000
+run 4000000
 
 # production for diffusion statistics
 ensemble nvt_nhc ${TEMP} ${TEMP} 100
