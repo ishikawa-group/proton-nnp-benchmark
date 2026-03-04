@@ -49,11 +49,9 @@ def parse_args():
                    help="Output directory (default: results/<model>/T<temp>K)")
     p.add_argument("--traj-freq", type=int, default=1000,
                    help="Save trajectory every N steps")
-    p.add_argument("--thermo-freq", type=int, default=100,
-                   help="Print thermo every N steps")
-    p.add_argument("--traj-format", default="extxyz",
+    p.add_argument("--traj-format", default="h5md",
                    choices=["h5md", "extxyz", "both"],
-                   help="Trajectory output format (default: extxyz)")
+                   help="Trajectory output format (default: h5md)")
     p.add_argument("--preopt-steps", type=int, default=500,
                    help="FIRE optimization steps before MD (default: 200, 0 disables)")
     p.add_argument("--preopt-fmax", type=float, default=0.01,

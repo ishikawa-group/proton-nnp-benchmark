@@ -83,6 +83,9 @@ export CONDA_PKGS_DIRS="$CONDA_PKGS_DIR"
 export TMPDIR="$WORK_DIR/.tmp"
 export XDG_CACHE_HOME="$WORK_DIR/.cache"
 export PIP_CACHE_DIR="$WORK_DIR/.cache/pip"
+export OMP_NUM_THREADS="${OMP_NUM_THREADS:-1}"
+export MKL_NUM_THREADS="${MKL_NUM_THREADS:-1}"
+export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}"
 mkdir -p "$XDG_CACHE_HOME" "$PIP_CACHE_DIR"
 while ! mkdir "$LOCK_DIR" 2>/dev/null; do sleep 5; done
 trap 'rmdir "$LOCK_DIR" 2>/dev/null || true' EXIT
@@ -108,9 +111,8 @@ conda run -p "$CONDA_ENV_PREFIX" python run_torch_sim_msd.py \
     --steps 2000000 \
     --timestep 0.0005 \
     --out-dir "$TEMP_DIR" \
-    --traj-format extxyz \
-    --traj-freq 50 \
-    --thermo-freq 10000 \
+    --traj-format h5md \
+    --traj-freq 2000 \
     --model-xyz "$MODEL_XYZ" \
     $CHECKPOINT_ARG
 
