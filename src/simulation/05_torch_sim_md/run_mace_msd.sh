@@ -108,11 +108,11 @@ unset TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD
 conda run -p "$CONDA_ENV_PREFIX" python run_torch_sim_msd.py \
     --model mace \
     --temp "$TEMP" \
-    --steps 2000000 \
+    --steps 20000 \
     --timestep 0.0005 \
     --out-dir "$TEMP_DIR" \
     --traj-format h5md \
-    --traj-freq 2000 \
+    --traj-freq 1000 \
     --model-xyz "$MODEL_XYZ" \
     $CHECKPOINT_ARG
 
