@@ -12,4 +12,4 @@ OUTCAR_PATH="../01_vasp/4_single_point_tasks"
 echo "Extracting DFT data from VASP OUTCAR files..."
 python3 00_get_nep_dataset.py "$OUTCAR_PATH" "train.xyz"
 
-echo "Extraction completed. train.xyz created in current directory."
+echo "Extraction completed. train.xyz and test.xyz created in current directory."
