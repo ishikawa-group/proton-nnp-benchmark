@@ -109,7 +109,7 @@ conda run -p "$CONDA_ENV_PREFIX" python run_torch_sim_msd.py \
     --timestep 0.0005 \
     --out-dir "$TEMP_DIR" \
     --traj-format h5md \
-    --traj-freq 50 \
+    --traj-freq 1000 \
     --model-xyz "$MODEL_XYZ" \
     $CHECKPOINT_ARG
 
