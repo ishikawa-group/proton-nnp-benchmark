@@ -56,11 +56,6 @@ def parse_args():
                    help="FIRE optimization steps before MD (default: 200, 0 disables)")
     p.add_argument("--preopt-fmax", type=float, default=0.01,
                    help="FIRE force convergence threshold in eV/Å (default: 0.01)")
-    p.add_argument("--torch-compile", action="store_true",
-                   help="Try torch.compile on underlying model for speed (best-effort, fallback on failure)")
-    p.add_argument("--compile-mode", default="reduce-overhead",
-                   choices=["default", "reduce-overhead", "max-autotune"],
-                   help="torch.compile mode when --torch-compile is enabled")
     return p.parse_args()
 
 
@@ -224,18 +219,6 @@ def main():
     t0 = time.time()
     model = load_model(args.model, args.model_name, args.checkpoint, device)
     print(f"[INFO] model loaded in {time.time()-t0:.1f}s")
-    # Optional speed-up: compile underlying torch module when available.
-    # Keep this best-effort to avoid breaking production runs on unsupported stacks.
-    if args.torch_compile and hasattr(torch, "compile"):
-        try:
-            torch.set_float32_matmul_precision("high")
-            if hasattr(model, "model"):
-                model.model = torch.compile(model.model, mode=args.compile_mode)
-                print(f"[INFO] torch.compile enabled (mode={args.compile_mode}) on inner model")
-            else:
-                print("[WARN] model wrapper has no '.model'; skip torch.compile")
-        except Exception as exc:
-            print(f"[WARN] torch.compile failed, fallback to eager mode: {exc}")
 
     # Pre-MD optimization
     if args.preopt_steps > 0:

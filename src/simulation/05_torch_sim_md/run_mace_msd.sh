@@ -27,8 +27,6 @@ CONDA_ENV_PREFIX="$CONDA_ROOT/envs/$CONDA_ENV_NAME"
 CLEANUP_SCRIPT="$WORK_DIR/run_cleanup_env.sh"
 AUTO_CLEANUP="${AUTO_CLEANUP:-1}"
 REMOVE_ENV_AFTER_RUN="${REMOVE_ENV_AFTER_RUN:-0}"
-USE_TORCH_COMPILE="${USE_TORCH_COMPILE:-0}"
-COMPILE_MODE="${COMPILE_MODE:-reduce-overhead}"
 
 TASK_INDEX=$((SGE_TASK_ID - 1))
 if [ "$TASK_INDEX" -lt 0 ] || [ "$TASK_INDEX" -ge "${#TEMPERATURES[@]}" ]; then
@@ -106,11 +104,6 @@ conda run -p "$CONDA_ENV_PREFIX" python -m pip install --no-cache-dir \
 rmdir "$LOCK_DIR" 2>/dev/null || true
 trap - EXIT
 unset TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD
-COMPILE_ARGS=""
-if [ "$USE_TORCH_COMPILE" = "1" ]; then
-    COMPILE_ARGS="--torch-compile --compile-mode $COMPILE_MODE"
-    echo "Torch compile: enabled ($COMPILE_MODE)"
-fi
 # shellcheck disable=SC2086
 conda run -p "$CONDA_ENV_PREFIX" python run_torch_sim_msd.py \
     --model mace \
@@ -121,8 +114,7 @@ conda run -p "$CONDA_ENV_PREFIX" python run_torch_sim_msd.py \
     --traj-format h5md \
     --traj-freq 1000 \
     --model-xyz "$MODEL_XYZ" \
-    $CHECKPOINT_ARG \
-    $COMPILE_ARGS
+    $CHECKPOINT_ARG
 
 for f in optimized.xyz opt.log; do
     if [ -f "$TEMP_DIR/$f" ]; then
