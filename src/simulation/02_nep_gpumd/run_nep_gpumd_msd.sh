@@ -111,14 +111,14 @@ velocity ${TEMP}
 time_step 0.5
 
 # # 100 ps equilibration with Langevin thermostat (200000 steps at 0.5 fs)
-# ensemble nvt_lan ${TEMP} ${TEMP} 100
-# run 1000000
+# ensemble nvt_nhc ${TEMP} ${TEMP} 100
+run 1000000
 
 # production for diffusion statistics
 ensemble nvt_nhc ${TEMP} ${TEMP} 100
 
 # MSD: H atoms are group 4 in this model (Ba=0, Zr=1, Y=2, O=3, H=4)
-compute_msd 100 1000 group 0 4 save_every 200000
+compute_msd 100 2000 group 0 4 save_every 200000
 dump_thermo 5000
 dump_position 10000
 dump_exyz 50000
