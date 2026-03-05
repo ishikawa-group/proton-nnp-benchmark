@@ -33,7 +33,15 @@ mkdir -p "$MODEL_DIR"
 python - <<PY
 from ase.io import read, write
 atoms = read("${MODEL_XYZ}")
-write("${STRUCTURE_DATA_OUT}", atoms, format="lammps-data", atom_style="atomic")
+# Force stable element/type order and explicit Masses section in data file.
+write(
+    "${STRUCTURE_DATA_OUT}",
+    atoms,
+    format="lammps-data",
+    atom_style="atomic",
+    specorder=["Ba", "Zr", "Y", "O", "H"],
+    masses=True,
+)
 PY
 
 echo "Source xyz: $MODEL_XYZ"
