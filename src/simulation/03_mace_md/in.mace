@@ -1,12 +1,16 @@
-# LAMMPS input for MACE (ML-IAP) with MSD/RDF outputs
+# LAMMPS input for MACE (ML-MACE GPU/KOKKOS) with MSD/RDF outputs
 units       metal
 atom_style  atomic
 boundary    p p p
+atom_modify map yes
+newton      on
 
 read_data   structure.data
 
-pair_style  mliap unified model.mliap.pt 0
-pair_coeff  * * Ba Zr Y O H
+variable    model_file string model-lammps.pt
+
+pair_style  mace no_domain_decomposition
+pair_coeff  * * ${model_file} Ba Zr Y O H
 
 neighbor    2.0 bin
 neigh_modify every 1 delay 0 check yes
@@ -14,8 +18,9 @@ neigh_modify every 1 delay 0 check yes
 timestep    0.0005
 
 # Thermostat
-velocity    all create 1000.0 12345 mom yes rot yes dist gaussian
-fix         1 all nvt temp 1000.0 1000.0 100.0
+variable    md_temp index 1000.0
+velocity    all create ${md_temp} 12345 mom yes rot yes dist gaussian
+fix         1 all nvt temp ${md_temp} ${md_temp} 100.0
 
 # ---- Outputs ----
 thermo      100

@@ -1,7 +1,7 @@
 #!/bin/bash
 #$ -cwd
-#$ -l node_f=1
-#$ -l h_rt=2:00:00
+#$ -l gpu_1=1
+#$ -l h_rt=24:00:00
 #$ -N mace_lammps
 
 set -euo pipefail
@@ -11,13 +11,15 @@ module load gcc/14.2.0
 module load openmpi/5.0.7-gcc || module load openmpi
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
-LMP_BIN="$ROOT/src/simulation/03_mace_md/lammps_mliap_build/lammps/build/lmp"
+LMP_BIN="$ROOT/src/simulation/03_mace_md/lammps_mace_gpu_build/lammps/build-gpu/lmp"
 RUN_TAG="${RUN_TAG:-latest}"
 RUN_DIR="$ROOT/src/simulation/03_mace_md/results/lammps/$RUN_TAG"
 STRUCTURE_DATA="${STRUCTURE_DATA:-$ROOT/src/data/mlmd_structures/structure.data}"
 RDF_O_TYPE="${RDF_O_TYPE:-4}"
 RDF_H_TYPE="${RDF_H_TYPE:-5}"
-NP="${NP:-4}"
+GPU_COUNT="${GPU_COUNT:-1}"
+NP="${NP:-1}"
+MD_TEMP="${MD_TEMP:-1000.0}"
 
 if [ ! -x "$LMP_BIN" ]; then
 	echo "Error: LAMMPS binary not found: $LMP_BIN"
@@ -37,8 +39,8 @@ fi
 
 cd "$RUN_DIR" || exit 1
 
-if [ ! -f "$RUN_DIR/model.mliap.pt" ]; then
-	echo "Error: converted model not found: $RUN_DIR/model.mliap.pt"
+if [ ! -f "$RUN_DIR/model-lammps.pt" ]; then
+	echo "Error: converted model not found: $RUN_DIR/model-lammps.pt"
 	echo "Run run_01_convert_mliap.sh first (or pass matching RUN_TAG)."
 	exit 1
 fi
@@ -47,9 +49,13 @@ ln -sfn "$STRUCTURE_DATA" structure.data
 
 echo "Using RDF types: O=$RDF_O_TYPE, H=$RDF_H_TYPE"
 echo "Using MPI ranks: NP=$NP"
+echo "Using GPUs: GPU_COUNT=$GPU_COUNT"
 echo "Run directory: $RUN_DIR"
 
 mpirun -np "$NP" "$LMP_BIN" \
+	-k on g "$GPU_COUNT" -sf kk \
 	-var rdf_o_type "$RDF_O_TYPE" \
 	-var rdf_h_type "$RDF_H_TYPE" \
+	-var model_file "model-lammps.pt" \
+	-var md_temp "$MD_TEMP" \
 	-in "$ROOT/src/simulation/03_mace_md/in.mace"

@@ -1,8 +1,8 @@
 #!/bin/bash
 #$ -cwd
-#$ -l node_f=1
+#$ -l cpu_8=1
 #$ -l h_rt=0:30:00
-#$ -N mace_convert_mliap
+#$ -N mace_export_lammps_model
 
 set -euo pipefail
 
@@ -46,9 +46,9 @@ mkdir -p "$OUT_DIR"
 mkdir -p "$LOCAL_RESULTS_DIR"
 ln -sfn "$OUT_DIR" "$LOCAL_RESULTS_DIR/latest"
 
-# Convert to MLIAP format
-python -m mace.cli.create_lammps_model "$MODEL_PATH" --format=mliap --output "$OUT_DIR/model.mliap.pt"
+# Export TorchScript model for LAMMPS ML-MACE pair_style
+python -m mace.cli.create_lammps_model "$MODEL_PATH" --output "$OUT_DIR/model-lammps.pt"
 
 echo "Source model: $MODEL_PATH"
-echo "MLIAP model written to: $OUT_DIR/model.mliap.pt"
+echo "LAMMPS model written to: $OUT_DIR/model-lammps.pt"
 echo "Updated latest link: $LOCAL_RESULTS_DIR/latest"
