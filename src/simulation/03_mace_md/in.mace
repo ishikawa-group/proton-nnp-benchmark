@@ -7,8 +7,6 @@ newton      off
 
 read_data   structure.data
 
-variable    model_file string model-lammps.pt
-
 pair_style  mace no_domain_decomposition
 pair_coeff  * * ${model_file} Ba Zr Y O H
 
@@ -22,7 +20,6 @@ min_style   fire
 minimize 0.0 1.0e-2 2000 20000
 
 # Thermostat
-variable    md_temp index 1000.0
 velocity    all create ${md_temp} 12345 mom yes rot yes dist gaussian
 fix         1 all nvt temp ${md_temp} ${md_temp} 100.0
 
