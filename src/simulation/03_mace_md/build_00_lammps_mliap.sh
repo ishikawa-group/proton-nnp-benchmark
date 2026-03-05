@@ -11,27 +11,29 @@ module load gcc/14.2.0
 module load cmake/3.28.3 || module load cmake
 module load openmpi/5.0.7-gcc || module load openmpi
 module load cuda/12.8.0
+module load miniconda/24.1.2
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 BUILD_DIR="$ROOT/src/simulation/03_mace_md/lammps_mace_gpu_build"
 LAMMPS_REPO="${LAMMPS_REPO:-https://github.com/ACEsuit/lammps.git}"
 LAMMPS_REF="${LAMMPS_REF:-mace}"
-LIBTORCH_URL="${LIBTORCH_URL:-https://download.pytorch.org/libtorch/cu121/libtorch-cxx11-abi-shared-with-deps-2.2.0%2Bcu121.zip}"
-LIBTORCH_DIR="$BUILD_DIR/libtorch-gpu"
+CONDA_ENV_NAME="${CONDA_ENV_NAME:-mace_env}"
+
+eval "$(/apps/t4/rhel9/free/miniconda/24.1.2/bin/conda shell.bash hook)"
+if ! conda info --envs | grep -q "${CONDA_ENV_NAME}"; then
+  echo "Error: conda env '${CONDA_ENV_NAME}' not found."
+  echo "Create it first and install torch + mace-torch."
+  exit 1
+fi
+conda activate "${CONDA_ENV_NAME}"
+TORCH_CMAKE_PREFIX="$(python -c 'import torch; print(torch.utils.cmake_prefix_path)')"
+echo "Using torch cmake prefix: $TORCH_CMAKE_PREFIX"
 
 mkdir -p "$BUILD_DIR"
 cd "$BUILD_DIR" || exit 1
 
 if [ ! -d lammps ]; then
   git clone "$LAMMPS_REPO" --branch "$LAMMPS_REF" --depth=1 lammps
-fi
-
-if [ ! -d "$LIBTORCH_DIR" ]; then
-  rm -f libtorch-gpu.zip
-  wget -O libtorch-gpu.zip "$LIBTORCH_URL"
-  unzip -q libtorch-gpu.zip
-  rm -f libtorch-gpu.zip
-  mv libtorch "$LIBTORCH_DIR"
 fi
 
 cd lammps
@@ -50,7 +52,7 @@ cmake ../cmake \
   -D Kokkos_ENABLE_CUDA=ON \
   -D CMAKE_CXX_COMPILER="$BUILD_DIR/lammps/lib/kokkos/bin/nvcc_wrapper" \
   -D PKG_ML-MACE=ON \
-  -D CMAKE_PREFIX_PATH="$LIBTORCH_DIR"
+  -D CMAKE_PREFIX_PATH="$TORCH_CMAKE_PREFIX"
 
 make -j
 
