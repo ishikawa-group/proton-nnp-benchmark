@@ -3,7 +3,7 @@ units       metal
 atom_style  atomic
 boundary    p p p
 atom_modify map yes
-newton      off
+newton      on
 
 read_data   structure.data
 
