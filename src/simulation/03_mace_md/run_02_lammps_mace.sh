@@ -16,7 +16,7 @@ LMP_BIN="$ROOT/src/simulation/03_mace_md/lammps_mace_gpu_build/lammps/build-gpu/
 RUN_TAG="${RUN_TAG:-latest}"
 RUN_DIR="$ROOT/src/simulation/03_mace_md/results/$RUN_TAG"
 MODEL_FILE_FIXED="$ROOT/src/simulation/03_mace_md/model/model-lammps.pt"
-STRUCTURE_DATA="${STRUCTURE_DATA:-$ROOT/src/data/mlmd_structures/structure.data}"
+STRUCTURE_DATA="${STRUCTURE_DATA:-$ROOT/src/simulation/03_mace_md/model/structure.data}"
 RDF_O_TYPE="${RDF_O_TYPE:-4}"
 RDF_H_TYPE="${RDF_H_TYPE:-5}"
 GPU_COUNT="${GPU_COUNT:-1}"
@@ -34,6 +34,7 @@ mkdir -p "$RUN_DIR"
 
 if [ ! -f "$STRUCTURE_DATA" ]; then
 	echo "Error: structure file not found: $STRUCTURE_DATA"
+	echo "Run run_01_prepare_structure.sh first."
 	exit 1
 fi
 

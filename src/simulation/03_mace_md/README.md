@@ -16,7 +16,13 @@ qsub build_00_lammps_mliap.sh
 qsub run_01_convert_mliap.sh
 ```
 
-3. Run LAMMPS on GPU:
+3. Prepare fixed LAMMPS structure data:
+
+```bash
+qsub run_01_prepare_structure.sh
+```
+
+4. Run LAMMPS on GPU:
 
 ```bash
 qsub run_02_lammps_mace.sh
@@ -26,6 +32,7 @@ qsub run_02_lammps_mace.sh
 
 - `build_00_lammps_mliap.sh` (compile GPU LAMMPS with ML-MACE)
 - `run_01_convert_mliap.sh` (export `model-lammps.pt`)
+- `run_01_prepare_structure.sh` (convert `model.xyz` -> `model/structure.data`)
 - `run_02_lammps_mace.sh` (LAMMPS GPU run)
 - `in.mace` (LAMMPS input template)
 
@@ -33,6 +40,7 @@ qsub run_02_lammps_mace.sh
 
 - Converted model output: `src/simulation/03_mace_md/results/<RUN_TAG>/`
 - Fixed model path used by MD: `src/simulation/03_mace_md/model/model-lammps.pt`
+- Fixed structure path used by MD: `src/simulation/03_mace_md/model/structure.data`
 
 ## Naming control
 
@@ -56,7 +64,7 @@ so you only need to set `RUN_TAG` for output folders.
 ## Recommended practice
 
 - Use a new `RUN_TAG` for each rerun to keep results isolated.
-- Keep `STRUCTURE_DATA` fixed to `src/data/mlmd_structures/structure.data` unless testing another structure.
+- Keep `STRUCTURE_DATA` fixed to `src/simulation/03_mace_md/model/structure.data` unless testing another structure.
 - Ensure LAMMPS is built with ML-MACE GPU support before running `run_02_lammps_mace.sh`.
 - If needed, pin MACE package in conversion step with `MACE_TORCH_VERSION` (default `0.3.14`).
 - Build script requests `gpu_1=1` because KOKKOS CUDA compile uses GPU-node toolchain/modules.
