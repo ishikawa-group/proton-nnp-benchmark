@@ -31,7 +31,7 @@ qsub run_02_lammps_mace.sh
 
 ## Output rule
 
-- Converted model output: `src/simulation/03_mace_md/results/lammps/<RUN_TAG>/`
+- Converted model output: `src/simulation/03_mace_md/results/<RUN_TAG>/`
 
 ## Naming control
 
@@ -40,7 +40,7 @@ qsub run_02_lammps_mace.sh
 
 Example:
 
-`RUN_TAG` controls output folder under `src/simulation/03_mace_md/results/lammps/<RUN_TAG>/`.
+`RUN_TAG` controls output folder under `src/simulation/03_mace_md/results/<RUN_TAG>/`.
 
 Run LAMMPS with the same tag:
 

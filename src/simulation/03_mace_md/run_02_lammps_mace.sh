@@ -14,7 +14,7 @@ module load openmpi/5.0.7-gcc || module load openmpi
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 LMP_BIN="$ROOT/src/simulation/03_mace_md/lammps_mace_gpu_build/lammps/build-gpu/lmp"
 RUN_TAG="${RUN_TAG:-latest}"
-RUN_DIR="$ROOT/src/simulation/03_mace_md/results/lammps/$RUN_TAG"
+RUN_DIR="$ROOT/src/simulation/03_mace_md/results/$RUN_TAG"
 STRUCTURE_DATA="${STRUCTURE_DATA:-$ROOT/src/data/mlmd_structures/structure.data}"
 RDF_O_TYPE="${RDF_O_TYPE:-4}"
 RDF_H_TYPE="${RDF_H_TYPE:-5}"

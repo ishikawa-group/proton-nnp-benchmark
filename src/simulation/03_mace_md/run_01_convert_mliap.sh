@@ -40,8 +40,8 @@ fi
 
 DEFAULT_RUN_TAG=$(basename "$LATEST_RUN")
 RUN_TAG="${RUN_TAG:-$DEFAULT_RUN_TAG}"
-OUT_DIR="$WORK_DIR/results/lammps/$RUN_TAG"
-LOCAL_RESULTS_DIR="$WORK_DIR/results/lammps"
+OUT_DIR="$WORK_DIR/results/$RUN_TAG"
+LOCAL_RESULTS_DIR="$WORK_DIR/results"
 mkdir -p "$OUT_DIR"
 mkdir -p "$LOCAL_RESULTS_DIR"
 ln -sfn "$OUT_DIR" "$LOCAL_RESULTS_DIR/latest"
