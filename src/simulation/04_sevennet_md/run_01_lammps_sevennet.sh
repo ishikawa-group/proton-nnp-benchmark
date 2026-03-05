@@ -17,6 +17,7 @@ RUN_DIR="$ROOT/src/simulation/04_sevennet_md/results/$RUN_TAG"
 MODEL_FILE_FIXED="$ROOT/src/simulation/04_sevennet_md/model/serial.pt"
 STRUCTURE_DATA="${STRUCTURE_DATA:-$ROOT/src/simulation/04_sevennet_md/model/structure.data}"
 NP="${NP:-1}"
+MD_TEMP="${MD_TEMP:-1000.0}"
 
 if [ ! -x "$LMP_BIN" ]; then
 	echo "Error: LAMMPS binary not found: $LMP_BIN"
@@ -42,5 +43,8 @@ fi
 ln -sfn "$STRUCTURE_DATA" structure.data
 ln -sfn "$MODEL_FILE_FIXED" serial.pt
 echo "Using MPI ranks: NP=$NP"
+echo "Using temperature: MD_TEMP=$MD_TEMP K"
 
-mpirun -np "$NP" "$LMP_BIN" -in "$ROOT/src/simulation/04_sevennet_md/in.sevennet"
+mpirun -np "$NP" "$LMP_BIN" \
+  -var md_temp "$MD_TEMP" \
+  -in "$ROOT/src/simulation/04_sevennet_md/in.sevennet"
