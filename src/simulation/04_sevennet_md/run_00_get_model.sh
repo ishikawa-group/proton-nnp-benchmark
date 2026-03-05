@@ -65,11 +65,37 @@ mkdir -p "$OUT_DIR"
 mkdir -p "$LOCAL_RESULTS_DIR"
 mkdir -p "$MODEL_DIR"
 
-# Serial model (for single GPU)
-sevenn get_model "$CHECKPOINT" --output_path "$OUT_DIR/serial.pt"
+# Serial model (for single GPU) - support multiple sevenn CLI variants.
+SERIAL_OK=0
+if sevenn get_model "$CHECKPOINT" -o "$OUT_DIR/serial.pt" >/dev/null 2>&1; then
+    SERIAL_OK=1
+elif sevenn get_model "$CHECKPOINT" --output_path "$OUT_DIR/serial.pt" >/dev/null 2>&1; then
+    SERIAL_OK=1
+elif sevenn get_model "$CHECKPOINT" "$OUT_DIR/serial.pt" >/dev/null 2>&1; then
+    SERIAL_OK=1
+fi
 
-# Parallel model (for multi-GPU)
-sevenn get_model "$CHECKPOINT" --get_parallel --output_path "$OUT_DIR/parallel"
+if [ "$SERIAL_OK" -ne 1 ] || [ ! -f "$OUT_DIR/serial.pt" ]; then
+    echo "Error: failed to export SevenNet serial model to $OUT_DIR/serial.pt"
+    echo "Please run: sevenn get_model -h and update CLI options."
+    exit 1
+fi
+
+# Parallel model (for multi-GPU) - support multiple sevenn CLI variants.
+PARALLEL_OK=0
+if sevenn get_model "$CHECKPOINT" -p -o "$OUT_DIR/parallel" >/dev/null 2>&1; then
+    PARALLEL_OK=1
+elif sevenn get_model "$CHECKPOINT" --get_parallel --output_path "$OUT_DIR/parallel" >/dev/null 2>&1; then
+    PARALLEL_OK=1
+elif sevenn get_model "$CHECKPOINT" --parallel -o "$OUT_DIR/parallel" >/dev/null 2>&1; then
+    PARALLEL_OK=1
+fi
+
+if [ "$PARALLEL_OK" -ne 1 ] || [ ! -d "$OUT_DIR/parallel" ]; then
+    echo "Warning: failed to export SevenNet parallel model. Continue with serial model."
+    rm -rf "$OUT_DIR/parallel"
+    mkdir -p "$OUT_DIR/parallel"
+fi
 
 # Fixed paths for repeated MD runs
 cp -f "$OUT_DIR/serial.pt" "$MODEL_DIR/serial.pt"
