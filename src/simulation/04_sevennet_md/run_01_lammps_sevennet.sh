@@ -3,6 +3,7 @@
 #$ -l gpu_1=1
 #$ -l h_rt=24:00:00
 #$ -N sevennet_lammps
+#$ -t 1-4
 
 set -euo pipefail
 
@@ -18,6 +19,7 @@ MODEL_FILE_FIXED="$ROOT/src/simulation/04_sevennet_md/model/serial.pt"
 STRUCTURE_DATA="${STRUCTURE_DATA:-$ROOT/src/simulation/04_sevennet_md/model/structure.data}"
 NP="${NP:-1}"
 MD_TEMP="${MD_TEMP:-1000.0}"
+TEMPERATURES=(700 850 1000 1150)
 
 if [ ! -x "$LMP_BIN" ]; then
 	echo "Error: LAMMPS binary not found: $LMP_BIN"
@@ -32,19 +34,35 @@ if [ ! -f "$STRUCTURE_DATA" ]; then
 	exit 1
 fi
 
-cd "$RUN_DIR" || exit 1
-
 if [ ! -f "$MODEL_FILE_FIXED" ]; then
 	echo "Error: SevenNet model not found: $MODEL_FILE_FIXED"
 	echo "Run run_00_get_model.sh first."
 	exit 1
 fi
 
+echo "Using MPI ranks: NP=$NP"
+echo "Run directory (base): $RUN_DIR"
+
+# If launched as array job, map task id to temperature; otherwise fallback to MD_TEMP.
+if [ -n "${SGE_TASK_ID:-}" ]; then
+	TASK_INDEX=$((SGE_TASK_ID-1))
+	if [ "$TASK_INDEX" -lt 0 ] || [ "$TASK_INDEX" -ge "${#TEMPERATURES[@]}" ]; then
+		echo "Error: SGE_TASK_ID=$SGE_TASK_ID out of range (1-${#TEMPERATURES[@]})"
+		exit 1
+	fi
+	T="${TEMPERATURES[$TASK_INDEX]}"
+else
+	T="$MD_TEMP"
+fi
+
+SUBDIR="$RUN_DIR/T${T}K"
+mkdir -p "$SUBDIR"
+cd "$SUBDIR" || exit 1
+
 ln -sfn "$STRUCTURE_DATA" structure.data
 ln -sfn "$MODEL_FILE_FIXED" serial.pt
-echo "Using MPI ranks: NP=$NP"
-echo "Using temperature: MD_TEMP=$MD_TEMP K"
 
+echo "=== Running T=${T} K in $SUBDIR ==="
 mpirun -np "$NP" "$LMP_BIN" \
-  -var md_temp "$MD_TEMP" \
-  -in "$ROOT/src/simulation/04_sevennet_md/in.sevennet"
+	-var md_temp "$T" \
+	-in "$ROOT/src/simulation/04_sevennet_md/in.sevennet" | tee "lammps_T${T}K.log"
