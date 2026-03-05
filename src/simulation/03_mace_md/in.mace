@@ -16,7 +16,7 @@ neigh_modify every 1 delay 0 check yes
 timestep    0.0005
 
 # Geometry relaxation
-min_style   fire
+min_style   fire/kk
 minimize 0.0 1.0e-2 2000 20000
 
 # Thermostat
