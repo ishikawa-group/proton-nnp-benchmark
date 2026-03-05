@@ -6,6 +6,15 @@
 
 set -euo pipefail
 
+# Use node-local temp cache to avoid shared filesystem quota/cache pressure.
+TMP_BASE="/tmp/${USER}/sevennet_build_${JOB_ID:-$$}"
+mkdir -p "$TMP_BASE"
+export TMPDIR="$TMP_BASE"
+export PIP_CACHE_DIR="$TMP_BASE/pip-cache"
+export CONDA_PKGS_DIRS="$TMP_BASE/conda-pkgs"
+cleanup() { rm -rf "$TMP_BASE"; }
+trap cleanup EXIT
+
 module purge
 module load gcc/14.2.0
 module load cmake/3.28.3 || module load cmake
