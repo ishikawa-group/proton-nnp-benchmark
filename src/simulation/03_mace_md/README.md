@@ -44,8 +44,15 @@ Example:
 qsub -v FINETUNE_TAG=latest,RUN_TAG=mace_md_test_01 run_01_convert_mliap.sh
 ```
 
+Run LAMMPS with the same tag:
+
+```bash
+qsub -v RUN_TAG=mace_md_test_01,NP=4 run_02_lammps_mace.sh
+```
+
 ## Recommended practice
 
 - Use a new `RUN_TAG` for each rerun to keep results isolated.
 - Keep `STRUCTURE_DATA` fixed to `src/data/mlmd_structures/structure.data` unless testing another structure.
 - Ensure LAMMPS is built with ML-IAP before running `run_02_lammps_mace.sh`.
+- If needed, pin MACE package in conversion step with `MACE_TORCH_VERSION` (default `0.3.14`).

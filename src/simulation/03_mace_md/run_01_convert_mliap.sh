@@ -4,6 +4,8 @@
 #$ -l h_rt=0:30:00
 #$ -N mace_convert_mliap
 
+set -euo pipefail
+
 module purge
 module load miniconda/24.1.2
 
@@ -15,8 +17,9 @@ if ! conda info --envs | grep -q ${CONDA_ENV_NAME}; then
 fi
 conda activate ${CONDA_ENV_NAME}
 
+MACE_TORCH_VERSION="${MACE_TORCH_VERSION:-0.3.14}"
 pip install --upgrade pip
-pip install --upgrade mace-torch
+pip install "mace-torch==${MACE_TORCH_VERSION}"
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 WORK_DIR="$ROOT/src/simulation/03_mace_md"
@@ -35,8 +38,9 @@ if [ -z "$MODEL_PATH" ]; then
     exit 1
 fi
 
-TIMESTAMP=$(basename "$LATEST_RUN")
-OUT_DIR="$WORK_DIR/results/lammps/$TIMESTAMP"
+DEFAULT_RUN_TAG=$(basename "$LATEST_RUN")
+RUN_TAG="${RUN_TAG:-$DEFAULT_RUN_TAG}"
+OUT_DIR="$WORK_DIR/results/lammps/$RUN_TAG"
 LOCAL_RESULTS_DIR="$WORK_DIR/results/lammps"
 mkdir -p "$OUT_DIR"
 mkdir -p "$LOCAL_RESULTS_DIR"
