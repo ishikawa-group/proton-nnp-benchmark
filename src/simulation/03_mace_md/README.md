@@ -32,6 +32,7 @@ qsub run_02_lammps_mace.sh
 ## Output rule
 
 - Converted model output: `src/simulation/03_mace_md/results/<RUN_TAG>/`
+- Fixed model path used by MD: `src/simulation/03_mace_md/model/model-lammps.pt`
 
 ## Naming control
 
@@ -49,7 +50,7 @@ qsub -g tga-takuetsu -v RUN_TAG=md6 run_02_lammps_mace.sh
 ```
 
 `run_02_lammps_mace.sh` always reads model from:
-`src/simulation/03_mace_md/results/latest/model-lammps.pt`
+`src/simulation/03_mace_md/model/model-lammps.pt`
 so you only need to set `RUN_TAG` for output folders.
 
 ## Recommended practice

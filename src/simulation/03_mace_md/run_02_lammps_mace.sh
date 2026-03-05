@@ -15,7 +15,7 @@ ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 LMP_BIN="$ROOT/src/simulation/03_mace_md/lammps_mace_gpu_build/lammps/build-gpu/lmp"
 RUN_TAG="${RUN_TAG:-latest}"
 RUN_DIR="$ROOT/src/simulation/03_mace_md/results/$RUN_TAG"
-MODEL_FILE_FIXED="$ROOT/src/simulation/03_mace_md/results/latest/model-lammps.pt"
+MODEL_FILE_FIXED="$ROOT/src/simulation/03_mace_md/model/model-lammps.pt"
 STRUCTURE_DATA="${STRUCTURE_DATA:-$ROOT/src/data/mlmd_structures/structure.data}"
 RDF_O_TYPE="${RDF_O_TYPE:-4}"
 RDF_H_TYPE="${RDF_H_TYPE:-5}"
@@ -30,10 +30,7 @@ if [ ! -x "$LMP_BIN" ]; then
 	exit 1
 fi
 
-if [ ! -d "$RUN_DIR" ]; then
-	echo "Error: run directory not found: $RUN_DIR"
-	exit 1
-fi
+mkdir -p "$RUN_DIR"
 
 if [ ! -f "$STRUCTURE_DATA" ]; then
 	echo "Error: structure file not found: $STRUCTURE_DATA"
@@ -44,7 +41,7 @@ cd "$RUN_DIR" || exit 1
 
 if [ ! -f "$MODEL_FILE_FIXED" ]; then
 	echo "Error: converted model not found: $MODEL_FILE_FIXED"
-	echo "Run run_01_convert_mliap.sh first to refresh results/latest/model-lammps.pt."
+	echo "Run run_01_convert_mliap.sh first to refresh model/model-lammps.pt."
 	exit 1
 fi
 

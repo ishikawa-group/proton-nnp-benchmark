@@ -23,6 +23,7 @@ pip install "mace-torch==${MACE_TORCH_VERSION}"
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 WORK_DIR="$ROOT/src/simulation/03_mace_md"
+MODEL_DIR="$WORK_DIR/model"
 FINETUNE_TAG="${FINETUNE_TAG:-latest}"
 FINETUNE_DIR="$ROOT/src/model/03_mace/results/$FINETUNE_TAG"
 if [ ! -d "$FINETUNE_DIR" ]; then
@@ -44,6 +45,7 @@ OUT_DIR="$WORK_DIR/results/$RUN_TAG"
 LOCAL_RESULTS_DIR="$WORK_DIR/results"
 mkdir -p "$OUT_DIR"
 mkdir -p "$LOCAL_RESULTS_DIR"
+mkdir -p "$MODEL_DIR"
 ln -sfn "$OUT_DIR" "$LOCAL_RESULTS_DIR/latest"
 
 # Export TorchScript model for LAMMPS ML-MACE pair_style.
@@ -66,7 +68,9 @@ if [ -z "$GEN_FILE" ] || [ ! -f "$GEN_FILE" ]; then
 fi
 
 mv -f "$GEN_FILE" model-lammps.pt
+cp -f model-lammps.pt "$MODEL_DIR/model-lammps.pt"
 
 echo "Source model: $MODEL_PATH"
 echo "LAMMPS model written to: $OUT_DIR/model-lammps.pt"
+echo "Fixed model updated: $MODEL_DIR/model-lammps.pt"
 echo "Updated latest link: $LOCAL_RESULTS_DIR/latest"
