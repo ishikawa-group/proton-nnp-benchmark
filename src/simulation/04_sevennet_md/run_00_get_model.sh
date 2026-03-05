@@ -1,8 +1,10 @@
 #!/bin/bash
 #$ -cwd
-#$ -l node_f=1
+#$ -l cpu_4=1
 #$ -l h_rt=0:30:00
 #$ -N sevennet_get_model
+
+set -euo pipefail
 
 module purge
 module load miniconda/24.1.2
@@ -20,9 +22,10 @@ pip install --upgrade sevenn
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 WORK_DIR="$ROOT/src/simulation/04_sevennet_md"
+MODEL_DIR="$WORK_DIR/model"
 FINETUNE_TAG="${FINETUNE_TAG:-latest}"
 FINETUNE_DIR="$ROOT/src/model/04_sevennet/results/$FINETUNE_TAG"
-LOCAL_RESULTS_DIR="$WORK_DIR/results/lammps"
+LOCAL_RESULTS_DIR="$WORK_DIR/results"
 
 if [ ! -d "$FINETUNE_DIR" ]; then
     echo "Error: finetune directory not found: $FINETUNE_DIR"
@@ -47,10 +50,11 @@ fi
 RESOLVED_FINETUNE_DIR="$(cd "$FINETUNE_DIR" && pwd -P)"
 DEFAULT_RUN_TAG="$(basename "$RESOLVED_FINETUNE_DIR")"
 RUN_TAG="${RUN_TAG:-$DEFAULT_RUN_TAG}"
-OUT_DIR="$WORK_DIR/results/lammps/$RUN_TAG"
+OUT_DIR="$WORK_DIR/results/$RUN_TAG"
 
 mkdir -p "$OUT_DIR"
 mkdir -p "$LOCAL_RESULTS_DIR"
+mkdir -p "$MODEL_DIR"
 
 # Serial model (for single GPU)
 sevenn get_model "$CHECKPOINT" --output_path "$OUT_DIR/serial.pt"
@@ -58,8 +62,14 @@ sevenn get_model "$CHECKPOINT" --output_path "$OUT_DIR/serial.pt"
 # Parallel model (for multi-GPU)
 sevenn get_model "$CHECKPOINT" --get_parallel --output_path "$OUT_DIR/parallel"
 
+# Fixed paths for repeated MD runs
+cp -f "$OUT_DIR/serial.pt" "$MODEL_DIR/serial.pt"
+rm -rf "$MODEL_DIR/parallel"
+cp -r "$OUT_DIR/parallel" "$MODEL_DIR/parallel"
+
 ln -sfn "$OUT_DIR" "$LOCAL_RESULTS_DIR/latest"
 
 echo "Using finetuned checkpoint: $CHECKPOINT"
 echo "LAMMPS model output: $OUT_DIR"
+echo "Fixed serial model: $MODEL_DIR/serial.pt"
 echo "Updated latest link: $LOCAL_RESULTS_DIR/latest"
