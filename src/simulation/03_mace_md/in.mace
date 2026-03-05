@@ -28,9 +28,14 @@ fix         1 all nvt temp ${md_temp} ${md_temp} 100.0
 thermo      5000
 thermo_style custom step temp etotal press
 
-# MSD for all atoms (adjust group if needed)
-compute     msd_all all msd
-fix         msd_out all ave/time 100 2000 200000 c_msd_all[4] file msd.dat
+# Proton diffusion: track H-only MSD (type 5 = H)
+group       H type 5
+compute     msd_H H msd
+fix         msd_out H ave/time 100 2000 200000 c_msd_H[4] file msd_H.dat
+
+# Optional: all-atom MSD (kept for reference, disabled by default)
+# compute     msd_all all msd
+# fix         msd_out_all all ave/time 100 2000 200000 c_msd_all[4] file msd_all.dat
 
 # RDF (type pairs: adjust type IDs for O/H if needed)
 # Defaults assume type 4=O, type 5=H; override via -var rdf_o_type / rdf_h_type
