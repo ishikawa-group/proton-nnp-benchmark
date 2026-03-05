@@ -15,6 +15,7 @@ ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 LMP_BIN="$ROOT/src/simulation/03_mace_md/lammps_mace_gpu_build/lammps/build-gpu/lmp"
 RUN_TAG="${RUN_TAG:-latest}"
 RUN_DIR="$ROOT/src/simulation/03_mace_md/results/$RUN_TAG"
+MODEL_FILE_FIXED="$ROOT/src/simulation/03_mace_md/results/latest/model-lammps.pt"
 STRUCTURE_DATA="${STRUCTURE_DATA:-$ROOT/src/data/mlmd_structures/structure.data}"
 RDF_O_TYPE="${RDF_O_TYPE:-4}"
 RDF_H_TYPE="${RDF_H_TYPE:-5}"
@@ -41,10 +42,9 @@ fi
 
 cd "$RUN_DIR" || exit 1
 
-MODEL_FILE="$RUN_DIR/model-lammps.pt"
-if [ ! -f "$MODEL_FILE" ]; then
-	echo "Error: converted model not found: $RUN_DIR/model-lammps.pt"
-	echo "Run run_01_convert_mliap.sh first (or pass matching RUN_TAG)."
+if [ ! -f "$MODEL_FILE_FIXED" ]; then
+	echo "Error: converted model not found: $MODEL_FILE_FIXED"
+	echo "Run run_01_convert_mliap.sh first to refresh results/latest/model-lammps.pt."
 	exit 1
 fi
 
@@ -65,12 +65,12 @@ else
 	T="$MD_TEMP"
 fi
 
-SUBDIR="$RUN_DIR/T${T}K"
-mkdir -p "$SUBDIR"
-cd "$SUBDIR" || exit 1
+	SUBDIR="$RUN_DIR/T${T}K"
+	mkdir -p "$SUBDIR"
+	cd "$SUBDIR" || exit 1
 
-ln -sfn "$STRUCTURE_DATA" structure.data
-ln -sfn "$MODEL_FILE" model-lammps.pt
+	ln -sfn "$STRUCTURE_DATA" structure.data
+	ln -sfn "$MODEL_FILE_FIXED" model-lammps.pt
 
 echo "=== Running T=${T} K in $SUBDIR ==="
 mpirun -np "$NP" "$LMP_BIN" \

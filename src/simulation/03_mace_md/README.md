@@ -48,6 +48,10 @@ Run LAMMPS with the same tag:
 qsub -g tga-takuetsu -v RUN_TAG=md6 run_02_lammps_mace.sh
 ```
 
+`run_02_lammps_mace.sh` always reads model from:
+`src/simulation/03_mace_md/results/latest/model-lammps.pt`
+so you only need to set `RUN_TAG` for output folders.
+
 ## Recommended practice
 
 - Use a new `RUN_TAG` for each rerun to keep results isolated.
