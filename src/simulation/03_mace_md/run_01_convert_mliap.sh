@@ -46,8 +46,26 @@ mkdir -p "$OUT_DIR"
 mkdir -p "$LOCAL_RESULTS_DIR"
 ln -sfn "$OUT_DIR" "$LOCAL_RESULTS_DIR/latest"
 
-# Export TorchScript model for LAMMPS ML-MACE pair_style
-python -m mace.cli.create_lammps_model "$MODEL_PATH" --output "$OUT_DIR/model-lammps.pt"
+# Export TorchScript model for LAMMPS ML-MACE pair_style.
+# Some MACE versions do not support --output, so run in OUT_DIR and rename.
+cd "$OUT_DIR" || exit 1
+python -m mace.cli.create_lammps_model "$MODEL_PATH"
+
+GEN_FILE=""
+if [ -f "${MODEL_PATH}-lammps.pt" ]; then
+    GEN_FILE="${MODEL_PATH}-lammps.pt"
+elif [ -f "$(basename "$MODEL_PATH")-lammps.pt" ]; then
+    GEN_FILE="$(basename "$MODEL_PATH")-lammps.pt"
+else
+    GEN_FILE="$(find . -maxdepth 1 -type f -name "*-lammps.pt" -print0 | xargs -0 ls -1t 2>/dev/null | head -1)"
+fi
+
+if [ -z "$GEN_FILE" ] || [ ! -f "$GEN_FILE" ]; then
+    echo "Error: create_lammps_model did not produce *-lammps.pt in $OUT_DIR"
+    exit 1
+fi
+
+mv -f "$GEN_FILE" model-lammps.pt
 
 echo "Source model: $MODEL_PATH"
 echo "LAMMPS model written to: $OUT_DIR/model-lammps.pt"

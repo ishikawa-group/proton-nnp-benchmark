@@ -45,7 +45,7 @@ Example:
 Run LAMMPS with the same tag:
 
 ```bash
-qsub -v RUN_TAG=mace_md_test_01,GPU_COUNT=1,NP=1,MD_TEMP=1000.0 run_02_lammps_mace.sh
+qsub -v RUN_TAG=mace_md_test_01,GPU_COUNT=1,NP=1,TEMP_LIST="700 850 1000 1150" run_02_lammps_mace.sh
 ```
 
 ## Recommended practice
@@ -56,3 +56,4 @@ qsub -v RUN_TAG=mace_md_test_01,GPU_COUNT=1,NP=1,MD_TEMP=1000.0 run_02_lammps_ma
 - If needed, pin MACE package in conversion step with `MACE_TORCH_VERSION` (default `0.3.14`).
 - Build script requests `gpu_1=1` because KOKKOS CUDA compile uses GPU-node toolchain/modules.
 - Current run script uses single-GPU mode (`-k on g 1 -sf kk`) which is the recommended stable setting.
+- Multi-temperature runs are supported via `TEMP_LIST` (default: `700 850 1000 1150`).
