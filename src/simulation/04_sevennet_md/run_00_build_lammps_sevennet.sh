@@ -15,11 +15,11 @@ module load miniconda/24.1.2
 eval "$(/apps/t4/rhel9/free/miniconda/24.1.2/bin/conda shell.bash hook)"
 CONDA_ENV_NAME="${CONDA_ENV_NAME:-sevennet_env}"
 if ! conda info --envs | grep -q "${CONDA_ENV_NAME}"; then
-  echo "Error: conda env '${CONDA_ENV_NAME}' not found."
-  echo "Create it first and install sevenn + torch."
-  exit 1
+  conda create -y -n "${CONDA_ENV_NAME}" python=3.10
 fi
 conda activate "${CONDA_ENV_NAME}"
+python -m pip install --upgrade pip
+python -m pip install --upgrade sevenn torch
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 BUILD_DIR="$ROOT/src/simulation/04_sevennet_md/lammps_sevennet_build"
