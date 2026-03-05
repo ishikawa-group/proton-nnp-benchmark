@@ -27,7 +27,9 @@ if ! conda info --envs | grep -q "${CONDA_ENV_NAME}"; then
 fi
 conda activate "${CONDA_ENV_NAME}"
 TORCH_CMAKE_PREFIX="$(python -c 'import torch; print(torch.utils.cmake_prefix_path)')"
+MKL_INCLUDE_DIR_FALLBACK="${CONDA_PREFIX}/include"
 echo "Using torch cmake prefix: $TORCH_CMAKE_PREFIX"
+echo "Using MKL include fallback: $MKL_INCLUDE_DIR_FALLBACK"
 
 mkdir -p "$BUILD_DIR"
 cd "$BUILD_DIR" || exit 1
@@ -52,7 +54,8 @@ cmake ../cmake \
   -D Kokkos_ENABLE_CUDA=ON \
   -D CMAKE_CXX_COMPILER="$BUILD_DIR/lammps/lib/kokkos/bin/nvcc_wrapper" \
   -D PKG_ML-MACE=ON \
-  -D CMAKE_PREFIX_PATH="$TORCH_CMAKE_PREFIX"
+  -D CMAKE_PREFIX_PATH="$TORCH_CMAKE_PREFIX" \
+  -D MKL_INCLUDE_DIR="$MKL_INCLUDE_DIR_FALLBACK"
 
 make -j
 
