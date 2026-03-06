@@ -88,7 +88,7 @@ echo "Model : $MODEL_XYZ"
 echo "NEP   : $NEP_POTENTIAL"
 echo "Run   : $RUN_TAG"
 echo "Dir   : results/${RUN_TAG}/T${TEMP}K"
-echo "RDF   : nbins=300 sample=1000 pair=(3,4) rmax=10.0 blocks=300 steps=1000000"
+echo "RDF   : cutoff=10.0 bins=300 interval=1000 steps=1000000 (GPUMD v4.9 syntax)"
 echo "Host: $(hostname)"
 if ! command -v nvidia-smi >/dev/null 2>&1; then
     echo "ERROR: nvidia-smi not found on this node. Likely not a GPU node."
@@ -111,7 +111,7 @@ ensemble nvt_nhc ${TEMP} ${TEMP} 100
 dump_thermo 5000
 dump_position 1000
 
-compute_rdf 300 1000 3 4 10.0 300
+compute_rdf 10.0 300 1000
 run 1000000
 EOF_IN
 
