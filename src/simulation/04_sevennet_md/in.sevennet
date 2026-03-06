@@ -1,4 +1,4 @@
-# LAMMPS input for SevenNet (e3gnn) with MSD/RDF outputs
+# LAMMPS input for SevenNet (e3gnn): 200 ps RDF-focused run
 units       metal
 atom_style  atomic
 boundary    p p p
@@ -28,22 +28,9 @@ fix         1 all nvt temp ${md_temp} ${md_temp} 100.0
 thermo      5000
 thermo_style custom step temp etotal press
 
-# Proton diffusion: H-only MSD (type 5 = H)
-group       H type 5
-compute     msd_H H msd
-fix         msd_out H ave/time 100 2000 200000 c_msd_H[4] file msd_H.dat
+# O-H RDF only (type 4 = O, type 5 = H)
+compute     rdf_oh all rdf 300 4 5
+fix         rdf_out all ave/time 1000 1 1000 c_rdf_oh[*] file rdf_oh.dat mode vector
 
-# Optional: all-atom MSD (disabled by default)
-# compute     msd_all all msd
-# fix         msd_out_all all ave/time 100 2000 200000 c_msd_all[4] file msd_all.dat
-
-# RDF (type pairs: adjust type IDs for O/H if needed)
-# Example: type 4=O, type 5=H (check your data file)
-# compute     rdf_all all rdf 200 4 4 4 5 5 5
-# fix         rdf_out all ave/time 100 1 100 c_rdf_all[*] file rdf.dat mode vector
-
-# Dump trajectory
-dump        1 all custom 1000 traj.lammpstrj id type x y z
-
-# Production run: 1 ns at 0.5 fs timestep -> 2,000,000 steps
-run         2000000
+# 200 ps production run at 0.5 fs timestep
+run         400000
