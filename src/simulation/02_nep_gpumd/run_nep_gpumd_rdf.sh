@@ -8,49 +8,69 @@
 set -euo pipefail
 
 module purge
-module load cuda/12.8.0 gcc/14.2.0
+module load cuda/11.8.0 gcc/14.2.0
 
-ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/model/02_nep/GPUMD"
-BIN="$ROOT/src/gpumd"
-WORK_DIR="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/simulation/02_nep_gpumd"
 PROJECT_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src"
-FINETUNE_TAG="${FINETUNE_TAG:-latest}"
-NEP_POTENTIAL="$PROJECT_ROOT/model/02_nep/results/$FINETUNE_TAG/nep.txt"
-MODEL_XYZ="${MODEL_XYZ:-$PROJECT_ROOT/data/mlmd_structures/model.xyz}"
+ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/model/02_nep/GPUMD"
+BIN="${BIN:-$ROOT/src/gpumd}"
+NEP_POTENTIAL="$PROJECT_ROOT/model/02_nep/results/latest/nep.txt"
+MODEL_XYZ="$PROJECT_ROOT/data/mlmd_structures/model.xyz"
+
+RESULTS_DIR="$PROJECT_ROOT/simulation/02_nep_gpumd/results"
+mkdir -p "$RESULTS_DIR"
 
 RUN_TAG="${RUN_TAG:-job_${JOB_ID:-$(date "+%Y%m%d_%H%M%S")}}"
-OUT_DIR="$WORK_DIR/results/md/$RUN_TAG"
-
+OUT_DIR="$RESULTS_DIR/$RUN_TAG"
 mkdir -p "$OUT_DIR"
-mkdir -p "$WORK_DIR/results/md"
-cd "$OUT_DIR"
+STATUS_DIR="$OUT_DIR/_status"
+mkdir -p "$STATUS_DIR"
 
+# Input checks
 if [ ! -f "$NEP_POTENTIAL" ]; then
-    echo "ERROR: NEP potential not found at $NEP_POTENTIAL"
-    exit 1
+    echo "ERROR: NEP potential not found at $NEP_POTENTIAL"; exit 1
 fi
 if [ ! -f "$MODEL_XYZ" ]; then
-    echo "ERROR: model.xyz not found at $MODEL_XYZ"
-    exit 1
+    echo "ERROR: model.xyz not found at $MODEL_XYZ"; exit 1
 fi
 if [ ! -x "$BIN" ]; then
-    echo "ERROR: GPUMD binary not executable at $BIN"
-    exit 1
+    echo "ERROR: GPUMD binary not executable at $BIN"; exit 1
 fi
 
+# Define temperatures - one temperature per array task
 TEMPERATURES=(700 850 1000 1150)
-if [ -z "${SGE_TASK_ID:-}" ]; then
-    echo "ERROR: SGE_TASK_ID is not set. Please submit with qsub array task (e.g., -t 1-4)."
+TASK_INDEX=$((SGE_TASK_ID-1))
+if [ "$TASK_INDEX" -lt 0 ] || [ "$TASK_INDEX" -ge "${#TEMPERATURES[@]}" ]; then
+    echo "ERROR: SGE_TASK_ID=$SGE_TASK_ID out of range for TEMPERATURES (${#TEMPERATURES[@]} entries)"
     exit 1
 fi
-if [ "$SGE_TASK_ID" -lt 1 ] || [ "$SGE_TASK_ID" -gt "${#TEMPERATURES[@]}" ]; then
-    echo "ERROR: SGE_TASK_ID=$SGE_TASK_ID out of range 1-${#TEMPERATURES[@]}"
-    exit 1
-fi
-TEMP=${TEMPERATURES[$SGE_TASK_ID-1]}
+TEMP=${TEMPERATURES[$TASK_INDEX]}
+TASK_STATUS_FILE="$STATUS_DIR/task_${SGE_TASK_ID}_${TEMP}K_rdf.status"
+
+on_error() {
+    local line_no="$1"
+    {
+        echo "status=FAILED"
+        echo "task_id=${SGE_TASK_ID:-NA}"
+        echo "temperature=${TEMP}K"
+        echo "host=$(hostname)"
+        echo "line=$line_no"
+        echo "time=$(date '+%F %T')"
+    } > "$TASK_STATUS_FILE"
+}
+trap 'on_error $LINENO' ERR
+
+{
+    echo "status=STARTED"
+    echo "task_id=${SGE_TASK_ID:-NA}"
+    echo "temperature=${TEMP}K"
+    echo "host=$(hostname)"
+    echo "time=$(date '+%F %T')"
+} > "$TASK_STATUS_FILE"
+
+cd "$OUT_DIR"
 
 OPT_DIR="opt_${SGE_TASK_ID}"
-echo "Optimizing structure for task ${SGE_TASK_ID}..."
+echo "Task ${SGE_TASK_ID}: Performing optimization (build $OPT_DIR)..."
 rm -rf "$OPT_DIR"
 mkdir -p "$OPT_DIR" && cd "$OPT_DIR"
 cp "$MODEL_XYZ" model.xyz
@@ -63,9 +83,21 @@ EOF_IN
 "$BIN" > opt.log 2>&1
 cd ..
 
-echo "Running RDF-only simulation at ${TEMP}K..."
-mkdir -p T${TEMP}K_rdf
-cd T${TEMP}K_rdf
+echo "Running RDF production at ${TEMP}K..."
+echo "Model : $MODEL_XYZ"
+echo "NEP   : $NEP_POTENTIAL"
+echo "Run   : $RUN_TAG"
+echo "Dir   : results/${RUN_TAG}/T${TEMP}K"
+echo "RDF   : nbins=300 sample=1000 pair=(3,4) rmax=10.0 blocks=300 steps=1000000"
+echo "Host: $(hostname)"
+if ! command -v nvidia-smi >/dev/null 2>&1; then
+    echo "ERROR: nvidia-smi not found on this node. Likely not a GPU node."
+    exit 1
+fi
+nvidia-smi || { echo "ERROR: No CUDA-capable device visible on this node."; exit 1; }
+
+mkdir -p T${TEMP}K
+cd T${TEMP}K
 
 cp "../${OPT_DIR}/model.xyz" model.xyz
 cp "$NEP_POTENTIAL" nep.txt
@@ -76,14 +108,35 @@ velocity ${TEMP}
 time_step 0.5
 
 ensemble nvt_nhc ${TEMP} ${TEMP} 100
-dump_thermo 10000
+dump_thermo 5000
+dump_position 1000
 
-compute_rdf 200 2000 1 2 3.0 300
-dump_position 20000
-
-run 4000000
+compute_rdf 300 1000 3 4 10.0 300
+run 1000000
 EOF_IN
 
-"$BIN" > gpumd.log 2>&1
+MAX_RETRIES="${MAX_RETRIES:-2}"
+attempt=1
+while true; do
+    if "$BIN" > gpumd_rdf.log 2>&1; then
+        break
+    fi
 
-echo "RDF-only simulation completed for task ${SGE_TASK_ID} at ${TEMP}K."
+    if [ "$attempt" -ge "$MAX_RETRIES" ]; then
+        echo "ERROR: GPUMD failed after ${MAX_RETRIES} attempts at ${TEMP}K"
+        exit 1
+    fi
+
+    echo "WARN: GPUMD failed at ${TEMP}K (attempt ${attempt}/${MAX_RETRIES}), retrying..."
+    attempt=$((attempt+1))
+    sleep 5
+done
+
+echo "RDF production completed for task ${SGE_TASK_ID} at ${TEMP}K."
+{
+    echo "status=DONE"
+    echo "task_id=${SGE_TASK_ID:-NA}"
+    echo "temperature=${TEMP}K"
+    echo "host=$(hostname)"
+    echo "time=$(date '+%F %T')"
+} > "$TASK_STATUS_FILE"

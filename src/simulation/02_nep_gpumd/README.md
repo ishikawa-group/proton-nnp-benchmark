@@ -18,6 +18,12 @@ qsub -g tga-ishikawalab -v RUN_TAG=md1 run_nep_gpumd_msd.sh
 qsub -g tga-ishikawalab -v RUN_TAG=md2 run_nep_gpumd_msd.sh
 ```
 
+RDF-only production (same folder layout as MSD):
+
+```bash
+qsub -g tga-ishikawalab -v RUN_TAG=md_rdf_01 run_nep_gpumd_rdf.sh
+```
+
 ## GPUMDkit setup behavior
 
 `run_gpumdkit_analysis.sh` auto-prepares GPUMDkit in this priority:
