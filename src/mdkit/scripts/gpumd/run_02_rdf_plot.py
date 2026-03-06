@@ -18,6 +18,16 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--input", required=True, help="rdf.out file")
     parser.add_argument("--output", default="rdf.png", help="Output PNG")
+    parser.add_argument(
+        "--columns",
+        default="",
+        help="Comma-separated g(r) column indices (1-based, excluding r column). Empty means plot all.",
+    )
+    parser.add_argument(
+        "--label-prefix",
+        default="g",
+        help="Label prefix for plotted series.",
+    )
     return parser.parse_args()
 
 
@@ -25,9 +35,24 @@ def main() -> None:
     args = parse_args()
     data = np.loadtxt(args.input)
     r = data[:, 0]
+    ncols = data.shape[1] - 1
+
+    if args.columns.strip():
+        selected = []
+        for token in args.columns.split(","):
+            token = token.strip()
+            if not token:
+                continue
+            idx = int(token)
+            if idx < 1 or idx > ncols:
+                raise ValueError(f"column {idx} out of range 1..{ncols}")
+            selected.append(idx)
+    else:
+        selected = list(range(1, ncols + 1))
+
     plt.figure(figsize=(6, 4))
-    for i in range(1, data.shape[1]):
-        plt.plot(r, data[:, i], label=f"g{i}")
+    for i in selected:
+        plt.plot(r, data[:, i], label=f"{args.label_prefix}{i}")
     plt.xlabel("r (A)")
     plt.ylabel("g(r)")
     plt.legend()

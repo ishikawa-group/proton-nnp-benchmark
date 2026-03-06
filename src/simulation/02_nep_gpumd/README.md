@@ -21,8 +21,11 @@ qsub -g tga-ishikawalab -v RUN_TAG=md2 run_nep_gpumd_msd.sh
 RDF-only production (same folder layout as MSD):
 
 ```bash
-qsub -g tga-ishikawalab -v RUN_TAG=md_rdf_01 run_nep_gpumd_rdf.sh
+qsub -g tga-ishikawalab -v RUN_TAG=md_rdf_oh_01 run_nep_gpumd_rdf_oh.sh
+qsub -g tga-ishikawalab -v RUN_TAG=md_rdf_yh_01 run_nep_gpumd_rdf_yh.sh
 ```
+
+`run_nep_gpumd_rdf.sh` is kept as a compatibility wrapper and currently maps to OH.
 
 ## GPUMDkit setup behavior
 
