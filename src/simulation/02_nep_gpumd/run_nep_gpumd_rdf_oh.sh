@@ -8,7 +8,7 @@
 set -euo pipefail
 
 module purge
-module load cuda/11.8.0 gcc/14.2.0
+module load cuda/12.8.0 gcc/14.2.0
 
 PROJECT_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src"
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/model/02_nep/GPUMD"
@@ -140,4 +140,3 @@ echo "RDF production completed for task ${SGE_TASK_ID} at ${TEMP}K."
     echo "host=$(hostname)"
     echo "time=$(date '+%F %T')"
 } > "$TASK_STATUS_FILE"
-
