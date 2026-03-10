@@ -1,7 +1,9 @@
-# LAMMPS input for SevenNet (e3gnn) with MSD/RDF outputs
+# LAMMPS input for SevenNet (e3gnn): 200 ps RDF-focused run
 units       metal
 atom_style  atomic
 boundary    p p p
+atom_modify map yes
+newton      on
 
 read_data   structure.data
 
@@ -13,24 +15,22 @@ neigh_modify every 1 delay 0 check yes
 
 timestep    0.0005
 
+# Geometry relaxation
+min_style   cg
+minimize 0.0 1.0e-2 2000 20000
+
 # Thermostat
-velocity    all create 1000.0 12345 mom yes rot yes dist gaussian
-fix         1 all nvt temp 1000.0 1000.0 100.0
+velocity    all create ${md_temp} 12345 mom yes rot yes dist gaussian
+fix         1 all nvt temp ${md_temp} ${md_temp} 100.0
 
 # ---- Outputs ----
-thermo      100
+# Match MACE/GPUMD-like cadence
+thermo      5000
 thermo_style custom step temp etotal press
 
-# MSD for all atoms (adjust group if needed)
-compute     msd_all all msd
-fix         msd_out all ave/time 100 10 1000 c_msd_all[4] file msd.dat
+# O-H RDF only (type 4 = O, type 5 = H)
+compute     rdf_oh all rdf 300 4 5
+fix         rdf_out all ave/time 1000 1 1000 c_rdf_oh[*] file rdf_oh.dat mode vector
 
-# RDF (type pairs: adjust type IDs for O/H if needed)
-# Example: type 4=O, type 5=H (check your data file)
-compute     rdf_all all rdf 200 4 4 4 5 5 5
-fix         rdf_out all ave/time 100 1 100 c_rdf_all[*] file rdf.dat mode vector
-
-# Dump trajectory
-dump        1 all custom 1000 traj.lammpstrj id type x y z
-
-run         10000
+# 200 ps production run at 0.5 fs timestep
+run         400000

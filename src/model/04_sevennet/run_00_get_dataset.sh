@@ -5,13 +5,12 @@
 #$ -N sevennet_get_dataset
 
 module purge
-module load python/3.11
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 WORK_DIR="$ROOT/src/model/04_sevennet"
 
 # Build SevenNet dataset with plain keys (energy/forces/stress)
-python "$WORK_DIR/00_get_sevennet_dataset.py" \
+python3 "$WORK_DIR/00_get_sevennet_dataset.py" \
   --input "$ROOT/src/model/01_vasp/4_single_point_tasks" \
   --pattern task_* \
   --output_dir "$WORK_DIR/data" \

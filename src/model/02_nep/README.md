@@ -46,7 +46,7 @@ qsub run_01_nep_finetune.sh
 This creates:
 
 ```
-/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/result/nep/finetune/<timestamp>/
+/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/model/02_nep/results/<timestamp>/
   train.xyz
   nep.in
   nep.restart
@@ -57,7 +57,7 @@ This creates:
 Also updates a stable link:
 
 ```
-/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/result/nep/finetune/latest
+/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/model/02_nep/results/latest
 ```
 
 ---
@@ -65,10 +65,10 @@ Also updates a stable link:
 ### Step 2: Plot Results
 
 ```bash
-qsub run_02_plot_results.sh /gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/result/nep/finetune/<timestamp>
+qsub run_02_plot_results.sh /gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/model/02_nep/results/<timestamp>
 ```
 
-You can also pass `.../finetune/latest` directly.
+You can also pass `.../results/latest` directly.
 
 Plots are saved under:
 
@@ -127,7 +127,7 @@ generation 30000
 ## Output Structure (per run)
 
 ```
-result/nep/finetune/<timestamp>/
+src/model/02_nep/results/<timestamp>/
 ├── train.xyz
 ├── nep.in
 ├── nep.txt

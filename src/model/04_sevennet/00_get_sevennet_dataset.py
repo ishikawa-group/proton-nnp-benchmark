@@ -20,14 +20,43 @@ def parse_args():
 
 
 def to_sevennet_keys(atoms):
-    # Convert MACE-style labels to SevenNet default labels.
+    # Prefer explicit REF_* labels if present.
     if "REF_energy" in atoms.info:
-        atoms.info["energy"] = atoms.info["REF_energy"]
+        atoms.info["energy"] = float(atoms.info["REF_energy"])
     if "REF_stress" in atoms.info:
         atoms.info["stress"] = atoms.info["REF_stress"]
     if "REF_forces" in atoms.arrays:
         atoms.arrays["forces"] = atoms.arrays["REF_forces"]
+
+    # Fallback to calculator results if labels are missing.
+    if "energy" not in atoms.info:
+        try:
+            atoms.info["energy"] = float(atoms.get_potential_energy())
+        except Exception:
+            pass
+    if "forces" not in atoms.arrays:
+        try:
+            atoms.arrays["forces"] = atoms.get_forces()
+        except Exception:
+            pass
+    if "stress" not in atoms.info:
+        try:
+            atoms.info["stress"] = atoms.get_stress(voigt=True)
+        except Exception:
+            pass
+    # Avoid extxyz key collision with calculator results during write.
+    atoms.calc = None
     return atoms
+
+
+def validate_labeled(frames):
+    missing_e, missing_f = 0, 0
+    for a in frames:
+        if "energy" not in a.info:
+            missing_e += 1
+        if "forces" not in a.arrays:
+            missing_f += 1
+    return missing_e, missing_f
 
 
 def main():
@@ -55,21 +84,39 @@ def main():
 
     all_frames = [to_sevennet_keys(a) for a in all_frames]
 
+    missing_e, missing_f = validate_labeled(all_frames)
+    if missing_e > 0 or missing_f > 0:
+        raise SystemExit(
+            f"Generated unlabeled dataset: missing energy in {missing_e}/{len(all_frames)} "
+            f"and forces in {missing_f}/{len(all_frames)} frames. "
+            "Check input source; it must come from labeled DFT outputs (OUTCAR/vasprun)."
+        )
+
     n_total = len(all_frames)
     n_train = int(n_total * args.train_ratio)
     train_frames = all_frames[:n_train]
     test_frames = all_frames[n_train:]
 
     os.makedirs(args.output_dir, exist_ok=True)
-    train_path = os.path.join(args.output_dir, "train.xyz")
-    test_path = os.path.join(args.output_dir, "test.xyz")
+    train_path = os.path.join(args.output_dir, "train.extxyz")
+    test_path = os.path.join(args.output_dir, "valid.extxyz")
     write(train_path, train_frames, format="extxyz")
     write(test_path, test_frames, format="extxyz")
 
     print(f"Saved train: {train_path} ({len(train_frames)} frames)")
-    print(f"Saved test:  {test_path} ({len(test_frames)} frames)")
+    print(f"Saved valid: {test_path} ({len(test_frames)} frames)")
+
+    # Quick sanity check of in-memory keys.
+    if train_frames:
+        sample = train_frames[0]
+        print(f"Sample info keys: {sorted(sample.info.keys())}")
+        print(f"Sample array keys: {sorted(sample.arrays.keys())}")
+
+    # Critical sanity check: read back from disk as extxyz and verify labels exist.
+    test0 = read(test_path, index=0, format="extxyz")
+    print(f"Readback test info keys: {sorted(test0.info.keys())}")
+    print(f"Readback test array keys: {sorted(test0.arrays.keys())}")
 
 
 if __name__ == "__main__":
     main()
-

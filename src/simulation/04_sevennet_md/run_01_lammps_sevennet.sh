@@ -1,29 +1,68 @@
 #!/bin/bash
 #$ -cwd
-#$ -l node_f=1
-#$ -l h_rt=2:00:00
+#$ -l gpu_1=1
+#$ -l h_rt=24:00:00
 #$ -N sevennet_lammps
+#$ -t 1-4
+
+set -euo pipefail
 
 module purge
-module load openmpi
+module load gcc/14.2.0
+module load openmpi/5.0.7-gcc || module load openmpi
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 LMP_BIN="$ROOT/src/simulation/04_sevennet_md/lammps_sevennet_build/lammps_sevennet/build/lmp"
 RUN_TAG="${RUN_TAG:-latest}"
-RUN_DIR="$ROOT/src/simulation/04_sevennet_md/results/lammps/$RUN_TAG"
-STRUCTURE_DATA="${STRUCTURE_DATA:-$ROOT/src/data/mlmd_structures/structure.data}"
+RUN_DIR="$ROOT/src/simulation/04_sevennet_md/results/$RUN_TAG"
+MODEL_FILE_FIXED="$ROOT/src/simulation/04_sevennet_md/model/serial.pt"
+STRUCTURE_DATA="${STRUCTURE_DATA:-$ROOT/src/simulation/04_sevennet_md/model/structure.data}"
+NP="${NP:-1}"
+MD_TEMP="${MD_TEMP:-1000.0}"
+TEMPERATURES=(700 850 1000 1150)
 
-if [ ! -d "$RUN_DIR" ]; then
-	echo "Error: run directory not found: $RUN_DIR"
+if [ ! -x "$LMP_BIN" ]; then
+	echo "Error: LAMMPS binary not found: $LMP_BIN"
+	echo "Run run_00_build_lammps_sevennet.sh first."
 	exit 1
 fi
+
+mkdir -p "$RUN_DIR"
 
 if [ ! -f "$STRUCTURE_DATA" ]; then
 	echo "Error: structure file not found: $STRUCTURE_DATA"
 	exit 1
 fi
 
-cd "$RUN_DIR" || exit 1
-ln -sfn "$STRUCTURE_DATA" structure.data
+if [ ! -f "$MODEL_FILE_FIXED" ]; then
+	echo "Error: SevenNet model not found: $MODEL_FILE_FIXED"
+	echo "Run run_00_get_model.sh first."
+	exit 1
+fi
 
-mpirun -np 4 "$LMP_BIN" -in "$ROOT/src/simulation/04_sevennet_md/in.sevennet"
+echo "Using MPI ranks: NP=$NP"
+echo "Run directory (base): $RUN_DIR"
+
+# If launched as array job, map task id to temperature; otherwise fallback to MD_TEMP.
+if [ -n "${SGE_TASK_ID:-}" ]; then
+	TASK_INDEX=$((SGE_TASK_ID-1))
+	if [ "$TASK_INDEX" -lt 0 ] || [ "$TASK_INDEX" -ge "${#TEMPERATURES[@]}" ]; then
+		echo "Error: SGE_TASK_ID=$SGE_TASK_ID out of range (1-${#TEMPERATURES[@]})"
+		exit 1
+	fi
+	T="${TEMPERATURES[$TASK_INDEX]}"
+else
+	T="$MD_TEMP"
+fi
+
+SUBDIR="$RUN_DIR/T${T}K"
+mkdir -p "$SUBDIR"
+cd "$SUBDIR" || exit 1
+
+ln -sfn "$STRUCTURE_DATA" structure.data
+ln -sfn "$MODEL_FILE_FIXED" serial.pt
+
+echo "=== Running T=${T} K in $SUBDIR ==="
+mpirun -np "$NP" "$LMP_BIN" \
+	-var md_temp "$T" \
+	-in "$ROOT/src/simulation/04_sevennet_md/in.sevennet" | tee "lammps_T${T}K.log"

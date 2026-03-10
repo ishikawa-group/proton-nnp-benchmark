@@ -39,7 +39,7 @@ model:
 train:
   random_seed: 1
   is_train_stress: True # Includes stress in the loss function
-  epoch: 200 # Ends training after this number of epochs
+  epoch: 100 # Ends training after this number of epochs
 
   #loss: 'Huber'                                # Default is 'mse' (mean squared error)
   #loss_param:
@@ -70,12 +70,12 @@ train:
 
   # Continue training model from given checkpoint, or pre-trained model checkpoint for fine-tuning
   #continue:
-  #checkpoint: 'checkpoint_best.pth'         # Checkpoint of pre-trained model or a model want to continue training.
-  #reset_optimizer: False                    # Set True for fine-tuning
-  #reset_scheduler: False                    # Set True for fine-tuning
+  # checkpoint: 'checkpoint_best.pth'         # Checkpoint of pre-trained model or a model want to continue training.
+  # reset_optimizer: True                    # Set True for fine-tuning
+  # reset_scheduler: True                   # Set True for fine-tuning
 
 data:
-  batch_size: 4 # Per GPU batch size.
+  batch_size: 8 # Per GPU batch size.
   data_divide_ratio: 0.1 # Split dataset into training and validation sets by this ratio
 
   shift: "per_atom_energy_mean" # One of 'per_atom_energy_mean*', 'elemwise_reference_energies', float
@@ -89,5 +89,5 @@ data:
 
   # validset is needed if you want '_best.pth' during training. If not, both validset and testset is optional.
   load_trainset_path: ["./structure_list"] # Example of using ase as data_format, support multiple files and expansion(*)
-  #load_validset_path: ['./valid.extxyz']
-  #load_testset_path:  ['./sevenn_data/mydata.pt']  # Graph can be preprocessed using `sevenn_graph_build` and accessible like this
+  load_validset_path: ["./valid.extxyz"]
+  #load_testset_path: ["./sevenn_data/mydata.pt"] # Graph can be preprocessed using `sevenn_graph_build` and accessible like this

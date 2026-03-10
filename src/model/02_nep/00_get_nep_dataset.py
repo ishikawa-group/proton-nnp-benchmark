@@ -221,7 +221,7 @@ def main():
 
     dataset = vasp2nep(
         criterion="OUTCAR",
-        test_data_frames=0,
+        test_data_frames=50,
         path=outcar_path,
         config_type=True,
         include_VDW=True,

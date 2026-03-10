@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
 import argparse
+import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 from ase.io import read
+
+
+EV_TO_MEV = 1000.0
 
 
 def _pick_energy_key(info: dict) -> str | None:
@@ -27,9 +31,36 @@ def _mae(a, b):
     return float(np.mean(np.abs(x)))
 
 
+def _r2_score(x_true, y_pred):
+    x = np.asarray(x_true, dtype=float)
+    y = np.asarray(y_pred, dtype=float)
+    if x.size == 0 or y.size == 0:
+        return float("nan")
+    denom = float(np.sum((x - np.mean(x)) ** 2))
+    if denom == 0.0:
+        return float("nan")
+    resid = float(np.sum((x - y) ** 2))
+    return 1.0 - resid / denom
+
+
 def _pick_stress_key(info: dict) -> str | None:
-    keys = [k for k in info.keys() if "stress" in k.lower() and not k.startswith("REF_")]
+    keys = [
+        k for k in info.keys()
+        if (("stress" in k.lower()) or ("virial" in k.lower())) and not k.startswith("REF_")
+    ]
     return sorted(keys)[0] if keys else None
+
+
+def _to_1d_float_array(value):
+    arr = np.asarray(value)
+    if arr.dtype.kind in "iuf":
+        return arr.astype(float).reshape(-1)
+    if isinstance(value, str):
+        txt = value.strip().replace("[", " ").replace("]", " ").replace(",", " ")
+        vals = np.fromstring(txt, sep=" ")
+        if vals.size > 0:
+            return vals.reshape(-1)
+    return np.array([], dtype=float)
 
 
 def collect_parity_data(ref_xyz: Path, pred_xyz: Path):
@@ -39,7 +70,7 @@ def collect_parity_data(ref_xyz: Path, pred_xyz: Path):
     ref = ref[:n]
     pred = pred[:n]
 
-    # Energy parity (per atom)
+    # Energy parity (per atom, eV/atom)
     er, ep = [], []
     for a_ref, a_pred in zip(ref, pred):
         e_ref = a_ref.info.get("REF_energy")
@@ -55,7 +86,7 @@ def collect_parity_data(ref_xyz: Path, pred_xyz: Path):
         er.append(float(e_ref) / nat)
         ep.append(float(e_pred) / nat)
 
-    # Force parity (all components)
+    # Force parity (all components, eV/A)
     fr, fp = [], []
     for a_ref, a_pred in zip(ref, pred):
         if "REF_forces" not in a_ref.arrays:
@@ -71,26 +102,56 @@ def collect_parity_data(ref_xyz: Path, pred_xyz: Path):
 
     # Stress parity (all components)
     sr, sp = [], []
+    stress_pairs = 0
+    ref_stress_missing = 0
+    pred_stress_missing = 0
     for a_ref, a_pred in zip(ref, pred):
         s_ref = a_ref.info.get("REF_stress")
         if s_ref is None:
+            s_ref = a_ref.info.get("stress")
+        if s_ref is None:
+            ref_stress_missing += 1
             continue
         pred_key = _pick_stress_key(a_pred.info)
         if pred_key is None:
+            pred_stress_missing += 1
             continue
         s_pred = a_pred.info.get(pred_key)
         if s_pred is None:
+            pred_stress_missing += 1
             continue
-        r = np.asarray(s_ref).reshape(-1)
-        p = np.asarray(s_pred).reshape(-1)
+        r = _to_1d_float_array(s_ref)
+        p = _to_1d_float_array(s_pred)
+        if len(r) == 0 or len(p) == 0:
+            pred_stress_missing += 1
+            continue
         m = min(len(r), len(p))
         sr.extend(r[:m].tolist())
         sp.extend(p[:m].tolist())
+        stress_pairs += 1
+
+    print(
+        "[INFO] stress diagnostics: "
+        f"pairs_used={stress_pairs}, "
+        f"ref_missing={ref_stress_missing}, "
+        f"pred_missing={pred_stress_missing}"
+    )
 
     return er, ep, fr, fp, sr, sp
 
 
-def _scatter_parity(ax, xr, xp, xlabel, ylabel, title_prefix, size=8, alpha=0.5):
+def _scatter_parity(
+    ax,
+    xr,
+    xp,
+    xlabel,
+    ylabel,
+    title_prefix,
+    size=8,
+    alpha=0.5,
+    error_scale=1.0,
+    error_unit="",
+):
     if not xr or not xp:
         ax.set_axis_off()
         return
@@ -100,7 +161,11 @@ def _scatter_parity(ax, xr, xp, xlabel, ylabel, title_prefix, size=8, alpha=0.5)
     ax.plot([lo, hi], [lo, hi], "k--", lw=1)
     ax.set_xlabel(xlabel)
     ax.set_ylabel(ylabel)
-    ax.set_title(f"{title_prefix}  MAE={_mae(xr, xp):.4f}, RMSE={_rmse(xr, xp):.4f}")
+    r2 = _r2_score(xr, xp)
+    mae_val = _mae(xr, xp) * error_scale
+    rmse_val = _rmse(xr, xp) * error_scale
+    unit_suffix = f" {error_unit}" if error_unit else ""
+    ax.set_title(f"{title_prefix}  MAE={mae_val:.4f}{unit_suffix}, RMSE={rmse_val:.4f}{unit_suffix}, R²={r2:.4f}")
 
 
 def plot_parity(ref_xyz: Path, pred_xyz: Path, out_dir: Path) -> None:
@@ -108,15 +173,61 @@ def plot_parity(ref_xyz: Path, pred_xyz: Path, out_dir: Path) -> None:
     return er, ep, fr, fp, sr, sp
 
 
+def _find_first_numeric_value(obj, key_hint: str):
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if key_hint in str(k).lower() and isinstance(v, (int, float)):
+                return float(v)
+        for v in obj.values():
+            out = _find_first_numeric_value(v, key_hint)
+            if out is not None:
+                return out
+    elif isinstance(obj, list):
+        for v in obj:
+            out = _find_first_numeric_value(v, key_hint)
+            if out is not None:
+                return out
+    return None
+
+
+def _load_loss_from_json_lines(path: Path):
+    xs, ys = [], []
+    with path.open("r", encoding="utf-8") as f:
+        for i, raw in enumerate(f, start=1):
+            line = raw.strip()
+            if not line:
+                continue
+            try:
+                obj = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            y = _find_first_numeric_value(obj, "loss")
+            if y is None:
+                continue
+            x = _find_first_numeric_value(obj, "epoch")
+            if x is None:
+                x = _find_first_numeric_value(obj, "step")
+            if x is None:
+                x = float(len(xs) + 1)
+            xs.append(float(x))
+            ys.append(float(y))
+    if not xs:
+        return None
+    return np.asarray(xs, dtype=float), np.asarray(ys, dtype=float)
+
+
 def plot_loss(out_dir: Path) -> None:
     train_txt = next(iter(sorted(out_dir.glob("*_train.txt"))), None)
     if train_txt is None:
         return None
-    data = np.loadtxt(train_txt, comments="#")
+    try:
+        data = np.loadtxt(train_txt, comments="#")
+    except ValueError:
+        return _load_loss_from_json_lines(train_txt)
     if data.ndim == 1:
         data = np.expand_dims(data, axis=0)
     if data.shape[1] < 2:
-        return None
+        return _load_loss_from_json_lines(train_txt)
     x = data[:, 0]
     y = data[:, 1]
     return x, y
@@ -139,8 +250,30 @@ def plot_summary_2x2(out_dir: Path, loss_xy, parity_data):
         ax_loss.set_axis_off()
 
     er, ep, fr, fp, sr, sp = parity_data
-    _scatter_parity(ax_e, er, ep, "DFT Energy (eV/atom)", "MACE Energy (eV/atom)", "Energy", size=8, alpha=0.55)
-    _scatter_parity(ax_f, fr, fp, "DFT Force (eV/A)", "MACE Force (eV/A)", "Force", size=3, alpha=0.3)
+    _scatter_parity(
+        ax_e,
+        er,
+        ep,
+        "DFT Energy (eV/atom)",
+        "MACE Energy (eV/atom)",
+        "Energy",
+        size=8,
+        alpha=0.55,
+        error_scale=EV_TO_MEV,
+        error_unit="meV",
+    )
+    _scatter_parity(
+        ax_f,
+        fr,
+        fp,
+        "DFT Force (eV/A)",
+        "MACE Force (eV/A)",
+        "Force",
+        size=3,
+        alpha=0.3,
+        error_scale=EV_TO_MEV,
+        error_unit="meV",
+    )
     _scatter_parity(ax_s, sr, sp, "DFT Stress", "MACE Stress", "Stress", size=6, alpha=0.4)
 
     fig.tight_layout()

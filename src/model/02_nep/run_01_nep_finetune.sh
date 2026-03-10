@@ -12,9 +12,11 @@ GPUMD_ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark/src/model/02_nep/GP
 GPUMD_ARCH="${GPUMD_ARCH:-sm_90}"
 NEP_BIN="$GPUMD_ROOT/src/nep"
 WORK_DIR="$ROOT/src/model/02_nep"
-TRAIN_XYZ="$WORK_DIR/train.xyz"
+DATA_DIR="$WORK_DIR/data"
+TRAIN_XYZ="$DATA_DIR/train.xyz"
+TEST_XYZ="$DATA_DIR/test.xyz"
 MODEL_ROOT="/gs/fs/tga-ishikawalab/yang/interface-diffusion-nnp"
-LOCAL_RESULTS_DIR="$WORK_DIR/results"
+RESULT_DIR="$WORK_DIR/results"
 
 if [ ! -x "$NEP_BIN" ]; then
     echo "Error: NEP binary not found or not executable: $NEP_BIN"
@@ -28,6 +30,10 @@ if [ ! -f "$TRAIN_XYZ" ]; then
     echo "Error: missing train.xyz at $TRAIN_XYZ"
     exit 1
 fi
+if [ ! -f "$TEST_XYZ" ]; then
+    echo "Error: missing test.xyz at $TEST_XYZ"
+    exit 1
+fi
 if [ -z "$NEP_MODEL" ] || [ ! -f "$NEP_MODEL" ]; then
     echo "Error: NEP_MODEL not found. Set NEP_MODEL=/abs/path/to/nep89_xxx.txt"
     exit 1
@@ -38,14 +44,11 @@ if [ -z "$NEP_RESTART" ] || [ ! -f "$NEP_RESTART" ]; then
 fi
 
 TIMESTAMP=$(date "+%Y%m%d_%H%M%S")
-OUT_DIR="$ROOT/result/nep/finetune/$TIMESTAMP"
-LINK_DIR="$LOCAL_RESULTS_DIR/$TIMESTAMP"
+OUT_DIR="$RESULT_DIR/$TIMESTAMP"
 mkdir -p "$OUT_DIR"
-mkdir -p "$LOCAL_RESULTS_DIR"
-ln -sfn "$OUT_DIR" "$LINK_DIR"
-ln -sfn "$OUT_DIR" "$ROOT/result/nep/finetune/latest"
-ln -sfn "$OUT_DIR" "$LOCAL_RESULTS_DIR/latest"
+ln -sfn "$OUT_DIR" "$RESULT_DIR/latest"
 cp "$TRAIN_XYZ" "$OUT_DIR"/train.xyz
+cp "$TEST_XYZ" "$OUT_DIR"/test.xyz
 cd "$OUT_DIR" || exit 1
 
 # Prepare train.xyz + nep.in
@@ -86,4 +89,4 @@ fi
 rm -rf "$TMP_DIR"
 
 echo "Finetune output: $OUT_DIR"
-echo "Updated latest link: $ROOT/result/nep/finetune/latest"
+echo "Updated latest link: $RESULT_DIR/latest"
