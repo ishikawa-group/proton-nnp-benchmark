@@ -1,2 +1,10 @@
-# Ignore large model files
-mattersim/mattersim_finetune_results/**/*.pth
+results/
+src/model/01_vasp/1_relax_tasks/
+src/model/01_vasp/2_aimd_tasks/
+src/model/01_vasp/2_aimd_merged.extxyz
+src/model/01_vasp/3_fps_results/
+src/model/01_vasp/4_single_point_tasks/
+src/model/01_vasp/vasp_relax.e*
+src/model/01_vasp/vasp_relax.o*
+src/model/01_vasp/vasp_aimd.e*
+src/model/01_vasp/vasp_aimd.o*

@@ -1,0 +1,28 @@
+{
+  "input_file": "/Users/brian/Documents/proton-nnp-benchmark/src/data/BaZrO3.cif",
+  "dopant": "Y",
+  "host": "Zr",
+  "doping_fraction": 0.125,
+  "composition": {
+    "Zr": 56,
+    "Y": 8,
+    "Ba": 64,
+    "O": 192,
+    "H": 8
+  },
+  "n_atoms": 328,
+  "add_proton": true,
+  "n_protons": 8,
+  "use_distance_constraints": true,
+  "distance_parameters": {
+    "y_screening_radius": 4.0,
+    "min_hh_distance": 2.0,
+    "min_yy_distance": 5.0,
+    "oh_distance": 0.98,
+    "min_h_cation_distances": {
+      "Zr": 1.2,
+      "Y": 1.2,
+      "Ba": 1.8
+    }
+  }
+}

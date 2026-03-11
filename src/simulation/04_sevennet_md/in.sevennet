@@ -1,0 +1,36 @@
+# LAMMPS input for SevenNet (e3gnn): 200 ps RDF-focused run
+units       metal
+atom_style  atomic
+boundary    p p p
+atom_modify map yes
+newton      on
+
+read_data   structure.data
+
+pair_style  e3gnn
+pair_coeff  * * serial.pt Ba Zr Y O H
+
+neighbor    2.0 bin
+neigh_modify every 1 delay 0 check yes
+
+timestep    0.0005
+
+# Geometry relaxation
+min_style   cg
+minimize 0.0 1.0e-2 2000 20000
+
+# Thermostat
+velocity    all create ${md_temp} 12345 mom yes rot yes dist gaussian
+fix         1 all nvt temp ${md_temp} ${md_temp} 100.0
+
+# ---- Outputs ----
+# Match MACE/GPUMD-like cadence
+thermo      5000
+thermo_style custom step temp etotal press
+
+# O-H RDF only (type 4 = O, type 5 = H)
+compute     rdf_oh all rdf 300 4 5
+fix         rdf_out all ave/time 1000 1 1000 c_rdf_oh[*] file rdf_oh.dat mode vector
+
+# 200 ps production run at 0.5 fs timestep
+run         400000

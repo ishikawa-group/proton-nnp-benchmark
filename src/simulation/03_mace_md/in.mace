@@ -1,0 +1,50 @@
+# LAMMPS input for MACE (ML-MACE GPU/KOKKOS) with MSD/RDF outputs
+units       metal
+atom_style  atomic
+boundary    p p p
+atom_modify map yes
+newton      on
+
+read_data   structure.data
+
+pair_style  mace no_domain_decomposition
+pair_coeff  * * ${model_file} Ba Zr Y O H
+
+neighbor    2.0 bin
+neigh_modify every 1 delay 0 check yes
+
+timestep    0.0005
+
+# Geometry relaxation
+min_style   cg/kk
+minimize 0.0 1.0e-2 2000 20000
+
+# Thermostat
+velocity    all create ${md_temp} 12345 mom yes rot yes dist gaussian
+fix         1 all nvt temp ${md_temp} ${md_temp} 100.0
+
+# ---- Outputs ----
+# Match GPUMD-like output cadence as closely as possible
+thermo      5000
+thermo_style custom step temp etotal press
+
+# Proton diffusion: track H-only MSD (type 5 = H)
+group       H type 5
+compute     msd_H H msd
+fix         msd_out H ave/time 100 2000 200000 c_msd_H[4] file msd_H.dat
+
+# Optional: all-atom MSD (kept for reference, disabled by default)
+# compute     msd_all all msd
+# fix         msd_out_all all ave/time 100 2000 200000 c_msd_all[4] file msd_all.dat
+
+# RDF (type pairs: adjust type IDs for O/H if needed)
+# Defaults assume type 4=O, type 5=H; override via -var rdf_o_type / rdf_h_type
+# variable    rdf_o_type index 4
+# variable    rdf_h_type index 5
+# compute     rdf_all all rdf 200 ${rdf_o_type} ${rdf_o_type} ${rdf_o_type} ${rdf_h_type} ${rdf_h_type} ${rdf_h_type}
+# fix         rdf_out all ave/time 100 1 100 c_rdf_all[*] file rdf.dat mode vector
+
+# Dump trajectory
+dump        1 all custom 1000 traj.lammpstrj id type x y z
+
+run         2000000
