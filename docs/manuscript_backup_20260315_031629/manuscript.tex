@@ -1,0 +1,175 @@
+\documentclass[journal=jpccck,manuscript=article]{achemso}
+
+\usepackage[version=3]{mhchem}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{braket}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{indentfirst}
+\DeclareSIUnit\angstrom{\text{\AA}}
+\graphicspath{{figures/}{docs/manuscript/figures/}}
+
+\title{Benchmarking the Neural-Network Potentials for Proton Diffusion in Y-Doped BaZrO$_3$}
+\author{Long Yang and Atsushi Ishikawa}
+\affiliation{Department of Transdisciplinary Science and Engineering, School of Environment and Society, Institute of Science Tokyo, 2-12-1 Ookayama, Meguro-ku, Tokyo 152-8552, Japan.}
+\email{ishikawa.a.ai@m.titech.ac.jp}
+\keywords{proton-conducting oxides, machine-learning interatomic potentials, diffusion, activation energy, BaZrO$_3$}
+
+\begin{document}
+\sloppy
+
+\maketitle
+
+\begin{abstract}
+Y-doped BaZrO$_3$ is a prototypical proton-conducting oxide for protonic ceramic electrochemical devices. Predicting proton transport in this system requires molecular dynamics (MD) over time and length scales that are difficult to access by direct \textit{ab initio} simulation. Machine-learning interatomic potentials (MLIPs) provide a practical alternative, but it remains unclear whether different MLIP workflows yield consistent long-time transport predictions when trained on comparable density functional theory (DFT) data. In this study, we compare the proton diffusion dynamics of several pre-trained and fine-tuned MLIPs. We employed Neuroevolution Potential (NEP), Message Passing Atomic Cluster Expansion (MACE), and Scalable EquVariance-Enabled Neural Network (SevenNet) as the state-of-the-art and universal MLIPs. Validation on the static structures shows that all three MLIPs reproduce DFT energies and forces with sufficienty accuracy, with MACE giving the lowest static errors. Structural diagnostics against \textit{ab initio} MD indicate that the protonic hydroxyl motif is retained across workflows. In contrast, diffusion coefficients and activation energies remain strongly depends on the MLIPs despite broadly comparable static fidelity. Among the tested MLIPs, NEP yields activation energies closest to the experimental reference range. These results show that static benchmark performance is not sufficient to rank MLIPs for dynamic or static properties with thus the MD-based validation is required for transport-driven applications.
+\end{abstract}
+
+\section{Introduction}
+Proton-conducting oxides are widely studied as electrolytes for intermediate-temperature electrochemical devices, especially protonic ceramic fuel cells (PCFCs) and protonic ceramic electrolysis cells (PCECs).\cite{duanProtonconductingOxidesEnergy2020a, danilovFundamentalUnderstandingApplications2023} In these systems, electrolyte proton conductivity directly affects device efficiency, rate performance, and viable operating temperature. Atomistic models must therefore reproduce not only local energetics but also long-time migration statistics over thermally relevant conditions.\cite{zhaoAIDrivenDecodingMaterial2025}
+Y-doped BaZrO$_3$ (BZY) is a useful test system for this problem. Y substitution on the Zr sub-lattice stabilizes protonic defects under hydrated conditions while introducing local energetic heterogeneity into the migration landscape.\cite{fluriEnhancedProtonConductivity2017b, torayevLocalDistortionsDynamics2020} As a result, BZY provides a stringent case for transport-oriented potential assessment. \cite{zakharchukGuidelinesProcessingPorous2022}
+Although density functional theory (DFT) provides reliable microscopic energetics, direct \textit{ab initio} molecular dynamics (AIMD) remains too expensive for nanosecond-scale transport and for the larger supercells needed for stable diffusion statistics. \cite{batznerAdvancingMolecularSimulation2023} Machine-learning interatomic potentials (MLIPs) extend the accessible time and length scales while retaining near-DFT accuracy.\cite{wangMachineLearningInteratomic2024,qiRobustTrainingMachine2024} Recent model families span descriptor-based formalisms such as Neuroevolution Potential (NEP) and equivariant graph neural network formalisms such as Message Passing Atomic Cluster Expansion (MACE) and Scalable EquVariance-Enabled Neural Network (SevenNet).\cite{songGeneralpurposeMachinelearnedPotential2024a,liangNEP89UniversalNeuroevolution2025,batatiaMACEHigherOrdera,batatiaDesignSpaceE3equivariant2025,kimOptimizingCrossdomainTransfer2026,parkScalableParallelAlgorithm2024} These three models were selected because they represent distinct workflow-level routes for transport simulation. NEP provides a compact descriptor-based description with native deployment in Graphics Processing Units Molecular Dynamics (GPUMD), whereas MACE and SevenNet represent deployed equivariant workflows based on pre-trained model initialization.\cite{fanGPUMDPackageConstructing2022,xuGPUMD40Highperformance2025} The benchmark therefore asks whether proton-transport predictions remain consistent across these contrasting MLIP workflows.\cite{jacobsPracticalGuideMachine2025a}
+Most existing MLIP benchmarks emphasize static quantities, including energy and force errors. However, for diffusion-dominated problems, this criterion is incomplete because the structures of the training data is biased toward low- or room-temperatures in most cases. \cite{jacobsPracticalGuideMachine2025a} Accurate prediction of diffusion coefficients need balanced accuracy over several temperature ranges, as these need the Arrhenius plot for the calcuation. Also, diffusion coefficients are known to depend exponentially on effective migration barriers, so modest systematic force-level deviations can lead to large discrepancies in long-time transport predictions.\cite{liuAssessingAccuracyMachine2024,liuDiscrepanciesErrorEvaluation2023} Consequently, whether static model accuracy reflects the accuracy of the transport phenomena remains an open and practically important question.\cite{vonbulowSystematicErrorsDiffusion2020}
+In this work, we benchmark NEP, MACE, and SevenNet for proton transport in Y-doped BaZrO$_3$ using a common dataset and a unified diffusion-analysis protocol. The comparison combines static DFT consistency checks, structural diagnostics against AIMD, long-time mean-square displacement (MSD) analysis, and Arrhenius evaluation against experiment.\cite{michaletMeanSquareDisplacement2010,norrisEvaluationArrheniusIntegral1981}.
+
+\section{Computational Methods}
+(TODO: Please make a subsection of about computational model of BZY, and explain how you got the BZY structure, number of atoms, number of H atoms, dopants, lattice constants, etc.)
+
+\subsection{DFT Dataset Construction and Labeling}
+Reference data were generated from Vienna \textit{Ab initio} Simulation Package (VASP, version 6.4.3) calculations on Y-doped BaZrO$_3$ configurations containing protonic defects. \cite{kresseInitioMolecularDynamics1993,kresseInitioMoleculardynamicsSimulation1994,kresseEfficientIterativeSchemes1996,kresseEfficiencyAbinitioTotal1996} $2\times2\times2$ BaZrO$_3$ supercells with Y substitution on the Zr sub-lattice and one protonic defect were prepared as bulk-like BZY starting structures for dataset generation.\cite{torayevLocalDistortionsDynamics2020,fujiiTheoreticalStudyProton} The Perdew--Burke--Ernzerhof (PBE) generalized-gradient approximation and projector-augmented-wave (PAW) method were used consistently throughout dataset generation.\cite{perdewGeneralizedGradientApproximation1996,blochlProjectorAugmentedwaveMethod1994,kresseUltrasoftPseudopotentialsProjector1999} 
+Dataset construction proceeded through geometry relaxation, AIMD sampling, trajectory merging, candidate-structure selection, and DFT single-point labeling. Geometry optimizations used a plane-wave cutoff of \SI{520}{eV}, a force convergence threshold of \SI{0.02}{eV\per\angstrom}, and a $\Gamma$-centered $2\times2\times2$ \textit{k}-mesh. (TODO: CHECK) 1st-order Methfessel-Paxton scheme was used to determine the electron occupation near the Fermi level. Spin-unpolarized DFT and real-space grid was used throught. (END TODO) AIMD sampling was carried out from these initial structures at 500--1200 K in 100 K increments using a time step of \SI{0.5}{fs}, a production length of \SI{10}{ps} per task, and $\Gamma$-point sampling.
+
+Configuration down-selection from the merged AIMD pool was performed using Smooth Overlap of Atomic Positions (SOAP) descriptors combined with farthest point sampling (FPS).\cite{bartokRepresentingChemicalEnvironments2013,eldarFarthestPointStrategy} For each structure $s$, atomic SOAP vectors $\mathbf{p}_i$ were first evaluated and then aggregated into a structure-level descriptor
+\begin{equation}
+\mathbf{x}_s=\left[\mathrm{mean}_i(\mathbf{p}_i),\, \mathrm{std}_i(\mathbf{p}_i)\right],
+\end{equation}
+which was subsequently standardized and normalized before selection. FPS was then applied in this structure-feature space by iteratively selecting the candidate farthest from the already selected set,
+\begin{equation}
+j^*=\arg\max_j \min_{k\in\mathcal{S}} d(\mathbf{x}_j,\mathbf{x}_k),
+\end{equation}
+where $\mathcal{S}$ denotes the selected set and cosine distance in the normalized feature space was used in practice. This procedure preserves configurational diversity while reducing over-representation of highly correlated thermal snapshots of a fixed DFT labeling. The final labeled set contains 500 configurations and was used as the common source pool for all MLIP fine-tuning tasks. Held-out data were used for model selection and evaluation according to the conventions of each training workflow.
+
+\subsection{Fine-Tuning Procedure}
+In this study, three MLIPs were considered: NEP, MACE, and SevenNet. Each was fine-tuned within its native training environment. NEP was fine-tuned in the GPUMD/NEP workflow using pre-trained NEP89 initialization, MACE was fine-tuned with the official MACE training interface from the MACE-MPA-0 medium foundation model, and SevenNet was fine-tuned with the SevenNet training interface from SevenNet-Omni. Energies and forces were used as supervision targets for all models, with stress included when supported and numerically stable.
+All three MLIPs used the same DFT-labeled source pool. Training hyperparameters and held-out split handling followed the native implementations of the respective MLIPs. Comparability was enforced at the benchmark level through common source data, common target properties, and a common downstream MD protocol.
+Model selection and post-training evaluation followed the native held-out procedures of each MLIPs.
+
+\subsection{Long-Time MD Benchmark Conditions}
+MD simulations were conducted on temperatures of 700, 850, 1000, and 1150 K using a common time step of \SI{0.5}{fs}. All production runs used 2,000,000 steps, corresponding to \SI{1}{ns}. NEP was propagated in GPUMD with constant-number constant-volume constant-temperature (NVT) Nos\'e--Hoover chain control, whereas MACE and SevenNet were propagated in the Large-scale Atomic/Molecular Massively Parallel Simulator (LAMMPS) through the corresponding deployed MLIP interfaces.\cite{noseUnifiedFormulationConstant1984,hooverCanonicalDynamicsEquilibrium1985,thompsonLAMMPSFlexibleSimulation2022} All runs included Fast Inertial Relaxation Engine (FIRE) pre-optimization before production runs.\cite{guenoleAssessmentOptimizationFast2020,bitzekStructuralRelaxationMade2006a}
+Identical initial structures were used when launching runs at the same temperature. Thermostatting and output settings followed the closest corresponding options available in each engine.
+
+(TODO: Add details. What is exactly done with this step?)
+Trajectory quality control was used to identify nonphysical energy blow-up, severe atomic overlap, and output-parse failure. Runs failing these checks were excluded and re-run under the same conditions.
+(END TODO)
+
+\subsection{Diffusion Extraction and Statistical Controls}
+Diffusion coefficients were obtained from the Einstein relation
+\begin{equation}
+D = \frac{1}{6}\frac{d}{dt}\Bigl\langle |\Delta r(t)|^2 \Bigr\rangle.
+\end{equation}
+
+\noindent
+The fitting procedure fo the diffusion constant calculation was performed on the reduced mean-squared displacement (MSD) analysis series rather than on every raw MD time step. In the present workflow, one analysis point corresponds to an effective \SI{100}{ps} interval at the common \SI{0.5}{fs} integration step. Late-time linear windows in this MSD series were used for fitting. Instantaneous diffusion-exponent diagnostics were used as consistency checks on representative trajectories:
+
+\begin{equation}
+\alpha(t)=\frac{d\log(\mathrm{MSD}(t))}{d\log t}
+\end{equation}
+and the reported window was accepted only when the corresponding trajectory segment was close to the diffusive limit.
+
+Arrhenius analysis used
+\begin{equation}
+D(T)=D_0\exp\left(-\frac{E_a}{k_B T}\right),
+\end{equation}
+with uncertainty estimated from fitting-window sensitivity and trajectory block analysis. When multiple trajectories were available, cross-trajectory variation was incorporated into reported error bars. Early-time ballistic windows and windows with poor linearity were excluded from fitting. Because Arrhenius parameters can depend on temperature-window selection, sensitivity tests were also performed by removing one temperature point at a time and recomputing $E_a$.
+
+\section{Results and Discussion}
+(TODO: In all sections, please mention the data is calculated with the pre-trained model or the fine-tune model. Also add comparisons of pre-trained model and fine-tune model, not only for the Arrhenius plot.)
+\subsection{Static Prediction Accuracy}
+(TODO: Please make discussion based on the values in the tables: for example, explicitly mention the errors in both energy and force. Mention the all the panels (a)-(d) in Figure 1. The discussion is too concise. This also applies to whole manuscript, and also the surface diffusion paper).
+Figure~\ref{fig:static-benchmark} shows that all three fine-tuned models reproduce the common static test set with sufficient accuracy and with a clear quality hierarchy. MACE gives the lowest energy and force errors, SevenNet follows closely, and NEP exhibits the broadest force-error tail. The corresponding error distributions remain centered near zero for all three models, indicating that none shows grossly pathological static behavior on the proton-containing BZY configurations used here.
+
+These results establish the static benchmark for the workflow-level comparison: the three models do not perform identically, but all provide a workable local description of the DFT reference surface. At this stage, the ranking remains conventional: lower static error suggests a better surrogate for the DFT surface, but it does not yet reveal whether long-time proton transport will follow the same ordering.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig1_static-accuracy-benchmark.png}
+  \caption{Static benchmark on a common test set for NEP, MACE, and SevenNet: (a) energy root-mean-square error (RMSE), (b) force RMSE, (c) per-structure energy-error distribution, and (d) force-component error distribution. (TODO: I think you can merge (a) and (b) into one)}
+  \label{fig:static-benchmark}
+\end{figure}
+
+\subsection{Structural Analysis: O--H and Y--H Environments}
+(TODO: Which O atoms are defined in this calculation? Some specific O atom, or all possible O atoms?)
+Relative to the AIMD reference, Figure~\ref{fig:oh-rdf} shows that the first O--H shell remains at the expected hydroxyl bond-length scale for all models and temperatures, indicating that the protonic hydroxyl motif is retained throughout the benchmark. The largest model dependence appears in the weaker secondary-shell structure rather than in the primary O--H bond geometry.
+Figure~\ref{fig:yh-rdf} provides the complementary dopant-centered comparison to AIMD. All models preserve the overall Y--H coordination envelope, but the region between roughly 2.0 and 4.0~\AA{} is more sensitive to model choice than the O--H first shell. This distinction is physically meaningful: the primary hydroxyl geometry is robust across models, whereas the dopant-modulated environment is more discriminating and therefore more likely to influence the effective migration landscape. Taken together, the O--H and Y--H radial distribution functions (RDFs) show that the later transport differences do not arise from trivial structural collapse, but from subtler differences in the sampled proton environments.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig2_oh-rdf-aimd-nep-mace-sevennet.png}
+  \caption{O--H radial distribution functions from AIMD and MLIP-based molecular dynamics at 700, 850, 1000, and 1150 K. First-shell peak positions remain consistent across methods, whereas the secondary-shell intensity remains model dependent.}
+  \label{fig:oh-rdf}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig3_yh-rdf-aimd-nep-mace-sevennet.png}
+  \caption{Y--H radial distribution functions from AIMD and MLIP-based molecular dynamics at 700, 850, 1000, and 1150 K. Model-dependent differences are most visible in the 2.0--4.0~\AA{} range.}
+  \label{fig:yh-rdf}
+\end{figure}
+
+\subsection{MSD Behavior and Diffusive-Regime Validation}
+To understand the temperature-dependence of the proton diffusion behavior, we analyzed the MSD curves on several temperatures. Here, we choose the NEP among three MLIPs as a representative case, based on the result of the previous section. The MSD curves of 700 to 1150 K are shown in Figure~\ref{fig:gpumd-msd}. The MSD curves become progressively steeper and more nearly linear from 700 to 1150 K, whereas the 700 K trajectory remains the most weakly diffusive over the accessible simulation window. Figure~\ref{fig:alpha-regime} provides the corresponding $\alpha(t)$ diagnostics and shows that the accepted fitting windows approach the diffusive limit most closely at 1000 and 1150 K, while 700 K remains the most weakly converged case.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig4_nep-msd-by-temperature.png}
+  \caption{Representative NEP mean-square displacement curves at 700, 850, 1000, and 1150 K, used for diffusion-coefficient extraction from late-time linear windows. (TODO: please explain what does the shaded-area means)}
+
+  \label{fig:gpumd-msd}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig5_alpha-regime-validation.png}
+  \caption{Instantaneous diffusion-exponent diagnostics, $\alpha(t)=d\log(\mathrm{MSD})/d\log t$, for representative trajectories at 700, 850, 1000, and 1150 K. These profiles support the regime-aware fitting procedure used for diffusion extraction.}
+  \label{fig:alpha-regime}
+\end{figure}
+
+This temperature dependence is consistent with activated proton transport: at low temperature the trajectories retain a larger trapped component, whereas at high temperature they approach sustained diffusive motion more rapidly. Without regime checks, apparent model disagreement can be inflated by fitting non-diffusive windows. The MSD and $\alpha(t)$ analysis therefore establishes that the subsequent diffusion comparison reflects transport behavior rather than fitting artifacts.
+
+\subsection{Temperature-Dependent Diffusion and Arrhenius Analysis}
+Figure~\ref{fig:diffusion-heatmap} compares temperature-dependent diffusion coefficients directly against experiment in relative form, $D/D_{\mathrm{exp}}$. \cite{vanduinReaxFFReactiveForce2008}The heatmap shows that the three workflows do not deviate from experiment in the same way: NEP remains closest overall across the four temperatures, whereas MACE and SevenNet show larger absolute offsets, especially at 700 and 850 K where transport is most sensitive to barrier-level differences.
+The transport ranking first departs clearly from the static benchmark at this stage. The strongest separation appears in the low-temperature regime, where diffusion is most sensitive to small energetic differences and where modest static discrepancies can propagate into larger transport errors.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig6_diffusion-coefficient-heatmap.png}
+  \caption{Temperature-resolved diffusion-coefficient comparison against experiment. Rows correspond to 700, 850, 1000, and 1150 K, and columns correspond to experiment, NEP, MACE, and SevenNet. Cell color denotes $\log_{10}(D/D_{\mathrm{exp}})$, and the overlaid text reports fitted $D$ and the multiplicative ratio to experiment. (TODO: consider changing to the bar plot, not a color chart.)}
+  \label{fig:diffusion-heatmap}
+\end{figure}
+
+Figure~\ref{fig:combined-ea-ft-pt} condenses the transport comparison into Arrhenius form. Although all three MLIPs has satisfactory accuracy for the static benchmark, they do not produce the same transport ranking once diffusion is evaluated over long times. The spread in $E_a$ explains much of the model-to-model variation in $D(T)$ and is consistent with the exponential sensitivity of diffusion to effective barrier shifts. Within the current benchmark setup, NEP implemented in GPUMD gives activation energies closest to available experimental references for bulk-like Y-doped BaZrO$_3$, whereas MACE and SevenNet remain systematically offset from the experimental Arrhenius trend. Fine-tuning improves transport behavior relative to the pre-trained baselines for all three workflows, but by different amounts: the pre-trained models already reproduce the overall mobility scale, whereas fine-tuning is needed to recover the experimentally relevant activation-scale differences more consistently.\cite{kreuerProtonConductingOxides2003a} At the Arrhenius level, the divergence between static and transport ranking becomes explicit.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{fig7_arrhenius-ea-d0-comparison.png}
+  \caption{Arrhenius comparison across the three MLIP workflows considered in this benchmark. In each panel, the fine-tuned model is compared with its pre-trained counterpart and the experimental trend; the annotations report fitted $E_a$ and $D_0$.}
+  \label{fig:combined-ea-ft-pt}
+\end{figure}
+
+In addition to physical fidelity, practical deployment cost remains an important selection criterion. While absolute timings are hardware dependent, relative throughput differences across model/software stacks affect feasible trajectory length, temperature coverage, and uncertainty-quantification budget.
+The present benchmark is intentionally focused on one chemistry class, Y-doped BaZrO$_3$, and should not be interpreted as a universal architecture ranking for all ionic materials. Long-time diffusion extraction is also more demanding at lower temperatures; here, that uncertainty source was explicitly controlled using $\alpha(t)$ checks together with fit-window and trajectory-block sensitivity analysis. The reported Arrhenius trends therefore rest on regime-validated diffusion estimates rather than on single-window deterministic fits. The experiment comparison targets bulk-like activation trends, so effects such as grain boundaries, dopant ordering, and hydration-state variability remain outside the present scope.
+The present work is therefore best viewed as a transport-centered benchmark for a prototypical proton-conducting oxide rather than as a universal model ranking.
+
+\FloatBarrier
+\section{Conclusions}
+This work benchmarks NEP, MACE, and SevenNet for proton diffusion in Y-doped BaZrO$_3$ using a common DFT-labeled dataset and a shared temperature grid and time-step setting. The comparison was designed to test three practically relevant MLIP workflows: descriptor-based deployment in GPUMD, MACE fine-tuning from a pre-trained foundation model, and SevenNet fine-tuning from a pre-trained SevenNet-Omni model. All three workflows satisfy conventional static validation criteria, but long-time diffusion coefficients and Arrhenius activation energies remain clearly model dependent.
+The final ranking depends on which benchmark layer is emphasized. MACE gives the best static accuracy on the common test set, whereas NEP implemented in GPUMD gives activation energies closest to the available experimental reference and the most reliable transport agreement under the present protocol. SevenNet remains competitive at the static level but shows larger transport-level offsets than NEP in the present BZY benchmark.
+The main methodological conclusion is therefore straightforward: static DFT-level agreement does not by itself guarantee transport reliability, and comparable static fidelity does not imply comparable transport fidelity across MLIP workflows. For proton-conducting oxides and related ionic materials, diffusion-centered validation should be treated as a required benchmark layer alongside static accuracy metrics. In practice, this means combining a static benchmark, structural diagnostics against AIMD, regime-controlled MSD analysis, and uncertainty-aware Arrhenius fitting when selecting MLIPs for transport-driven applications.
+
+\bibliography{references}
+
+\end{document}
