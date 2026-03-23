@@ -49,12 +49,13 @@ ln -sfn "$OUT_DIR" "$RESULT_ROOT/latest"
 cp "$TRAIN_XYZ" "$OUT_DIR/train.xyz"
 cp "$TEST_XYZ" "$OUT_DIR/test.xyz"
 cp "$NEP_RESTART" "$OUT_DIR/nep.restart"
+# prediction mode in NEP expects a model file named nep.txt in cwd.
+cp "$NEP_MODEL" "$OUT_DIR/nep.txt"
 cd "$OUT_DIR"
 
 cat > nep.in <<EOF
 # Baseline pretrain capability check (NEP)
-fine_tune  $NEP_MODEL nep.restart
-type       5 Ba Zr Y O H
+type       89 H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Ac Th Pa U Np Pu
 version    4
 zbl        2
 cutoff     6 5
@@ -79,10 +80,8 @@ echo "Running NEP baseline with fixed setting: prediction=1, generation=1000"
   exit 1
 }
 
-# Require pointwise outputs for downstream static-benchmark plotting.
+# Require at least test pointwise outputs for downstream static-benchmark plotting.
 REQ_FILES=(
-  "energy_train.out"
-  "force_train.out"
   "energy_test.out"
   "force_test.out"
 )
@@ -98,6 +97,13 @@ if [ "$MISSING" -ne 0 ]; then
   echo "Current fixed setting: prediction=1, generation=1000"
   exit 1
 fi
+
+# Optional train-set outputs (do not fail the run if absent in prediction mode).
+for f in energy_train.out force_train.out; do
+  if [ ! -s "$f" ]; then
+    echo "Warning: optional file not produced in prediction mode: $OUT_DIR/$f"
+  fi
+done
 
 if [ -f "loss.out" ]; then
   module load gcc/14.2.0
