@@ -21,7 +21,7 @@ NEP_BIN="${NEP_BIN:-$GPUMD_ROOT/src/nep}"
 MODEL_ROOT="${MODEL_ROOT:-/gs/fs/tga-ishikawalab/yang/interface-diffusion-nnp}"
 NEP_MODEL="${NEP_MODEL:-$(find "$MODEL_ROOT" -type f -name 'nep89*.txt' 2>/dev/null | head -1)}"
 NEP_RESTART="${NEP_RESTART:-$(find "$MODEL_ROOT" -type f -name 'nep89*.restart' 2>/dev/null | head -1)}"
-BASELINE_GEN="${BASELINE_GEN:-0}"
+BASELINE_GEN="${BASELINE_GEN:-1}"
 RESULT_ROOT="$WORK_DIR/baseline_pretrain"
 
 if [ ! -x "$NEP_BIN" ]; then
@@ -79,6 +79,26 @@ echo "Running NEP baseline with generation=$BASELINE_GEN"
   exit 1
 }
 
+# Require pointwise outputs for downstream static-benchmark plotting.
+REQ_FILES=(
+  "energy_train.out"
+  "force_train.out"
+  "energy_test.out"
+  "force_test.out"
+)
+MISSING=0
+for f in "${REQ_FILES[@]}"; do
+  if [ ! -s "$f" ]; then
+    echo "Missing required NEP output: $OUT_DIR/$f"
+    MISSING=1
+  fi
+done
+if [ "$MISSING" -ne 0 ]; then
+  echo "Error: NEP baseline did not produce required pointwise files."
+  echo "Try resubmitting with a larger generation count, e.g. -v BASELINE_GEN=5"
+  exit 1
+fi
+
 if [ -f "loss.out" ]; then
   module load gcc/14.2.0
   TMP_DIR=$(mktemp -d -p "$OUT_DIR" gpumdkit_XXXXXX)
@@ -101,4 +121,4 @@ fi
 
 echo "Baseline pretrain output: $OUT_DIR"
 echo "Updated latest link: $RESULT_ROOT/latest"
-echo "Tip: if generation=0 is unsupported on your NEP build, resubmit with -v BASELINE_GEN=1"
+echo "Tip: adjust generation via -v BASELINE_GEN=<N> (default is 1)."
