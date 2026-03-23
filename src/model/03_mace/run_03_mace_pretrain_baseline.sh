@@ -27,7 +27,6 @@ ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 WORK_DIR="$ROOT/src/model/03_mace"
 TEST_FILE="${TEST_FILE:-$WORK_DIR/data/test.xyz}"
 FOUNDATION_MODEL="${FOUNDATION_MODEL:-$WORK_DIR/mace_pretrain_model/mace-mpa-0-medium.model}"
-FOUNDATION_NAME="${FOUNDATION_NAME:-medium}"
 PRETRAIN_MODEL="${PRETRAIN_MODEL:-}"
 RESULT_ROOT="$WORK_DIR/baseline_pretrain"
 TS=$(date "+%Y%m%d_%H%M%S")
@@ -40,8 +39,12 @@ elif [ -f "$FOUNDATION_MODEL" ]; then
   MODEL_ARG="$FOUNDATION_MODEL"
   echo "Using local foundation model: $MODEL_ARG"
 else
-  MODEL_ARG="$FOUNDATION_NAME"
-  echo "Using built-in foundation key: $MODEL_ARG"
+  echo "Error: pretrain model file not found."
+  echo "Tried:"
+  echo "  PRETRAIN_MODEL=$PRETRAIN_MODEL"
+  echo "  FOUNDATION_MODEL=$FOUNDATION_MODEL"
+  echo "Set PRETRAIN_MODEL=/abs/path/to/model.model and resubmit."
+  exit 1
 fi
 
 if [ ! -f "$TEST_FILE" ]; then
