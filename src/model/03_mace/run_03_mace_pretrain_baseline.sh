@@ -26,18 +26,45 @@ python -m pip install --upgrade mace-torch matplotlib numpy ase scikit-learn
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 WORK_DIR="$ROOT/src/model/03_mace"
 TEST_FILE="${TEST_FILE:-$WORK_DIR/data/test.xyz}"
-PRETRAIN_MODEL="${PRETRAIN_MODEL:-$WORK_DIR/mace_pretrain_model/mace-mpa-0-medium.model}"
+PRETRAIN_MODEL="${PRETRAIN_MODEL:-}"
 RESULT_ROOT="$WORK_DIR/baseline_pretrain"
 TS=$(date "+%Y%m%d_%H%M%S")
 OUT_DIR="$RESULT_ROOT/$TS"
 
-if [ ! -f "$TEST_FILE" ]; then
-  echo "Error: test file not found: $TEST_FILE"
+resolve_pretrain_model() {
+  if [ -n "$PRETRAIN_MODEL" ] && [ -f "$PRETRAIN_MODEL" ]; then
+    echo "$PRETRAIN_MODEL"
+    return 0
+  fi
+
+  mapfile -t candidates < <(
+    {
+      find "$WORK_DIR/mace_pretrain_model" -maxdepth 2 -type f \
+        \( -name "*.model" -o -name "*model*" \) 2>/dev/null
+      find "$HOME/.cache/mace" -maxdepth 2 -type f \
+        \( -name "*.model" -o -name "*model*" \) 2>/dev/null
+    } | sort -u
+  )
+
+  if [ "${#candidates[@]}" -gt 0 ]; then
+    echo "${candidates[0]}"
+    return 0
+  fi
+
+  return 1
+}
+
+if ! PRETRAIN_MODEL="$(resolve_pretrain_model)"; then
+  echo "Error: no usable pretrain model found."
+  echo "Checked:"
+  echo "  $WORK_DIR/mace_pretrain_model"
+  echo "  $HOME/.cache/mace"
+  echo "Set PRETRAIN_MODEL=/abs/path/to/pretrained.model and resubmit."
   exit 1
 fi
-if [ ! -f "$PRETRAIN_MODEL" ]; then
-  echo "Error: pretrain model not found: $PRETRAIN_MODEL"
-  echo "Set PRETRAIN_MODEL=/abs/path/to/pretrained.model"
+
+if [ ! -f "$TEST_FILE" ]; then
+  echo "Error: test file not found: $TEST_FILE"
   exit 1
 fi
 
