@@ -26,41 +26,22 @@ python -m pip install --upgrade mace-torch matplotlib numpy ase scikit-learn
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 WORK_DIR="$ROOT/src/model/03_mace"
 TEST_FILE="${TEST_FILE:-$WORK_DIR/data/test.xyz}"
+FOUNDATION_MODEL="${FOUNDATION_MODEL:-$WORK_DIR/mace_pretrain_model/mace-mpa-0-medium.model}"
+FOUNDATION_NAME="${FOUNDATION_NAME:-medium}"
 PRETRAIN_MODEL="${PRETRAIN_MODEL:-}"
 RESULT_ROOT="$WORK_DIR/baseline_pretrain"
 TS=$(date "+%Y%m%d_%H%M%S")
 OUT_DIR="$RESULT_ROOT/$TS"
 
-resolve_pretrain_model() {
-  if [ -n "$PRETRAIN_MODEL" ] && [ -f "$PRETRAIN_MODEL" ]; then
-    echo "$PRETRAIN_MODEL"
-    return 0
-  fi
-
-  mapfile -t candidates < <(
-    {
-      find "$WORK_DIR/mace_pretrain_model" -maxdepth 2 -type f \
-        \( -name "*.model" -o -name "*model*" \) 2>/dev/null
-      find "$HOME/.cache/mace" -maxdepth 2 -type f \
-        \( -name "*.model" -o -name "*model*" \) 2>/dev/null
-    } | sort -u
-  )
-
-  if [ "${#candidates[@]}" -gt 0 ]; then
-    echo "${candidates[0]}"
-    return 0
-  fi
-
-  return 1
-}
-
-if ! PRETRAIN_MODEL="$(resolve_pretrain_model)"; then
-  echo "Error: no usable pretrain model found."
-  echo "Checked:"
-  echo "  $WORK_DIR/mace_pretrain_model"
-  echo "  $HOME/.cache/mace"
-  echo "Set PRETRAIN_MODEL=/abs/path/to/pretrained.model and resubmit."
-  exit 1
+if [ -n "$PRETRAIN_MODEL" ] && [ -f "$PRETRAIN_MODEL" ]; then
+  MODEL_ARG="$PRETRAIN_MODEL"
+  echo "Using explicit pretrain model: $MODEL_ARG"
+elif [ -f "$FOUNDATION_MODEL" ]; then
+  MODEL_ARG="$FOUNDATION_MODEL"
+  echo "Using local foundation model: $MODEL_ARG"
+else
+  MODEL_ARG="$FOUNDATION_NAME"
+  echo "Using built-in foundation key: $MODEL_ARG"
 fi
 
 if [ ! -f "$TEST_FILE" ]; then
@@ -74,7 +55,7 @@ PRED_FILE="$OUT_DIR/test_predictions.xyz"
 
 echo "================================================"
 echo "MACE baseline pretrain test"
-echo "Model    : $PRETRAIN_MODEL"
+echo "Model    : $MODEL_ARG"
 echo "Test set : $TEST_FILE"
 echo "Output   : $OUT_DIR"
 echo "================================================"
@@ -83,7 +64,7 @@ unset TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD
 
 mace_eval_configs \
   --configs="$TEST_FILE" \
-  --model="$PRETRAIN_MODEL" \
+  --model="$MODEL_ARG" \
   --output="$PRED_FILE" \
   2>&1 | tee "$OUT_DIR/evaluation.log"
 
