@@ -21,7 +21,6 @@ NEP_BIN="${NEP_BIN:-$GPUMD_ROOT/src/nep}"
 MODEL_ROOT="${MODEL_ROOT:-/gs/fs/tga-ishikawalab/yang/interface-diffusion-nnp}"
 NEP_MODEL="${NEP_MODEL:-$(find "$MODEL_ROOT" -type f -name 'nep89*.txt' 2>/dev/null | head -1)}"
 NEP_RESTART="${NEP_RESTART:-$(find "$MODEL_ROOT" -type f -name 'nep89*.restart' 2>/dev/null | head -1)}"
-BASELINE_GEN="${BASELINE_GEN:-1}"
 RESULT_ROOT="$WORK_DIR/baseline_pretrain"
 
 if [ ! -x "$NEP_BIN" ]; then
@@ -68,12 +67,13 @@ lambda_e   1
 lambda_f   5
 lambda_v   0.05
 batch      5000
+prediction 1
 population 10
-generation $BASELINE_GEN
+generation 1000
 save_potential 1 0 1
 EOF
 
-echo "Running NEP baseline with generation=$BASELINE_GEN"
+echo "Running NEP baseline with fixed setting: prediction=1, generation=1000"
 "$NEP_BIN" > nep.log 2>&1 || {
   echo "Error: NEP run failed. Check $OUT_DIR/nep.log"
   exit 1
@@ -95,7 +95,7 @@ for f in "${REQ_FILES[@]}"; do
 done
 if [ "$MISSING" -ne 0 ]; then
   echo "Error: NEP baseline did not produce required pointwise files."
-  echo "Try resubmitting with a larger generation count, e.g. -v BASELINE_GEN=5"
+  echo "Current fixed setting: prediction=1, generation=1000"
   exit 1
 fi
 
@@ -121,4 +121,4 @@ fi
 
 echo "Baseline pretrain output: $OUT_DIR"
 echo "Updated latest link: $RESULT_ROOT/latest"
-echo "Tip: adjust generation via -v BASELINE_GEN=<N> (default is 1)."
+echo "Fixed baseline setting: prediction=1, generation=1000"
