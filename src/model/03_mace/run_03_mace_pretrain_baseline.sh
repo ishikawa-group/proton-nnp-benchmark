@@ -28,6 +28,7 @@ WORK_DIR="$ROOT/src/model/03_mace"
 TEST_FILE="${TEST_FILE:-$WORK_DIR/data/test.xyz}"
 FOUNDATION_MODEL="${FOUNDATION_MODEL:-$WORK_DIR/mace_pretrain_model/mace-mpa-0-medium.model}"
 PRETRAIN_MODEL="${PRETRAIN_MODEL:-}"
+CACHE_MODEL="${CACHE_MODEL:-$HOME/.cache/mace/20231203mace128L1_epoch199model}"
 RESULT_ROOT="$WORK_DIR/baseline_pretrain"
 TS=$(date "+%Y%m%d_%H%M%S")
 OUT_DIR="$RESULT_ROOT/$TS"
@@ -38,13 +39,23 @@ if [ -n "$PRETRAIN_MODEL" ] && [ -f "$PRETRAIN_MODEL" ]; then
 elif [ -f "$FOUNDATION_MODEL" ]; then
   MODEL_ARG="$FOUNDATION_MODEL"
   echo "Using local foundation model: $MODEL_ARG"
+elif [ -f "$CACHE_MODEL" ]; then
+  MODEL_ARG="$CACHE_MODEL"
+  echo "Using cached foundation model: $MODEL_ARG"
 else
+  AUTO_CACHE_MODEL=$(find "$HOME/.cache/mace" -maxdepth 2 -type f 2>/dev/null | head -1 || true)
+  if [ -n "$AUTO_CACHE_MODEL" ] && [ -f "$AUTO_CACHE_MODEL" ]; then
+    MODEL_ARG="$AUTO_CACHE_MODEL"
+    echo "Using auto-detected cached model: $MODEL_ARG"
+  else
   echo "Error: pretrain model file not found."
   echo "Tried:"
   echo "  PRETRAIN_MODEL=$PRETRAIN_MODEL"
   echo "  FOUNDATION_MODEL=$FOUNDATION_MODEL"
+  echo "  CACHE_MODEL=$CACHE_MODEL"
   echo "Set PRETRAIN_MODEL=/abs/path/to/model.model and resubmit."
   exit 1
+  fi
 fi
 
 if [ ! -f "$TEST_FILE" ]; then
