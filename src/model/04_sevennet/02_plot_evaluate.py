@@ -91,8 +91,12 @@ def evaluate_trajectory(trajectory_file, checkpoint_path, output_dir):
     print("Evaluating structures...")
     first_info_keys = None
     first_array_keys = None
+    per_graph_rows = []
+    per_atom_rows = []
+    frame_idx = -1
 
     for atoms in tqdm(traj):
+        frame_idx += 1
         # Read reference labels first (before attaching SevenNet calculator).
         # extxyz labels may be in atoms.info/arrays OR in atoms.calc results
         # (ASE SinglePointCalculator behavior).
@@ -106,35 +110,73 @@ def evaluate_trajectory(trajectory_file, checkpoint_path, output_dir):
 
         ref_calc = atoms.calc
 
+        e_ref_val = None
+        f_ref_arr = None
+        s_ref_arr = None
+
         if e_key is not None:
-            dft_energy.append(atoms.info[e_key] / len(atoms))
+            e_ref_val = atoms.info[e_key] / len(atoms)
+            dft_energy.append(e_ref_val)
         elif ref_calc is not None:
             try:
-                dft_energy.append(atoms.get_potential_energy() / len(atoms))
+                e_ref_val = atoms.get_potential_energy() / len(atoms)
+                dft_energy.append(e_ref_val)
             except Exception:
                 pass
 
         if f_key is not None:
-            dft_forces.append(atoms.arrays[f_key])
+            f_ref_arr = np.asarray(atoms.arrays[f_key], dtype=float)
+            dft_forces.append(f_ref_arr)
         elif ref_calc is not None:
             try:
-                dft_forces.append(atoms.get_forces())
+                f_ref_arr = np.asarray(atoms.get_forces(), dtype=float)
+                dft_forces.append(f_ref_arr)
             except Exception:
                 pass
 
         if s_key is not None:
-            dft_stress.append(-1 * atoms.info[s_key] * to_kbar)
+            s_ref_arr = -1 * np.asarray(atoms.info[s_key], dtype=float) * to_kbar
+            dft_stress.append(s_ref_arr)
         elif ref_calc is not None:
             try:
-                dft_stress.append(-1 * atoms.get_stress() * to_kbar)
+                s_ref_arr = -1 * np.asarray(atoms.get_stress(), dtype=float) * to_kbar
+                dft_stress.append(s_ref_arr)
             except Exception:
                 pass
 
         # Then predict with SevenNet
         atoms.calc = calc
-        nnp_energy.append(atoms.get_potential_energy() / len(atoms))
-        nnp_forces.append(atoms.get_forces())
-        nnp_stress.extend(-1 * atoms.get_stress() * to_kbar)
+        e_pred_val = atoms.get_potential_energy() / len(atoms)
+        f_pred_arr = np.asarray(atoms.get_forces(), dtype=float)
+        s_pred_arr = -1 * np.asarray(atoms.get_stress(), dtype=float) * to_kbar
+
+        nnp_energy.append(e_pred_val)
+        nnp_forces.append(f_pred_arr)
+        nnp_stress.extend(s_pred_arr)
+
+        if e_ref_val is not None and np.isfinite(e_ref_val) and np.isfinite(e_pred_val):
+            per_graph_rows.append({
+                "frame": frame_idx,
+                "energy_label_per_atom": float(e_ref_val),
+                "energy_pred_per_atom": float(e_pred_val),
+            })
+
+        if f_ref_arr is not None:
+            nat = min(len(f_ref_arr), len(f_pred_arr))
+            for i in range(nat):
+                fx_l, fy_l, fz_l = map(float, f_ref_arr[i])
+                fx_p, fy_p, fz_p = map(float, f_pred_arr[i])
+                if np.isfinite([fx_l, fy_l, fz_l, fx_p, fy_p, fz_p]).all():
+                    per_atom_rows.append({
+                        "frame": frame_idx,
+                        "atom_index": i,
+                        "fx_label": fx_l,
+                        "fy_label": fy_l,
+                        "fz_label": fz_l,
+                        "fx_pred": fx_p,
+                        "fy_pred": fy_p,
+                        "fz_pred": fz_p,
+                    })
 
     dft_forces = np.concatenate([f.reshape(-1,) for f in dft_forces]) if dft_forces else np.array([])
     nnp_forces = np.concatenate([f.reshape(-1,) for f in nnp_forces]) if nnp_forces else np.array([])
@@ -208,6 +250,27 @@ def evaluate_trajectory(trajectory_file, checkpoint_path, output_dir):
         with open(metrics_file, 'a') as f:
             f.write(f"Error: {msg}\n")
         return energy_rmse, force_rmse, stress_rmse
+
+    # Export pointwise prediction/reference pairs for downstream distribution plots.
+    infer_dir = os.path.join(output_dir, "inference_results")
+    os.makedirs(infer_dir, exist_ok=True)
+    per_graph_path = os.path.join(infer_dir, "per_graph.csv")
+    per_atom_path = os.path.join(infer_dir, "per_atom.csv")
+
+    with open(per_graph_path, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["frame", "energy_label_per_atom", "energy_pred_per_atom"])
+        w.writeheader()
+        for row in per_graph_rows:
+            w.writerow(row)
+
+    with open(per_atom_path, "w", newline="") as f:
+        w = csv.DictWriter(
+            f,
+            fieldnames=["frame", "atom_index", "fx_label", "fy_label", "fz_label", "fx_pred", "fy_pred", "fz_pred"],
+        )
+        w.writeheader()
+        for row in per_atom_rows:
+            w.writerow(row)
 
     # 2x2 summary figure
     fig, axs = plt.subplots(2, 2, figsize=(10, 9))

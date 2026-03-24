@@ -14,14 +14,29 @@ module load miniconda/24.1.2
 
 ROOT="/gs/fs/tga-ishikawalab/yang/proton-nnp-benchmark"
 WORK_DIR="$ROOT/src/model/04_sevennet"
-TRAJECTORY="${TRAJECTORY:-$WORK_DIR/data/valid.extxyz}"
 PRETRAIN_MODEL="${PRETRAIN_MODEL:-7net-0}"
 RESULT_ROOT="$WORK_DIR/baseline_pretrain"
 TS=$(date "+%Y%m%d_%H%M%S")
 OUT_DIR="$RESULT_ROOT/$TS"
 
-if [ ! -f "$TRAJECTORY" ]; then
-  echo "Error: trajectory not found: $TRAJECTORY"
+if [ -n "${TRAJECTORY:-}" ]; then
+  TRAJ_PATH="$TRAJECTORY"
+else
+  for p in "$WORK_DIR/data/valid.extxyz" "$WORK_DIR/data/test.extxyz" "$WORK_DIR/data/train.extxyz"; do
+    if [ -f "$p" ]; then
+      TRAJ_PATH="$p"
+      break
+    fi
+  done
+fi
+
+if [ ! -f "${TRAJ_PATH:-}" ]; then
+  echo "Error: trajectory not found."
+  echo "Checked:"
+  echo "  $WORK_DIR/data/valid.extxyz"
+  echo "  $WORK_DIR/data/test.extxyz"
+  echo "  $WORK_DIR/data/train.extxyz"
+  echo "Or set explicitly: -v TRAJECTORY=/abs/path/to/xxx.extxyz"
   exit 1
 fi
 
@@ -44,12 +59,12 @@ ln -sfn "$OUT_DIR" "$RESULT_ROOT/latest"
 echo "================================================"
 echo "SevenNet baseline pretrain test"
 echo "Model key/path : $PRETRAIN_MODEL"
-echo "Trajectory     : $TRAJECTORY"
+echo "Trajectory     : $TRAJ_PATH"
 echo "Output         : $OUT_DIR"
 echo "================================================"
 
 python3 "$WORK_DIR/02_plot_evaluate.py" \
-  --trajectory "$TRAJECTORY" \
+  --trajectory "$TRAJ_PATH" \
   --checkpoint "$PRETRAIN_MODEL" \
   --output_dir "$OUT_DIR/plots"
 

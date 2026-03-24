@@ -49,7 +49,7 @@ ln -sfn "$OUT_DIR" "$RESULT_ROOT/latest"
 cp "$TRAIN_XYZ" "$OUT_DIR/train.xyz"
 cp "$TEST_XYZ" "$OUT_DIR/test.xyz"
 cp "$NEP_RESTART" "$OUT_DIR/nep.restart"
-# prediction mode in NEP expects a model file named nep.txt in cwd.
+# pure pretrained prediction mode expects nep.txt in cwd
 cp "$NEP_MODEL" "$OUT_DIR/nep.txt"
 cd "$OUT_DIR"
 
@@ -74,7 +74,7 @@ generation 1000
 save_potential 1 0 1
 EOF
 
-echo "Running NEP baseline with fixed setting: prediction=1, generation=1000"
+echo "Running NEP baseline with fixed setting: pure pretrained prediction mode"
 "$NEP_BIN" > nep.log 2>&1 || {
   echo "Error: NEP run failed. Check $OUT_DIR/nep.log"
   exit 1
@@ -94,7 +94,7 @@ for f in "${REQ_FILES[@]}"; do
 done
 if [ "$MISSING" -ne 0 ]; then
   echo "Error: NEP baseline did not produce required pointwise files."
-  echo "Current fixed setting: prediction=1, generation=1000"
+  echo "Current fixed setting: type=89, prediction=1, generation=1000"
   exit 1
 fi
 
@@ -127,4 +127,4 @@ fi
 
 echo "Baseline pretrain output: $OUT_DIR"
 echo "Updated latest link: $RESULT_ROOT/latest"
-echo "Fixed baseline setting: prediction=1, generation=1000"
+echo "Fixed baseline setting: type=89, prediction=1, generation=1000"
