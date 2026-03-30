@@ -288,10 +288,10 @@ INPUT ./figures/fig5_alpha-regime-validation.png
 INPUT ./figures/fig5_alpha-regime-validation.png
 INPUT ./figures/fig5_alpha-regime-validation.png
 INPUT ./figures/fig5_alpha-regime-validation.png
-INPUT ./figures/fig6_diffusion-coefficient-heatmap.png
-INPUT ./figures/fig6_diffusion-coefficient-heatmap.png
-INPUT ./figures/fig6_diffusion-coefficient-heatmap.png
-INPUT ./figures/fig6_diffusion-coefficient-heatmap.png
+INPUT ./figures/fig6_diffusion-coefficient-barplot.png
+INPUT ./figures/fig6_diffusion-coefficient-barplot.png
+INPUT ./figures/fig6_diffusion-coefficient-barplot.png
+INPUT ./figures/fig6_diffusion-coefficient-barplot.png
 INPUT ./figures/fig7_arrhenius-ea-d0-comparison.png
 INPUT ./figures/fig7_arrhenius-ea-d0-comparison.png
 INPUT ./figures/fig7_arrhenius-ea-d0-comparison.png

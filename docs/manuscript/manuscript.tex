@@ -63,6 +63,7 @@ Model selection and post-training evaluation followed the native held-out proced
 \subsection{Long-Time MD Benchmark Conditions}
 MD simulations were conducted on temperatures of 700, 850, 1000, and 1150 K using a common time step of \SI{0.5}{fs}. All production runs used 2,000,000 steps, corresponding to \SI{1}{ns}. NEP was propagated in GPUMD with constant-number constant-volume constant-temperature (NVT) Nos\'e--Hoover chain control, whereas MACE and SevenNet were propagated in the Large-scale Atomic/Molecular Massively Parallel Simulator (LAMMPS) through the corresponding deployed MLIP interfaces.\cite{noseUnifiedFormulationConstant1984,hooverCanonicalDynamicsEquilibrium1985,thompsonLAMMPSFlexibleSimulation2022} All runs included Fast Inertial Relaxation Engine (FIRE) pre-optimization before production runs.\cite{guenoleAssessmentOptimizationFast2020,bitzekStructuralRelaxationMade2006a}
 Identical initial structures were used when launching runs at the same temperature. Thermostatting and output settings followed the closest corresponding options available in each engine.
+For transport benchmarking, both pre-trained and fine-tuned checkpoints were propagated under this same MD protocol; Sections below report fine-tuned results by default and use pre-trained runs as explicit baselines where stated.
 
 Trajectory-level quality control required successful job completion and parseable analysis outputs; failed or incomplete runs were excluded and rerun under the same nominal conditions. In addition, diffusion fitting windows were accepted only when the corresponding $\alpha(t)$ behavior was consistent with near-diffusive dynamics, as described below.
 
@@ -87,46 +88,48 @@ D(T)=D_0\exp\left(-\frac{E_a}{k_B T}\right),
 with uncertainty estimated from fitting-window sensitivity and trajectory block analysis. When multiple trajectories were available, cross-trajectory variation was incorporated into reported error bars. Early-time ballistic windows and windows with poor linearity were excluded from fitting. Because Arrhenius parameters can depend on temperature-window selection, sensitivity tests were also performed by removing one temperature point at a time and recomputing $E_a$.
 
 \section{Results and Discussion}
-(TODO: In all sections, please mention the data is calculated with the pre-trained model or the fine-tune model. Also add comparisons of pre-trained model and fine-tune model, not only for the Arrhenius plot.)
-\subsection{Static Prediction Accuracy}
-(TODO: Please make discussion based on the values in the tables: for example, explicitly mention the errors in both energy and force. Mention the all the panels (a)-(d) in Figure 1. The discussion is too concise. This also applies to whole manuscript, and also the surface diffusion paper).
-Figure~\ref{fig:static-benchmark} shows that all three fine-tuned models reproduce the common static test set with sufficient accuracy and with a clear quality hierarchy. MACE gives the lowest energy and force errors, SevenNet follows closely, and NEP exhibits the broadest force-error tail. The corresponding error distributions remain centered near zero for all three models, indicating that none shows grossly pathological static behavior on the proton-containing BZY configurations used here.
+\noindent Unless explicitly stated otherwise, Figures~\ref{fig:static-benchmark}--\ref{fig:diffusion-barplot} report \emph{fine-tuned} model results. Pre-trained checkpoints are used as transport baselines and compared against the fine-tuned models in Figure~\ref{fig:combined-ea-ft-pt}.
 
-These results establish the static benchmark for the workflow-level comparison: the three models do not perform identically, but all provide a workable local description of the DFT reference surface. At this stage, the ranking remains conventional: lower static error suggests a better surrogate for the DFT surface, but it does not yet reveal whether long-time proton transport will follow the same ordering.
+\subsection{Static Prediction Accuracy}
+Figure~\ref{fig:static-benchmark} reports the static benchmark for the three \emph{fine-tuned} models on the same held-out test set. In panel (a), the energy RMSE values are 0.84 meV/atom (MACE), 1.19 meV/atom (NEP), and 1.51 meV/atom (SevenNet). In panel (b), the force RMSE values are 41.12 meV/\AA{} (MACE), 46.16 meV/\AA{} (SevenNet), and 83.03 meV/\AA{} (NEP). MACE gives the lowest RMSE for both energy and force, while the secondary ordering differs between the two metrics.
+
+Panels (c) and (d) provide the corresponding error distributions for energy and force components. The distributions are centered close to zero for all three models, indicating no strong global bias on the test set. Consistent with panels (a) and (b), MACE shows the narrowest distributions overall, while NEP exhibits broader tails, most notably in the force-error distribution. SevenNet remains intermediate in width for force and broader in energy than MACE.
+
+These results establish the static benchmark for the workflow-level comparison: the three models do not perform identically, but all provide a workable local description of the DFT reference surface. At this stage, the ranking remains conventional: lower static error suggests a better surrogate for the DFT surface, but it does not yet reveal whether long-time proton transport will follow the same ordering. The implications of this static ranking for transport are evaluated in the following sections.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{fig1_static-accuracy-benchmark.png}
-  \caption{Static benchmark on a common test set for NEP, MACE, and SevenNet: (a) energy root-mean-square error (RMSE), (b) force RMSE, (c) per-structure energy-error distribution, and (d) force-component error distribution. (TODO: I think you can merge (a) and (b) into one)}
+  \caption{Static benchmark on a common test set for the \emph{fine-tuned} NEP, MACE, and SevenNet models: (a) energy root-mean-square error (RMSE), (b) force RMSE, (c) per-structure energy-error distribution, and (d) force-component error distribution.}
   \label{fig:static-benchmark}
 \end{figure}
 
 \subsection{Structural Analysis: O--H and Y--H Environments}
 For O--H RDF analysis, O atoms denote all oxygen atoms in the simulation cell and the distribution is computed over all O--H pairs under periodic boundary conditions, without site pre-selection.
-Relative to the AIMD reference, Figure~\ref{fig:oh-rdf} shows that the first O--H shell remains at the expected hydroxyl bond-length scale for all models and temperatures, indicating that the protonic hydroxyl motif is retained throughout the benchmark. The largest model dependence appears in the weaker secondary-shell structure rather than in the primary O--H bond geometry.
-Figure~\ref{fig:yh-rdf} provides the complementary dopant-centered comparison to AIMD. All models preserve the overall Y--H coordination envelope, but the region between roughly 2.0 and 4.0~\AA{} is more sensitive to model choice than the O--H first shell. This distinction is physically meaningful: the primary hydroxyl geometry is robust across models, whereas the dopant-modulated environment is more discriminating and therefore more likely to influence the effective migration landscape. Taken together, the O--H and Y--H radial distribution functions (RDFs) show that the later transport differences do not arise from trivial structural collapse, but from subtler differences in the sampled proton environments.
+Relative to the AIMD reference, Figure~\ref{fig:oh-rdf} shows that the first O--H shell remains at the expected hydroxyl bond-length scale for all \emph{fine-tuned} models and temperatures, indicating that the protonic hydroxyl motif is retained throughout the benchmark. The largest model dependence appears in the weaker secondary-shell structure rather than in the primary O--H bond geometry.
+Figure~\ref{fig:yh-rdf} provides the complementary dopant-centered comparison to AIMD for the \emph{fine-tuned} models. All models preserve the overall Y--H coordination envelope, but the region between roughly 2.0 and 4.0~\AA{} is more sensitive to model choice than the O--H first shell. This distinction is physically meaningful: the primary hydroxyl geometry is robust across models, whereas the dopant-modulated environment is more discriminating and therefore more likely to influence the effective migration landscape. Taken together, the O--H and Y--H radial distribution functions (RDFs) show that the later transport differences do not arise from trivial structural collapse, but from subtler differences in the sampled proton environments.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{fig2_oh-rdf-aimd-nep-mace-sevennet.png}
-  \caption{O--H radial distribution functions from AIMD and MLIP-based molecular dynamics at 700, 850, 1000, and 1150 K. First-shell peak positions remain consistent across methods, whereas the secondary-shell intensity remains model dependent.}
+  \caption{O--H radial distribution functions from AIMD and \emph{fine-tuned} MLIP-based molecular dynamics at 700, 850, 1000, and 1150 K. First-shell peak positions remain consistent across methods, whereas the secondary-shell intensity remains model dependent.}
   \label{fig:oh-rdf}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{fig3_yh-rdf-aimd-nep-mace-sevennet.png}
-  \caption{Y--H radial distribution functions from AIMD and MLIP-based molecular dynamics at 700, 850, 1000, and 1150 K. Model-dependent differences are most visible in the 2.0--4.0~\AA{} range.}
+  \caption{Y--H radial distribution functions from AIMD and \emph{fine-tuned} MLIP-based molecular dynamics at 700, 850, 1000, and 1150 K. Model-dependent differences are most visible in the 2.0--4.0~\AA{} range.}
   \label{fig:yh-rdf}
 \end{figure}
 
 \subsection{MSD Behavior and Diffusive-Regime Validation}
-To understand the temperature-dependence of the proton diffusion behavior, we analyzed the MSD curves on several temperatures. Here, we choose the NEP among three MLIPs as a representative case, based on the result of the previous section. The MSD curves of 700 to 1150 K are shown in Figure~\ref{fig:gpumd-msd}. The MSD curves become progressively steeper and more nearly linear from 700 to 1150 K, whereas the 700 K trajectory remains the most weakly diffusive over the accessible simulation window. Figure~\ref{fig:alpha-regime} provides the corresponding $\alpha(t)$ diagnostics and shows that the accepted fitting windows approach the diffusive limit most closely at 1000 and 1150 K, while 700 K remains the most weakly converged case.
+To understand the temperature-dependence of proton diffusion, we analyzed MSD curves across temperatures. Here, we choose \emph{fine-tuned} NEP as a representative case. The MSD curves from 700 to 1150 K are shown in Figure~\ref{fig:gpumd-msd}. The MSD curves become progressively steeper and more nearly linear from 700 to 1150 K, whereas the 700 K trajectory remains the most weakly diffusive over the accessible simulation window. Figure~\ref{fig:alpha-regime} provides the corresponding $\alpha(t)$ diagnostics and shows that the accepted fitting windows approach the diffusive limit most closely at 1000 and 1150 K, while 700 K remains the most weakly converged case.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{fig4_nep-msd-by-temperature.png}
-  \caption{Representative NEP mean-square displacement curves at 700, 850, 1000, and 1150 K, used for diffusion-coefficient extraction from late-time linear windows. Solid lines show temperature-specific mean MSD curves, and shaded regions denote $\pm 1$ standard deviation across independent trajectories at the same temperature.}
+  \caption{Representative \emph{fine-tuned} NEP mean-square displacement curves at 700, 850, 1000, and 1150 K, used for diffusion-coefficient extraction from late-time linear windows. Solid lines show temperature-specific mean MSD curves, and shaded regions denote $\pm 1$ standard deviation across independent trajectories at the same temperature.}
 
   \label{fig:gpumd-msd}
 \end{figure}
@@ -134,24 +137,24 @@ To understand the temperature-dependence of the proton diffusion behavior, we an
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{fig5_alpha-regime-validation.png}
-  \caption{Instantaneous diffusion-exponent diagnostics, $\alpha(t)=d\log(\mathrm{MSD})/d\log t$, for representative trajectories at 700, 850, 1000, and 1150 K. These profiles support the regime-aware fitting procedure used for diffusion extraction.}
+  \caption{Instantaneous diffusion-exponent diagnostics, $\alpha(t)=d\log(\mathrm{MSD})/d\log t$, for representative \emph{fine-tuned} NEP trajectories at 700, 850, 1000, and 1150 K. These profiles support the regime-aware fitting procedure used for diffusion extraction.}
   \label{fig:alpha-regime}
 \end{figure}
 
 This temperature dependence is consistent with activated proton transport: at low temperature the trajectories retain a larger trapped component, whereas at high temperature they approach sustained diffusive motion more rapidly. Without regime checks, apparent model disagreement can be inflated by fitting non-diffusive windows. The MSD and $\alpha(t)$ analysis therefore establishes that the subsequent diffusion comparison reflects transport behavior rather than fitting artifacts.
 
 \subsection{Temperature-Dependent Diffusion and Arrhenius Analysis}
-Figure~\ref{fig:diffusion-heatmap} compares temperature-dependent diffusion coefficients directly against experiment in relative form, $D/D_{\mathrm{exp}}$. \cite{vanduinReaxFFReactiveForce2008}The heatmap shows that the three workflows do not deviate from experiment in the same way: NEP remains closest overall across the four temperatures, whereas MACE and SevenNet show larger absolute offsets, especially at 700 and 850 K where transport is most sensitive to barrier-level differences.
-The transport ranking first departs clearly from the static benchmark at this stage. The strongest separation appears in the low-temperature regime, where diffusion is most sensitive to small energetic differences and where modest static discrepancies can propagate into larger transport errors.
+Figure~\ref{fig:diffusion-barplot} compares temperature-dependent diffusion coefficients in relative form, $D/D_{\mathrm{exp}}$, for both \emph{pre-trained} and \emph{fine-tuned} models. All model/temperature points remain above unity, indicating overprediction relative to experiment. For the fine-tuned models, the ratios are comparatively compact (about 1.27--1.63 across all temperatures). For the pre-trained models, the spread is much larger (about 1.48--6.54), with the strongest deviation in the low-temperature regime and partial narrowing at higher temperature.
+This contrast shows that fine-tuning does not simply shift one point on the Arrhenius line; it systematically compresses the temperature-dependent error envelope and improves transport consistency. The strongest separation remains at lower temperature, where diffusion is most sensitive to energetic differences and finite-time statistical noise.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{fig6_diffusion-coefficient-heatmap.png}
-  \caption{Temperature-resolved diffusion-coefficient comparison against experiment. Rows correspond to 700, 850, 1000, and 1150 K, and columns correspond to experiment, NEP, MACE, and SevenNet. Cell color denotes $\log_{10}(D/D_{\mathrm{exp}})$, and the overlaid text reports fitted $D$ and the multiplicative ratio to experiment. (TODO: consider changing to the bar plot, not a color chart.)}
-  \label{fig:diffusion-heatmap}
+  \includegraphics[width=\textwidth]{fig6_diffusion-coefficient-barplot.png}
+  \caption{Temperature-resolved diffusion-coefficient comparison for the \emph{fine-tuned} models, relative to experiment. Bars report $D/D_{\mathrm{exp}}$ at 700, 850, 1000, and 1150 K for NEP, MACE, and SevenNet, with the experimental reference shown at unity. Error bars denote $\pm 1$ standard deviation from independent trajectories.}
+  \label{fig:diffusion-barplot}
 \end{figure}
 
-Figure~\ref{fig:combined-ea-ft-pt} condenses the transport comparison into Arrhenius form. Although all three MLIPs has satisfactory accuracy for the static benchmark, they do not produce the same transport ranking once diffusion is evaluated over long times. The spread in $E_a$ explains much of the model-to-model variation in $D(T)$ and is consistent with the exponential sensitivity of diffusion to effective barrier shifts. Within the current benchmark setup, NEP implemented in GPUMD gives activation energies closest to available experimental references for bulk-like Y-doped BaZrO$_3$, whereas MACE and SevenNet remain systematically offset from the experimental Arrhenius trend. Fine-tuning improves transport behavior relative to the pre-trained baselines for all three workflows, but by different amounts: the pre-trained models already reproduce the overall mobility scale, whereas fine-tuning is needed to recover the experimentally relevant activation-scale differences more consistently.\cite{kreuerProtonConductingOxides2003a} At the Arrhenius level, the divergence between static and transport ranking becomes explicit.
+Figure~\ref{fig:combined-ea-ft-pt} condenses the transport comparison into Arrhenius form and explicitly compares \emph{fine-tuned} and \emph{pre-trained} checkpoints for each workflow. Although all three MLIPs satisfy static-accuracy checks, they do not produce the same transport ranking once diffusion is evaluated over long times. The spread in $E_a$ explains much of the model-to-model variation in $D(T)$ and is consistent with the exponential sensitivity of diffusion to effective barrier shifts. Within the current benchmark setup, NEP implemented in GPUMD gives activation energies closest to available experimental references for bulk-like Y-doped BaZrO$_3$, whereas MACE and SevenNet remain systematically offset from the experimental Arrhenius trend. Fine-tuning increases the fitted activation energies from 0.241, 0.294, and 0.218 eV (pre-trained NEP, MACE, and SevenNet) to 0.428, 0.416, and 0.408 eV, respectively, and shifts $D_0$ from $5.48\times10^{-4}$, $9.16\times10^{-4}$, and $4.54\times10^{-4}$ to $3.41\times10^{-3}$, $2.86\times10^{-3}$, and $2.78\times10^{-3}$ cm$^2$ s$^{-1}$. At the Arrhenius level, the divergence between static and transport ranking becomes explicit.\cite{kreuerProtonConductingOxides2003a}
 
 \begin{figure}[H]
   \centering

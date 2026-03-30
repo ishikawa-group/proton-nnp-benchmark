@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2026.1.5)  15 MAR 2026 03:33
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2026.1.5)  15 MAR 2026 04:18
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -609,59 +609,59 @@ Package microtype Info: Loading generic protrusion settings for font family
 [6]
 
 [7]
-<figures/fig1_static-accuracy-benchmark.png, id=127, 5059.90375pt x 3399.70125pt>
+<figures/fig1_static-accuracy-benchmark.png, id=132, 5059.90375pt x 3399.70125pt>
 File: figures/fig1_static-accuracy-benchmark.png Graphic file (type png)
 <use figures/fig1_static-accuracy-benchmark.png>
-Package pdftex.def Info: figures/fig1_static-accuracy-benchmark.png  used on input line 99.
+Package pdftex.def Info: figures/fig1_static-accuracy-benchmark.png  used on input line 102.
 (pdftex.def)             Requested size: 469.75539pt x 315.6087pt.
 
 
 [8]
 
 [9 <./figures/fig1_static-accuracy-benchmark.png (PNG copy)>]
-<figures/fig2_oh-rdf-aimd-nep-mace-sevennet.png, id=142, 505.89pt x 361.35pt>
+<figures/fig2_oh-rdf-aimd-nep-mace-sevennet.png, id=147, 505.89pt x 361.35pt>
 File: figures/fig2_oh-rdf-aimd-nep-mace-sevennet.png Graphic file (type png)
 <use figures/fig2_oh-rdf-aimd-nep-mace-sevennet.png>
-Package pdftex.def Info: figures/fig2_oh-rdf-aimd-nep-mace-sevennet.png  used on input line 111.
+Package pdftex.def Info: figures/fig2_oh-rdf-aimd-nep-mace-sevennet.png  used on input line 114.
 (pdftex.def)             Requested size: 469.75539pt x 335.54477pt.
-<figures/fig3_yh-rdf-aimd-nep-mace-sevennet.png, id=144, 505.89pt x 361.35pt>
+<figures/fig3_yh-rdf-aimd-nep-mace-sevennet.png, id=149, 505.89pt x 361.35pt>
 File: figures/fig3_yh-rdf-aimd-nep-mace-sevennet.png Graphic file (type png)
 <use figures/fig3_yh-rdf-aimd-nep-mace-sevennet.png>
-Package pdftex.def Info: figures/fig3_yh-rdf-aimd-nep-mace-sevennet.png  used on input line 118.
+Package pdftex.def Info: figures/fig3_yh-rdf-aimd-nep-mace-sevennet.png  used on input line 121.
 (pdftex.def)             Requested size: 469.75539pt x 335.54477pt.
 
 
 [10 <./figures/fig2_oh-rdf-aimd-nep-mace-sevennet.png>]
-<figures/fig4_nep-msd-by-temperature.png, id=152, 483.60675pt x 341.3553pt>
+<figures/fig4_nep-msd-by-temperature.png, id=157, 483.60675pt x 341.3553pt>
 File: figures/fig4_nep-msd-by-temperature.png Graphic file (type png)
 <use figures/fig4_nep-msd-by-temperature.png>
-Package pdftex.def Info: figures/fig4_nep-msd-by-temperature.png  used on input line 128.
+Package pdftex.def Info: figures/fig4_nep-msd-by-temperature.png  used on input line 131.
 (pdftex.def)             Requested size: 469.75539pt x 331.58301pt.
 
 
 [11 <./figures/fig3_yh-rdf-aimd-nep-mace-sevennet.png>]
-<figures/fig5_alpha-regime-validation.png, id=161, 483.60675pt x 341.3553pt>
+<figures/fig5_alpha-regime-validation.png, id=166, 483.60675pt x 341.3553pt>
 File: figures/fig5_alpha-regime-validation.png Graphic file (type png)
 <use figures/fig5_alpha-regime-validation.png>
-Package pdftex.def Info: figures/fig5_alpha-regime-validation.png  used on input line 136.
+Package pdftex.def Info: figures/fig5_alpha-regime-validation.png  used on input line 139.
 (pdftex.def)             Requested size: 469.75539pt x 331.58301pt.
 
 
 [12 <./figures/fig4_nep-msd-by-temperature.png>]
 
 [13 <./figures/fig5_alpha-regime-validation.png>]
-<figures/fig6_diffusion-coefficient-heatmap.png, id=179, 503.11964pt x 224.39835pt>
-File: figures/fig6_diffusion-coefficient-heatmap.png Graphic file (type png)
-<use figures/fig6_diffusion-coefficient-heatmap.png>
-Package pdftex.def Info: figures/fig6_diffusion-coefficient-heatmap.png  used on input line 149.
-(pdftex.def)             Requested size: 469.75539pt x 209.52718pt.
+<figures/fig6_diffusion-coefficient-barplot.png, id=181, 503.2401pt x 238.61145pt>
+File: figures/fig6_diffusion-coefficient-barplot.png Graphic file (type png)
+<use figures/fig6_diffusion-coefficient-barplot.png>
+Package pdftex.def Info: figures/fig6_diffusion-coefficient-barplot.png  used on input line 152.
+(pdftex.def)             Requested size: 469.75539pt x 222.74011pt.
 
 
-[14 <./figures/fig6_diffusion-coefficient-heatmap.png>]
-<figures/fig7_arrhenius-ea-d0-comparison.png, id=188, 1009.73235pt x 230.17995pt>
+[14 <./figures/fig6_diffusion-coefficient-barplot.png>]
+<figures/fig7_arrhenius-ea-d0-comparison.png, id=189, 1009.73235pt x 230.17995pt>
 File: figures/fig7_arrhenius-ea-d0-comparison.png Graphic file (type png)
 <use figures/fig7_arrhenius-ea-d0-comparison.png>
-Package pdftex.def Info: figures/fig7_arrhenius-ea-d0-comparison.png  used on input line 158.
+Package pdftex.def Info: figures/fig7_arrhenius-ea-d0-comparison.png  used on input line 161.
 (pdftex.def)             Requested size: 469.75539pt x 107.08524pt.
 
 
@@ -686,18 +686,18 @@ Package rerunfilecheck Info: File `manuscript.out' has not changed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 20524 strings out of 473190
- 401459 string characters out of 5715801
- 813234 words of memory out of 5000000
- 43240 multiletter control sequences out of 15000+600000
- 580979 words of font info for 200 fonts, out of 8000000 for 9000
+ 20521 strings out of 473190
+ 401269 string characters out of 5715801
+ 813130 words of memory out of 5000000
+ 43236 multiletter control sequences out of 15000+600000
+ 581139 words of font info for 201 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 84i,8n,131p,1714b,1349s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 84i,8n,131p,1714b,1345s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmss12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmssbx10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb>
-Output written on manuscript.pdf (21 pages, 3334875 bytes).
+Output written on manuscript.pdf (21 pages, 3158758 bytes).
 PDF statistics:
- 314 PDF objects out of 1000 (max. 8388607)
- 245 compressed objects within 3 object streams
- 88 named destinations out of 1000 (max. 500000)
+ 315 PDF objects out of 1000 (max. 8388607)
+ 246 compressed objects within 3 object streams
+ 87 named destinations out of 1000 (max. 500000)
  48676 words of extra memory for PDF output out of 51595 (max. 10000000)
 
