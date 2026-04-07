@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2026.1.5)  15 MAR 2026 04:18
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2026.1.5)  7 APR 2026 14:49
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -451,8 +451,24 @@ Package uniquecounter Info: New unique counter `rerunfilecheck' on input line 28
 Package: placeins 2005/04/18  v 2.2
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/tools/indentfirst.sty
 Package: indentfirst 2023/07/02 v1.03 Indent first paragraph (DPC)
+) (/usr/local/texlive/2025/texmf-dist/tex/latex/ragged2e/ragged2e.sty
+Package: ragged2e 2023/06/22 v3.6 ragged2e Package
+\CenteringLeftskip=\skip81
+\RaggedLeftLeftskip=\skip82
+\RaggedRightLeftskip=\skip83
+\CenteringRightskip=\skip84
+\RaggedLeftRightskip=\skip85
+\RaggedRightRightskip=\skip86
+\CenteringParfillskip=\skip87
+\RaggedLeftParfillskip=\skip88
+\RaggedRightParfillskip=\skip89
+\JustifyingParfillskip=\skip90
+\CenteringParindent=\skip91
+\RaggedLeftParindent=\skip92
+\RaggedRightParindent=\skip93
+\JustifyingParindent=\skip94
 )
-Package translations Info: No language package found. I am going to use `english' as default language. on input line 23.
+Package translations Info: No language package found. I am going to use `english' as default language. on input line 26.
  (/usr/local/texlive/2025/texmf-dist/tex/latex/graphics/color.sty
 Package: color 2024/06/23 v1.3e Standard LaTeX Color (DPC)
  (/usr/local/texlive/2025/texmf-dist/tex/latex/graphics-cfg/color.cfg
@@ -462,24 +478,24 @@ Package color Info: Driver file: pdftex.def on input line 149.
  (/usr/local/texlive/2025/texmf-dist/tex/latex/graphics/mathcolor.ltx)) (./manuscript.aux)
 \openout1 = `manuscript.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 23.
-LaTeX Font Info:    ... okay on input line 23.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 23.
-LaTeX Font Info:    ... okay on input line 23.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 23.
-LaTeX Font Info:    ... okay on input line 23.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 23.
-LaTeX Font Info:    ... okay on input line 23.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 23.
-LaTeX Font Info:    ... okay on input line 23.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 23.
-LaTeX Font Info:    ... okay on input line 23.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 23.
-LaTeX Font Info:    ... okay on input line 23.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 23.
-LaTeX Font Info:    ... okay on input line 23.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 23.
-LaTeX Font Info:    ... okay on input line 23.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 26.
+LaTeX Font Info:    ... okay on input line 26.
 \openout3 = `acs-manuscript.bib'.
 
 
@@ -541,33 +557,33 @@ Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 48
 File: epstopdf-sys.cfg 2010/07/13 v1.3 Configuration of (r)epstopdf for TeX Live
 ))
 
-Package chemgreek Info: Activating mapping `default' on line 23.
+Package chemgreek Info: Activating mapping `default' on line 26.
 
  (/usr/local/texlive/2025/texmf-dist/tex/latex/translations/translations-basic-dictionary-english.trsl
 File: translations-basic-dictionary-english.trsl (english translation file `translations-basic-dictionary')
 )
-Package translations Info: loading dictionary `translations-basic-dictionary' for `english'. on input line 23.
-LaTeX Info: Redefining \microtypecontext on input line 23.
-Package microtype Info: Applying patch `item' on input line 23.
-Package microtype Info: Applying patch `toc' on input line 23.
-Package microtype Info: Applying patch `eqnum' on input line 23.
-Package microtype Info: Applying patch `footnote' on input line 23.
-Package microtype Info: Applying patch `verbatim' on input line 23.
-LaTeX Info: Redefining \microtypesetup on input line 23.
+Package translations Info: loading dictionary `translations-basic-dictionary' for `english'. on input line 26.
+LaTeX Info: Redefining \microtypecontext on input line 26.
+Package microtype Info: Applying patch `item' on input line 26.
+Package microtype Info: Applying patch `toc' on input line 26.
+Package microtype Info: Applying patch `eqnum' on input line 26.
+Package microtype Info: Applying patch `footnote' on input line 26.
+Package microtype Info: Applying patch `verbatim' on input line 26.
+LaTeX Info: Redefining \microtypesetup on input line 26.
 Package microtype Info: Generating PDF output.
 Package microtype Info: Character protrusion enabled (level 2).
 Package microtype Info: Using default protrusion set `alltext'.
 Package microtype Info: Automatic font expansion enabled (level 2),
 (microtype)             stretch: 20, shrink: 20, step: 1, non-selected.
 Package microtype Info: Using default expansion set `alltext-nott'.
-LaTeX Info: Redefining \showhyphens on input line 23.
+LaTeX Info: Redefining \showhyphens on input line 26.
 Package microtype Info: No adjustment of tracking.
 Package microtype Info: No adjustment of interword spacing.
 Package microtype Info: No adjustment of character kerning.
  (/usr/local/texlive/2025/texmf-dist/tex/latex/microtype/mt-cmr.cfg
 File: mt-cmr.cfg 2013/05/19 v2.2 microtype config. file: Computer Modern Roman (RS)
 )
-Package hyperref Info: Link coloring OFF on input line 23.
+Package hyperref Info: Link coloring OFF on input line 26.
  (./manuscript.out) (./manuscript.out)
 \@outlinefile=\write4
 \openout4 = `manuscript.out'.
@@ -576,13 +592,13 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `cmss' (encoding: OT1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
-LaTeX Font Info:    Trying to load font information for U+msa on input line 24.
+LaTeX Font Info:    Trying to load font information for U+msa on input line 27.
  (/usr/local/texlive/2025/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/microtype/mt-msa.cfg
 File: mt-msa.cfg 2006/02/04 v1.1 microtype config. file: AMS symbols (a) (RS)
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 24.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 27.
  (/usr/local/texlive/2025/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/microtype/mt-msb.cfg
@@ -596,11 +612,6 @@ File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 [2]
 
 [3]
-Package microtype Info: Loading generic protrusion settings for font family
-(microtype)             `cmtt' (encoding: OT1).
-(microtype)             For optimal results, create family-specific settings.
-(microtype)             See the microtype manual for details.
-
 
 [4]
 
@@ -609,65 +620,65 @@ Package microtype Info: Loading generic protrusion settings for font family
 [6]
 
 [7]
-<figures/fig1_static-accuracy-benchmark.png, id=132, 5059.90375pt x 3399.70125pt>
+<figures/fig1_static-accuracy-benchmark.png, id=126, 5059.90375pt x 3399.70125pt>
 File: figures/fig1_static-accuracy-benchmark.png Graphic file (type png)
 <use figures/fig1_static-accuracy-benchmark.png>
-Package pdftex.def Info: figures/fig1_static-accuracy-benchmark.png  used on input line 102.
+Package pdftex.def Info: figures/fig1_static-accuracy-benchmark.png  used on input line 109.
 (pdftex.def)             Requested size: 469.75539pt x 315.6087pt.
 
 
 [8]
 
 [9 <./figures/fig1_static-accuracy-benchmark.png (PNG copy)>]
-<figures/fig2_oh-rdf-aimd-nep-mace-sevennet.png, id=147, 505.89pt x 361.35pt>
+<figures/fig2_oh-rdf-aimd-nep-mace-sevennet.png, id=144, 505.89pt x 361.35pt>
 File: figures/fig2_oh-rdf-aimd-nep-mace-sevennet.png Graphic file (type png)
 <use figures/fig2_oh-rdf-aimd-nep-mace-sevennet.png>
-Package pdftex.def Info: figures/fig2_oh-rdf-aimd-nep-mace-sevennet.png  used on input line 114.
+Package pdftex.def Info: figures/fig2_oh-rdf-aimd-nep-mace-sevennet.png  used on input line 121.
 (pdftex.def)             Requested size: 469.75539pt x 335.54477pt.
-<figures/fig3_yh-rdf-aimd-nep-mace-sevennet.png, id=149, 505.89pt x 361.35pt>
+<figures/fig3_yh-rdf-aimd-nep-mace-sevennet.png, id=146, 505.89pt x 361.35pt>
 File: figures/fig3_yh-rdf-aimd-nep-mace-sevennet.png Graphic file (type png)
 <use figures/fig3_yh-rdf-aimd-nep-mace-sevennet.png>
-Package pdftex.def Info: figures/fig3_yh-rdf-aimd-nep-mace-sevennet.png  used on input line 121.
+Package pdftex.def Info: figures/fig3_yh-rdf-aimd-nep-mace-sevennet.png  used on input line 128.
 (pdftex.def)             Requested size: 469.75539pt x 335.54477pt.
 
 
 [10 <./figures/fig2_oh-rdf-aimd-nep-mace-sevennet.png>]
-<figures/fig4_nep-msd-by-temperature.png, id=157, 483.60675pt x 341.3553pt>
+<figures/fig4_nep-msd-by-temperature.png, id=155, 483.60675pt x 341.3553pt>
 File: figures/fig4_nep-msd-by-temperature.png Graphic file (type png)
 <use figures/fig4_nep-msd-by-temperature.png>
-Package pdftex.def Info: figures/fig4_nep-msd-by-temperature.png  used on input line 131.
+Package pdftex.def Info: figures/fig4_nep-msd-by-temperature.png  used on input line 139.
 (pdftex.def)             Requested size: 469.75539pt x 331.58301pt.
 
 
 [11 <./figures/fig3_yh-rdf-aimd-nep-mace-sevennet.png>]
-<figures/fig5_alpha-regime-validation.png, id=166, 483.60675pt x 341.3553pt>
+<figures/fig5_alpha-regime-validation.png, id=164, 483.60675pt x 341.3553pt>
 File: figures/fig5_alpha-regime-validation.png Graphic file (type png)
 <use figures/fig5_alpha-regime-validation.png>
-Package pdftex.def Info: figures/fig5_alpha-regime-validation.png  used on input line 139.
+Package pdftex.def Info: figures/fig5_alpha-regime-validation.png  used on input line 147.
 (pdftex.def)             Requested size: 469.75539pt x 331.58301pt.
 
 
 [12 <./figures/fig4_nep-msd-by-temperature.png>]
 
 [13 <./figures/fig5_alpha-regime-validation.png>]
-<figures/fig6_diffusion-coefficient-barplot.png, id=181, 503.2401pt x 238.61145pt>
+<figures/fig6_diffusion-coefficient-barplot.png, id=178, 470.7186pt x 251.9814pt>
 File: figures/fig6_diffusion-coefficient-barplot.png Graphic file (type png)
 <use figures/fig6_diffusion-coefficient-barplot.png>
-Package pdftex.def Info: figures/fig6_diffusion-coefficient-barplot.png  used on input line 152.
-(pdftex.def)             Requested size: 469.75539pt x 222.74011pt.
+Package pdftex.def Info: figures/fig6_diffusion-coefficient-barplot.png  used on input line 161.
+(pdftex.def)             Requested size: 469.75539pt x 251.48093pt.
 
 
 [14 <./figures/fig6_diffusion-coefficient-barplot.png>]
-<figures/fig7_arrhenius-ea-d0-comparison.png, id=189, 1009.73235pt x 230.17995pt>
+<figures/fig7_arrhenius-ea-d0-comparison.png, id=187, 835.56165pt x 320.1561pt>
 File: figures/fig7_arrhenius-ea-d0-comparison.png Graphic file (type png)
 <use figures/fig7_arrhenius-ea-d0-comparison.png>
-Package pdftex.def Info: figures/fig7_arrhenius-ea-d0-comparison.png  used on input line 161.
-(pdftex.def)             Requested size: 469.75539pt x 107.08524pt.
+Package pdftex.def Info: figures/fig7_arrhenius-ea-d0-comparison.png  used on input line 170.
+(pdftex.def)             Requested size: 469.75539pt x 179.99454pt.
 
 
-[15 <./figures/fig7_arrhenius-ea-d0-comparison.png>] (./manuscript.bbl
+[15 <./figures/fig7_arrhenius-ea-d0-comparison.png>]
 
-[16]
+[16] (./manuscript.bbl
 
 [17]
 
@@ -686,18 +697,18 @@ Package rerunfilecheck Info: File `manuscript.out' has not changed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 20521 strings out of 473190
- 401269 string characters out of 5715801
- 813130 words of memory out of 5000000
- 43236 multiletter control sequences out of 15000+600000
- 581139 words of font info for 201 fonts, out of 8000000 for 9000
+ 20580 strings out of 473190
+ 402824 string characters out of 5715801
+ 811802 words of memory out of 5000000
+ 43304 multiletter control sequences out of 15000+600000
+ 579685 words of font info for 192 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 84i,8n,131p,1714b,1345s stack positions out of 10000i,1000n,20000p,200000b,200000s
-</usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmss12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmssbx10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmtt12.pfb>
-Output written on manuscript.pdf (21 pages, 3158758 bytes).
+ 84i,8n,131p,1647b,1327s stack positions out of 10000i,1000n,20000p,200000b,200000s
+</usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmss12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmssbx10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb>
+Output written on manuscript.pdf (21 pages, 3219679 bytes).
 PDF statistics:
- 315 PDF objects out of 1000 (max. 8388607)
- 246 compressed objects within 3 object streams
+ 305 PDF objects out of 1000 (max. 8388607)
+ 240 compressed objects within 3 object streams
  87 named destinations out of 1000 (max. 500000)
- 48676 words of extra memory for PDF output out of 51595 (max. 10000000)
+ 45092 words of extra memory for PDF output out of 51595 (max. 10000000)
 

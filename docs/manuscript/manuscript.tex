@@ -81,7 +81,7 @@ D = \frac{1}{6}\frac{d}{dt}\Bigl\langle |\Delta r(t)|^2 \Bigr\rangle.
 \end{equation}
 
 \noindent
-where the bracket means taking the average over time. The fitting procedure for the diffusion constant calculation was performed on the reduced mean-squared displacement (MSD) analysis series rather than on every raw MD time step. In the present workflow, one analysis point corresponds to an effective \SI{100}{ps} interval at the common \SI{0.5}{fs} integration step. Late-time linear windows in this MSD series were used for fitting. Instantaneous diffusion-exponent diagnostics were used as consistency checks on representative trajectories:
+where the bracket means taking the average over time. The fitting procedure for the diffusion constant calculation was performed on a reduced mean-squared displacement (MSD) analysis series rather than on every raw MD time step. In the present workflow, one analysis point corresponds to an effective \SI{100}{ps} coarse-grained interval at the common \SI{0.5}{fs} integration step. Late-time linear windows in this MSD series were used for fitting. Instantaneous diffusion-exponent diagnostics were used as consistency checks on representative trajectories.
 
 \begin{equation}
 \alpha(t)=\frac{d\log(\mathrm{MSD}(t))}{d\log t}
@@ -149,8 +149,7 @@ To understand the temperature dependence of proton diffusion, we analyzed MSD cu
   \label{fig:alpha-regime}
 \end{figure}
 
-This temperature dependence is consistent with activated proton transport; at low temperature, the trajectories retain a larger trapped component, whereas at high temperature, they approach sustained diffusive motion more rapidly. Without regime checks, apparent model disagreement can be inflated by fitting non-diffusive windows. The MSD and $\alpha(t)$ analysis, therefore, establishes that the subsequent diffusion comparison reflects transport behavior rather than fitting artifacts.
-(TODO: Can you say a little more about this result? For example, whether to close to $alpha=1$ means MD simulation should take at least 60-80 ps for 1000 K, for example?)
+This temperature dependence is consistent with activated proton transport; at low temperature, the trajectories retain a larger trapped component, whereas at high temperature, they approach sustained diffusive motion more rapidly. Without regime checks, apparent model disagreement can be inflated by fitting non-diffusive windows. The MSD and $\alpha(t)$ analysis, therefore, establish that the subsequent diffusion comparison reflects transport behavior rather than fitting artifacts. The 100~ps coarse-grained analysis window balances statistical stability and diffusive-regime selectivity. At 1000~K, the MSD approaches the normal-diffusion regime only after tens of picoseconds, so shorter windows would mix transient motion with long-time transport. The corresponding $\alpha(t)$ diagnostics therefore justify the use of this late-time fitting window as a physically meaningful transport interval rather than an arbitrary trajectory segment.
 
 \subsection{Temperature-Dependent Diffusion and Arrhenius Analysis}
 Figure~\ref{fig:diffusion-barplot} compares temperature-dependent diffusion coefficients in relative form, $D/D_{\mathrm{exp}}$, for both pre-trained and fine-tuned models. All model/temperature points remain above unity, indicating overprediction relative to experiment. For the fine-tuned models, the ratios are comparatively compact (about 1.27--1.63 across all temperatures). For the pre-trained models, the spread is much larger (about 1.48--6.54), with the strongest deviation in the low-temperature regime and partial narrowing at higher temperatures.
@@ -160,7 +159,6 @@ This contrast shows that fine-tuning does not simply shift one point on the Arrh
   \centering
   \includegraphics[width=\textwidth]{fig6_diffusion-coefficient-barplot.png}
   \caption{Temperature-resolved diffusion-coefficient comparison for the pre-trained and fine-tuned models, relative to experiment. Bars report $D/D_{\mathrm{exp}}$ at 700, 850, 1000, and 1150 K for NEP, MACE, and SevenNet; hatched bars denote pre-trained models and solid bars denote fine-tuned models, with the experimental reference shown at unity. Error bars denote $\pm 1$ standard deviation from independent trajectories.}
-  (TODO: 1. I think PT and FT in the legend are not necessary, as these were not used; 2. Please change "$D/D_{exp}$" in the y-axis to Helvetica/Arial font)
   \label{fig:diffusion-barplot}
 \end{figure}
 
@@ -170,7 +168,6 @@ Figure~\ref{fig:combined-ea-ft-pt} condenses the transport comparison into Arrhe
   \centering
   \includegraphics[width=\textwidth]{fig7_arrhenius-ea-d0-comparison.png}
   \caption{Arrhenius comparison across the three MLIPs considered in this benchmark. In each panel, the fine-tuned model is compared with its pre-trained counterpart and the experimental trend; the annotations report fitted $E_a$ and $D_0$.}
-  (TODO: Please change the legends to Helvetica/Arial fonts. All texts are small, so increase the font size. In legend, please replace 2.47e-3 to $2.47\times 10^{-3}$, for example. FT and PT abbreviations seem to be unnecessary)
   \label{fig:combined-ea-ft-pt}
 \end{figure}
 
