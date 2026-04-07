@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2026.1.5)  7 APR 2026 15:46
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2026.1.5)  7 APR 2026 16:11
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -652,14 +652,13 @@ Package pdftex.def Info: figures/fig3_yh-rdf-aimd-nep-mace-sevennet.png  used on
 
 
 [11 <./figures/fig2_oh-rdf-aimd-nep-mace-sevennet.png>]
-<figures/fig4_nep-msd-by-temperature.png, id=163, 483.60675pt x 341.3553pt>
+
+[12 <./figures/fig3_yh-rdf-aimd-nep-mace-sevennet.png>]
+<figures/fig4_nep-msd-by-temperature.png, id=172, 483.60675pt x 341.3553pt>
 File: figures/fig4_nep-msd-by-temperature.png Graphic file (type png)
 <use figures/fig4_nep-msd-by-temperature.png>
 Package pdftex.def Info: figures/fig4_nep-msd-by-temperature.png  used on input line 146.
 (pdftex.def)             Requested size: 469.75539pt x 331.58301pt.
-
-
-[12 <./figures/fig3_yh-rdf-aimd-nep-mace-sevennet.png>]
 <figures/fig5_alpha-regime-validation.png, id=173, 483.60675pt x 341.3553pt>
 File: figures/fig5_alpha-regime-validation.png Graphic file (type png)
 <use figures/fig5_alpha-regime-validation.png>
@@ -716,7 +715,7 @@ Here is how much of TeX's memory you used:
  1141 hyphenation exceptions out of 8191
  84i,8n,131p,1647b,1345s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmr8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmss12.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmssbx10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb>
-Output written on manuscript.pdf (23 pages, 6398879 bytes).
+Output written on manuscript.pdf (23 pages, 6390842 bytes).
 PDF statistics:
  317 PDF objects out of 1000 (max. 8388607)
  248 compressed objects within 3 object streams
