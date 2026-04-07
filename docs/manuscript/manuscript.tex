@@ -46,7 +46,14 @@ Here, we benchmark NEP, MACE, and SevenNet for proton transport in Y-doped BaZrO
 
 \subsection{Computational Model of BZY}
 Bulk-like Y-doped BaZrO$_3$ (BZY) models were built from a cubic BaZrO$_3$ parent lattice using a $2\times2\times2$ supercell with initial lattice constants $a=b=c=\SI{8.384}{\angstrom}$. Each undoped supercell contains 40 atoms (Ba$_8$Zr$_8$O$_{24}$). One Zr was replaced by Y and one protonic defect was introduced, giving Ba$_8$Zr$_7$YO$_{24}$H (41 atoms) and a 12.5\% Y concentration on the B sub-lattice. Four distinct initial Y/H configurations were prepared and used as starting structures for relaxation and AIMD sampling.
-(TODO: Add the Figure to show the BZY system configuration, like those used in the poster session)
+Figure~\ref{fig:bzy-model} summarizes the two structural scales used in this work. The smaller $2\times2\times2$ cell was used for DFT relaxation and AIMD sampling, whereas the larger $4\times4\times4$ cell was used for long-time MLP-MD production runs. Four distinct initial Y/H configurations were prepared for the $2\times2\times2$ AIMD workflow.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig0_model.png}
+  \caption{Schematic of the BZY computational models used in this work. The $2\times2\times2$ supercell was used for DFT relaxation and AIMD sampling, while the $4\times4\times4$ supercell was used for long-time MLP-MD production. Four distinct initial Y/H configurations were prepared for the AIMD workflow.}
+  \label{fig:bzy-model}
+\end{figure}
 
 \subsection{DFT Dataset Construction and Labeling}
 Reference data were generated from Vienna \textit{Ab initio} Simulation Package (VASP, version 6.4.3) calculations on Y-doped BaZrO$_3$ configurations containing protonic defects. \cite{kresseInitioMolecularDynamics1993,kresseInitioMoleculardynamicsSimulation1994,kresseEfficientIterativeSchemes1996,kresseEfficiencyAbinitioTotal1996} $2\times2\times2$ BaZrO$_3$ supercells with Y substitution on the Zr sub-lattice and one protonic defect were prepared as bulk-like BZY starting structures for dataset generation.\cite{torayevLocalDistortionsDynamics2020,fujiiTheoreticalStudyProton} The Perdew--Burke--Ernzerhof (PBE) generalized-gradient approximation and projector-augmented-wave (PAW) method were used consistently throughout dataset generation.\cite{perdewGeneralizedGradientApproximation1996,blochlProjectorAugmentedwaveMethod1994,kresseUltrasoftPseudopotentialsProjector1999} 
@@ -132,7 +139,7 @@ Figure~\ref{fig:yh-rdf} provides the complementary dopant-centered comparison to
 
 
 \subsection{MSD Behavior and Diffusive-Regime Validation}
-To understand the temperature dependence of proton diffusion, we analyzed MSD curves across temperatures. Here, we choose fine-tuned NEP as a representative case. (TODO: Need to justify why NEP is chosen as a representative. Adding MACE and SevenNet results in Supporting Information is one way). The MSD curves from 700 to 1150 K are shown in Figure~\ref{fig:gpumd-msd}. The MSD curves become progressively steeper and more nearly linear from 700 to 1150 K, whereas the 700 K trajectory remains the most weakly diffusive over the accessible simulation window. Figure~\ref{fig:alpha-regime} provides the corresponding $\alpha(t)$ diagnostics and shows that the accepted fitting windows approach the diffusive limit most closely at 1000 and 1150 K, while 700 K remains the most weakly converged case.
+To understand the temperature dependence of proton diffusion, we analyzed MSD curves across temperatures. Here, we choose fine-tuned NEP as a representative case to illustrate the regime-aware diffusion workflow once in detail, while the corresponding MACE and SevenNet MSD and $\alpha(t)$ diagnostics are provided in the Supporting Information. The same analysis protocol is applied to all three model families in the later transport comparison. The MSD curves from 700 to 1150 K are shown in Figure~\ref{fig:gpumd-msd}. The MSD curves become progressively steeper and more nearly linear from 700 to 1150 K, whereas the 700 K trajectory remains the most weakly diffusive over the accessible simulation window. Figure~\ref{fig:alpha-regime} provides the corresponding $\alpha(t)$ diagnostics and shows that the accepted fitting windows approach the diffusive limit most closely at 1000 and 1150 K, while 700 K remains the most weakly converged case.
 
 \begin{figure}[H]
   \centering

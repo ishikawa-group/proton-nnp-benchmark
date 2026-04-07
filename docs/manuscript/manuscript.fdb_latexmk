@@ -1,15 +1,15 @@
 # Fdb version 4
-["bibtex manuscript"] 1775458937.99122 "manuscript.aux" "manuscript.bbl" "manuscript" 1775540962.05756 0
-  "./acs-manuscript.bib" 1775540961.22174 305 f8fe18a4d4c1a015515b3c32a2aa7b43 ""
+["bibtex manuscript"] 1775544269.60613 "manuscript.aux" "manuscript.bbl" "manuscript" 1775544402.16627 0
+  "./acs-manuscript.bib" 1775544400.60939 305 f8fe18a4d4c1a015515b3c32a2aa7b43 ""
   "./references.bib" 1773124925.37525 108195 a78fa6cb644ab476a724fdcb604fc577 ""
   "/usr/local/texlive/2025/texmf-dist/bibtex/bst/achemso/achemso.bst" 1738271388 30297 9d03984808ea2868ccba06e93339b5fe ""
-  "manuscript.aux" 1775540961.30193 14484 f9b37f6f64ada0f0df853e03e413edb8 "pdflatex"
+  "manuscript.aux" 1775544400.62402 15259 6d8b0157187232db46a521518e7d36c6 "pdflatex"
   (generated)
   "manuscript.bbl"
   "manuscript.blg"
   (rewritten before read)
-["pdflatex"] 1775540953.86117 "/Users/brian/Documents/proton-nnp-benchmark/docs/manuscript/manuscript.tex" "manuscript.pdf" "manuscript" 1775540962.05826 0
-  "/Users/brian/Documents/proton-nnp-benchmark/docs/manuscript/manuscript.tex" 1775540096.4381 28217 79453ac6825b12b467979c2a95819af4 ""
+["pdflatex"] 1775544385.28512 "/Users/brian/Documents/proton-nnp-benchmark/docs/manuscript/manuscript.tex" "manuscript.pdf" "manuscript" 1775544402.16874 0
+  "/Users/brian/Documents/proton-nnp-benchmark/docs/manuscript/manuscript.tex" 1775544384.07294 29236 3e2a6e9759bc8439da47d59b43e9375c ""
   "/usr/local/texlive/2025/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2025/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1246382020 1004 54797486969f23fa377b128694d548df ""
   "/usr/local/texlive/2025/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex8.tfm" 1246382020 988 bdf658c3bfc2d96d3c8b02cfc1c94c20 ""
@@ -145,17 +145,18 @@
   "/usr/local/texlive/2025/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1767619023 5467155 19efa205003f9ecad95fbbaa6ff24da1 ""
   "/usr/local/texlive/2025/texmf-var/web2c/pdftex/pdflatex.fmt" 1767618933 3345741 40578c801d89c9bf8572740b3f334d69 ""
   "/usr/local/texlive/2025/texmf.cnf" 1741450484 577 418a7058ec8e006d8704f60ecd22c938 ""
-  "figures/fig1_static-accuracy-benchmark.png" 1772794655.07457 560438 1dfb9c29342b03e5d874597a3736677d ""
-  "figures/fig2_oh-rdf-aimd-nep-mace-sevennet.png" 1772878227.90059 573629 313b24975a5ec38f52a5816375f13c9a ""
-  "figures/fig3_yh-rdf-aimd-nep-mace-sevennet.png" 1772881929.36231 644050 013242d6280163a61ced4fce7f5f1687 ""
-  "figures/fig4_nep-msd-by-temperature.png" 1772786883.12652 428327 d5c3a6c6c9c6d116db8df147873e2c87 ""
-  "figures/fig5_alpha-regime-validation.png" 1772823775.88871 441218 6fb45e8c0d2481c1e61065f4d98c0f27 ""
-  "figures/fig6_diffusion-coefficient-barplot.png" 1775540808.09408 157100 ddbacd78eaad03d3dd8c054dad07f165 ""
-  "figures/fig7_arrhenius-ea-d0-comparison.png" 1775540953.25769 704783 78eff38286ee7605a3a56f53f711eb76 ""
-  "manuscript.aux" 1775540961.30193 14484 f9b37f6f64ada0f0df853e03e413edb8 "pdflatex"
-  "manuscript.bbl" 1775458938.17912 20415 4a2bbee613e7713fb41f03656ce90dd5 "bibtex manuscript"
-  "manuscript.out" 1775540954.88147 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
-  "manuscript.tex" 1775540096.4381 28217 79453ac6825b12b467979c2a95819af4 ""
+  "figures/fig0_model.png" 1775544089.55333 2976377 f8a67df6e9e97b06103ede26b6633dcf ""
+  "figures/fig1_static-accuracy-benchmark.png" 1775544074.16848 560438 1dfb9c29342b03e5d874597a3736677d ""
+  "figures/fig2_oh-rdf-aimd-nep-mace-sevennet.png" 1775544074.19364 573629 313b24975a5ec38f52a5816375f13c9a ""
+  "figures/fig3_yh-rdf-aimd-nep-mace-sevennet.png" 1775544074.21816 644050 013242d6280163a61ced4fce7f5f1687 ""
+  "figures/fig4_nep-msd-by-temperature.png" 1775544074.23955 428327 d5c3a6c6c9c6d116db8df147873e2c87 ""
+  "figures/fig5_alpha-regime-validation.png" 1775544074.29555 441218 6fb45e8c0d2481c1e61065f4d98c0f27 ""
+  "figures/fig6_diffusion-coefficient-barplot.png" 1775544074.32344 157100 ddbacd78eaad03d3dd8c054dad07f165 ""
+  "figures/fig7_arrhenius-ea-d0-comparison.png" 1775544074.34988 783804 be5adf35321afcc96fff1e61dd910bec ""
+  "manuscript.aux" 1775544400.62402 15259 6d8b0157187232db46a521518e7d36c6 "pdflatex"
+  "manuscript.bbl" 1775544269.92274 20415 4a2bbee613e7713fb41f03656ce90dd5 "bibtex manuscript"
+  "manuscript.out" 1775544387.17015 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
+  "manuscript.tex" 1775544384.07294 29236 3e2a6e9759bc8439da47d59b43e9375c ""
   (generated)
   "acs-manuscript.bib"
   "manuscript.aux"
