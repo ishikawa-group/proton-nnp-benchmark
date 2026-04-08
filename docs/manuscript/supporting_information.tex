@@ -1,0 +1,71 @@
+\documentclass[journal=jpccck,manuscript=suppinfo]{achemso}
+
+\usepackage[version=3]{mhchem}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{indentfirst}
+\usepackage{ragged2e}
+\usepackage{hyperref}
+\emergencystretch=2em
+\DeclareSIUnit\angstrom{\text{\AA}}
+\graphicspath{{figures/}{docs/manuscript/figures/}}
+
+\title{Supporting Information for: Benchmarking the Neural-Network Potentials for Proton Diffusion in Y-Doped BaZrO$_3$}
+\author{Long Yang and Atsushi Ishikawa}
+\affiliation{Department of Transdisciplinary Science and Engineering, School of Environment and Society, Institute of Science Tokyo, 2-12-1 Ookayama, Meguro-ku, Tokyo 152-8552, Japan.}
+\email{ishikawa.a.ai@m.titech.ac.jp}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\section*{Supporting Information Overview}
+This Supporting Information provides the corresponding mean-square displacement (MSD) and diffusion-regime diagnostics for the MACE and SevenNet benchmark cases discussed in the main text. The NEP representative MSD and $\alpha(t)$ analysis are described in the main manuscript, whereas the additional model-family results are collected here to document that the same regime-aware diffusion protocol was applied consistently across all three MLIPs.
+
+\section*{S1. MACE MSD Curves}
+Figure~\ref{fig:si-mace-msd} shows the temperature-dependent MSD curves for the fine-tuned MACE model at 700, 850, 1000, and 1150 K. The shaded regions denote one standard deviation across independent trajectories at each temperature.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figS1_mace-msd-2x2.png}
+  \caption{Fine-tuned MACE mean-square displacement curves at 700, 850, 1000, and 1150 K. Solid lines show temperature-specific mean MSD curves, and shaded regions denote $\pm 1$ standard deviation across independent trajectories at the same temperature.}
+  \label{fig:si-mace-msd}
+\end{figure}
+
+\section*{S2. SevenNet MSD Curves}
+Figure~\ref{fig:si-sevennet-msd} shows the temperature-dependent MSD curves for the fine-tuned SevenNet model at 700, 850, 1000, and 1150 K.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figS2_sevennet-msd-2x2.png}
+  \caption{Fine-tuned SevenNet mean-square displacement curves at 700, 850, 1000, and 1150 K. Solid lines show temperature-specific mean MSD curves, and shaded regions denote $\pm 1$ standard deviation across independent trajectories at the same temperature.}
+  \label{fig:si-sevennet-msd}
+\end{figure}
+
+\section*{S3. MACE $\alpha(t)$ Diagnostics}
+Figure~\ref{fig:si-mace-alpha} provides the diffusion-exponent diagnostics for the fine-tuned MACE trajectories. These profiles are used to verify that the late-time fitting windows lie close to the diffusive regime.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figS3_mace-alpha-regime.png}
+  \caption{Instantaneous diffusion-exponent diagnostics, $\alpha(t)=d\log(\mathrm{MSD})/d\log t$, for fine-tuned MACE trajectories at 700, 850, 1000, and 1150 K. These profiles support the regime-aware fitting procedure used for diffusion extraction.}
+  \label{fig:si-mace-alpha}
+\end{figure}
+
+\section*{S4. SevenNet $\alpha(t)$ Diagnostics}
+Figure~\ref{fig:si-sevennet-alpha} provides the corresponding diffusion-exponent diagnostics for fine-tuned SevenNet.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figS4_sevennet-alpha-regime.png}
+  \caption{Instantaneous diffusion-exponent diagnostics, $\alpha(t)=d\log(\mathrm{MSD})/d\log t$, for fine-tuned SevenNet trajectories at 700, 850, 1000, and 1150 K. These profiles support the regime-aware fitting procedure used for diffusion extraction.}
+  \label{fig:si-sevennet-alpha}
+\end{figure}
+
+\FloatBarrier
+
+\end{document}
