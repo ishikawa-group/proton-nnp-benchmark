@@ -7,7 +7,7 @@
 \makeatother
 \providecommand*\mcitethebibliography{\thebibliography}
 \csname @ifundefined\endcsname{endmcitethebibliography}  {\let\endmcitethebibliography\endthebibliography}{}
-\begin{mcitethebibliography}{40}
+\begin{mcitethebibliography}{42}
 \providecommand*\natexlab[1]{#1}
 \providecommand*\mciteSetBstSublistMode[1]{}
 \providecommand*\mciteSetBstMaxWidthForm[2]{}
@@ -249,6 +249,18 @@ Gu{\'e}nol{\'e},~J.; N{\"o}hring,~W.~G.; Vaid,~A.; Houll{\'e},~F.; Xie,~Z.; Prak
 \EndOfBibitem
 \bibitem[Bitzek \latin{et~al.}(2006)Bitzek, Koskinen, G{\"a}hler, Moseler, and Gumbsch]{bitzekStructuralRelaxationMade2006a}
 Bitzek,~E.; Koskinen,~P.; G{\"a}hler,~F.; Moseler,~M.; Gumbsch,~P. Structural {{Relaxation Made Simple}}. \emph{Physical Review Letters} \textbf{2006}, \emph{97}, 170201\relax
+\mciteBstWouldAddEndPuncttrue
+\mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
+{\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
+\EndOfBibitem
+\bibitem[Shin \latin{et~al.}(2015)Shin, Cherstvy, and Metzler]{shinKineticsPolymerLooping2015}
+Shin,~J.; Cherstvy,~A.~G.; Metzler,~R. Kinetics of Polymer Looping with Macromolecular Crowding: Effects of Volume Fraction and Crowder Size. \emph{Soft Matter} \textbf{2015}, \emph{11}, 472--488\relax
+\mciteBstWouldAddEndPuncttrue
+\mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
+{\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
+\EndOfBibitem
+\bibitem[Niu \latin{et~al.}(2022)Niu, Jing, Sun, Guo, Aluru, Li, Yang, and Li]{niuAnomalousDiffusionProton2022a}
+Niu,~H.; Jing,~Y.; Sun,~Y.; Guo,~L.; Aluru,~N.; Li,~W.; Yang,~J.; Li,~X. On the Anomalous Diffusion of Proton in {{Y-doped BaZrO3}} Perovskite Oxide. \emph{Solid State Ionics} \textbf{2022}, \emph{376}, 115859\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax

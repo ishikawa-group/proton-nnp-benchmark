@@ -6,44 +6,44 @@ Reallocated singl_function (elt_size=4) to 100 items from 50.
 Database file #1: acs-manuscript.bib
 Database file #2: references.bib
 achemso 2025-01-29 v3.13h
-You've used 40 entries,
+You've used 42 entries,
             2538 wiz_defined-function locations,
-            1049 strings with 19987 characters,
-and the built_in function-call counts, 16862 in all, are:
-= -- 1168
-> -- 1355
+            1065 strings with 20554 characters,
+and the built_in function-call counts, 17709 in all, are:
+= -- 1231
+> -- 1416
 < -- 17
-+ -- 514
-- -- 474
-* -- 1925
-:= -- 2322
-add.period$ -- 78
-call.type$ -- 40
++ -- 538
+- -- 496
+* -- 2022
+:= -- 2439
+add.period$ -- 82
+call.type$ -- 42
 change.case$ -- 4
 chr.to.int$ -- 2
-cite$ -- 40
-duplicate$ -- 861
-empty$ -- 931
-format.name$ -- 526
-if$ -- 3137
+cite$ -- 42
+duplicate$ -- 909
+empty$ -- 980
+format.name$ -- 550
+if$ -- 3296
 int.to.chr$ -- 0
 int.to.str$ -- 1
 missing$ -- 0
-newline$ -- 262
-num.names$ -- 117
-pop$ -- 83
+newline$ -- 274
+num.names$ -- 123
+pop$ -- 87
 preamble$ -- 1
 purify$ -- 0
 quote$ -- 0
-skip$ -- 39
+skip$ -- 41
 stack$ -- 0
-substring$ -- 762
-swap$ -- 1195
-text.length$ -- 78
+substring$ -- 804
+swap$ -- 1253
+text.length$ -- 82
 text.prefix$ -- 0
 top$ -- 1
-type$ -- 277
+type$ -- 291
 warning$ -- 0
-while$ -- 131
+while$ -- 138
 width$ -- 0
-write$ -- 521
+write$ -- 547

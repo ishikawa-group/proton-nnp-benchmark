@@ -50,7 +50,7 @@ Figure~\ref{fig:bzy-model} summarizes the two structural scales used in this wor
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.92\textwidth]{fig0_model.png}
-  \caption{Schematic of the BZY computational models used in this work. The $2\times2\times2$ supercell was used for DFT relaxation and AIMD sampling, while the $4\times4\times4$ supercell was used for long-time MLP-MD production. Four distinct initial Y/H configurations were prepared for the AIMD workflow.}
+  \caption{Schematic of the BZY computational models used in this work. The $2\times2\times2$ supercell was used for DFT relaxation and AIMD sampling, while the $4\times4\times4$ supercell was used for long-time MLP-MD production. Four distinct initial Y/H configurations were prepared for the AIMD workflow. Color code: Zr, cyan; Ba, green; O, red; Y, gray; and proton, pink.}
   \label{fig:bzy-model}
 \end{figure}
 
@@ -86,12 +86,12 @@ D = \frac{1}{6}\frac{d}{dt}\Bigl\langle |\Delta r(t)|^2 \Bigr\rangle.
 \end{equation}
 
 \noindent
-where the bracket means taking the average over time. The fitting procedure for the diffusion constant calculation was performed on a reduced mean-squared displacement (MSD) analysis series rather than on every raw MD time step. In the present workflow, one analysis point corresponds to an effective \SI{100}{ps} coarse-grained interval at the common \SI{0.5}{fs} integration step. Late-time linear windows in this MSD series were used for fitting. Instantaneous diffusion-exponent diagnostics were used as consistency checks on representative trajectories.
+where the bracket means taking the average over time. The fitting procedure for the diffusion constant calculation was performed on a reduced mean-squared displacement (MSD) analysis series rather than on every raw MD time step. In the present workflow, one analysis point corresponds to an effective \SI{100}{ps} coarse-grained interval at the common \SI{0.5}{fs} integration step. Late-time linear windows in this MSD series were used for fitting. The diffusion exponent was used as a consistency check on representative trajectories.
 
 \begin{equation}
 \alpha(t)=\frac{d\log(\mathrm{MSD}(t))}{d\log t}
 \end{equation}
-and the reported window was accepted only when the corresponding trajectory segment was close to the diffusive limit.
+The logarithmic derivative $\alpha(t)$, referred to here as the diffusion exponent, provides a local measure of MSD scaling and is used to distinguish subdiffusive, diffusive, and superdiffusive transport regimes.\cite{shinKineticsPolymerLooping2015,niuAnomalousDiffusionProton2022a} The reported window was accepted only when the corresponding trajectory segment was close to the diffusive limit.
 
 Arrhenius analysis used
 \begin{equation}
@@ -150,7 +150,7 @@ To understand the temperature dependence of proton diffusion, we analyzed MSD cu
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{fig5_alpha-regime-validation.png}
-  \caption{Instantaneous diffusion-exponent diagnostics, $\alpha(t)=d\log(\mathrm{MSD})/d\log t$, for representative fine-tuned NEP trajectories at 700, 850, 1000, and 1150 K. These profiles support the regime-aware fitting procedure used for diffusion extraction.}
+  \caption{Diffusion-exponent profiles, $\alpha(t)=d\log(\mathrm{MSD})/d\log t$, for representative fine-tuned NEP trajectories at 700, 850, 1000, and 1150 K. These profiles are used to identify the approach to the diffusive regime and support the regime-aware fitting procedure used for diffusion extraction.}
   \label{fig:alpha-regime}
 \end{figure}
 
