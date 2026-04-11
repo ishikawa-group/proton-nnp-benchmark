@@ -1,14 +1,14 @@
-This is BibTeX, Version 0.99d (TeX Live 2025)
+This is BibTeX, Version 0.99e (TeX Live 2026)
 Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: manuscript.aux
 The style file: achemso.bst
 Reallocated singl_function (elt_size=4) to 100 items from 50.
 Database file #1: acs-manuscript.bib
 Database file #2: references.bib
-achemso 2025-01-29 v3.13h
+achemso 2025-09-22 v3.14
 You've used 42 entries,
             2538 wiz_defined-function locations,
-            1065 strings with 20554 characters,
+            1065 strings with 20553 characters,
 and the built_in function-call counts, 17709 in all, are:
 = -- 1231
 > -- 1416
