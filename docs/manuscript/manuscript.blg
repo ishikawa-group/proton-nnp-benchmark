@@ -1,31 +1,31 @@
-This is BibTeX, Version 0.99e (TeX Live 2026)
+This is BibTeX, Version 0.99d (TeX Live 2025)
 Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: manuscript.aux
 The style file: achemso.bst
 Reallocated singl_function (elt_size=4) to 100 items from 50.
 Database file #1: acs-manuscript.bib
 Database file #2: references.bib
-achemso 2025-09-22 v3.14
+achemso 2025-01-29 v3.13h
 You've used 42 entries,
             2538 wiz_defined-function locations,
-            1065 strings with 20553 characters,
-and the built_in function-call counts, 17709 in all, are:
-= -- 1231
-> -- 1416
-< -- 17
-+ -- 538
-- -- 496
-* -- 2022
-:= -- 2439
+            1065 strings with 20554 characters,
+and the built_in function-call counts, 19703 in all, are:
+= -- 1369
+> -- 1635
+< -- 15
++ -- 647
+- -- 605
+* -- 2223
+:= -- 2768
 add.period$ -- 82
 call.type$ -- 42
 change.case$ -- 4
-chr.to.int$ -- 2
+chr.to.int$ -- 1
 cite$ -- 42
-duplicate$ -- 909
-empty$ -- 980
-format.name$ -- 550
-if$ -- 3296
+duplicate$ -- 1127
+empty$ -- 979
+format.name$ -- 661
+if$ -- 3644
 int.to.chr$ -- 0
 int.to.str$ -- 1
 missing$ -- 0
@@ -37,13 +37,13 @@ purify$ -- 0
 quote$ -- 0
 skip$ -- 41
 stack$ -- 0
-substring$ -- 804
-swap$ -- 1253
+substring$ -- 802
+swap$ -- 1472
 text.length$ -- 82
 text.prefix$ -- 0
 top$ -- 1
 type$ -- 291
 warning$ -- 0
-while$ -- 138
+while$ -- 137
 width$ -- 0
 write$ -- 547
