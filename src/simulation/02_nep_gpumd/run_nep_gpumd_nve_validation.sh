@@ -58,6 +58,49 @@ extract_last_xyz_frame() {
     tail -n "$lines_per_frame" "$source_xyz" > "$target_xyz"
 }
 
+extract_last_xyz_frame_with_groups() {
+    local source_xyz="$1"
+    local group_xyz="$2"
+    local target_xyz="$3"
+    local lines_per_frame=$((NATOMS + 2))
+    local tmp_xyz
+    tmp_xyz="$(mktemp)"
+
+    if [ ! -s "$source_xyz" ]; then
+        echo "ERROR: cannot find trajectory file $source_xyz"
+        exit 1
+    fi
+    if [ ! -s "$group_xyz" ]; then
+        echo "ERROR: cannot find grouped structure file $group_xyz"
+        exit 1
+    fi
+
+    tail -n "$lines_per_frame" "$source_xyz" > "$tmp_xyz"
+    awk '
+        NR == FNR {
+            if (FNR == 2) {
+                header = $0
+            } else if (FNR > 2) {
+                group[FNR - 2] = $NF
+            }
+            next
+        }
+        FNR == 1 {
+            print $0
+            next
+        }
+        FNR == 2 {
+            print header
+            next
+        }
+        {
+            i = FNR - 2
+            printf "%-2s %18.10f %18.10f %18.10f %4d\n", $1, $2, $3, $4, group[i]
+        }
+    ' "$group_xyz" "$tmp_xyz" > "$target_xyz"
+    rm -f "$tmp_xyz"
+}
+
 run_gpumd_dir() {
     local run_dir="$1"
     mkdir -p "$run_dir"
@@ -96,7 +139,7 @@ run_gpumd_dir "$REP_DIR/equil_nvt"
 
 # Step 3: NVT control for thermostat comparison.
 mkdir -p "$REP_DIR/nvt_control"
-extract_last_xyz_frame "$REP_DIR/equil_nvt/movie.xyz" "$REP_DIR/nvt_control/model.xyz"
+extract_last_xyz_frame_with_groups "$REP_DIR/equil_nvt/movie.xyz" "$MODEL_XYZ" "$REP_DIR/nvt_control/model.xyz"
 cp "$NEP_POTENTIAL" "$REP_DIR/nvt_control/nep.txt"
 cat > "$REP_DIR/nvt_control/run.in" <<EOF_IN
 potential nep.txt
@@ -112,7 +155,7 @@ run_gpumd_dir "$REP_DIR/nvt_control"
 
 # Step 4: NVE control for energy conservation.
 mkdir -p "$REP_DIR/nve_control"
-extract_last_xyz_frame "$REP_DIR/equil_nvt/movie.xyz" "$REP_DIR/nve_control/model.xyz"
+extract_last_xyz_frame_with_groups "$REP_DIR/equil_nvt/movie.xyz" "$MODEL_XYZ" "$REP_DIR/nve_control/model.xyz"
 cp "$NEP_POTENTIAL" "$REP_DIR/nve_control/nep.txt"
 cat > "$REP_DIR/nve_control/run.in" <<EOF_IN
 potential nep.txt
