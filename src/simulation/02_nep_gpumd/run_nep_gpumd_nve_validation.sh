@@ -81,7 +81,7 @@ run_gpumd_dir "$REP_DIR/opt"
 # Step 2: NVT equilibration. The final frame is used as a common position
 # starting point for both the NVT and NVE validation trajectories.
 mkdir -p "$REP_DIR/equil_nvt"
-extract_last_xyz_frame "$REP_DIR/opt/movie.xyz" "$REP_DIR/equil_nvt/model.xyz"
+cp "$REP_DIR/opt/model.xyz" "$REP_DIR/equil_nvt/model.xyz"
 cp "$NEP_POTENTIAL" "$REP_DIR/equil_nvt/nep.txt"
 cat > "$REP_DIR/equil_nvt/run.in" <<EOF_IN
 potential nep.txt
