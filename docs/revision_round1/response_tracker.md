@@ -6,8 +6,8 @@
 | --- | --- | --- | --- | --- | --- |
 | R1-1 | 1 | Throughput and accessible time scales | Open | Add NNP versus AIMD cost motivation | Timing table if available |
 | R1-2 | 1 | NVE energy conservation and thermostat effect | Open | Add validation statement | Add NVE/thermostat control data |
-| R1-3 | 1 | Finite-size and dopant ordering | Open | Clarify 4x4x4 construction | Add finite-size/order control if possible |
-| R1-4 | 1 | Fine-tuning and OOD robustness | Open | Add scope and overfitting caution | Optional PT/FT static table |
+| R1-3 | 1 | Finite-size and dopant ordering | Drafted | Clarify 4x4x4 construction and ordering limitation | Add alternative-arrangement control if possible |
+| R1-4 | 1 | Fine-tuning and OOD robustness | Drafted | Add scope and overfitting caution | Optional PT/FT and held-out validation table |
 | R1-5 | 1 | Fine-grained proton structure and dynamics | Open | Add at least two local descriptors | Add AIMD comparison plots |
 | R1-6 | 1 | NNP versus DFT/setup/experiment errors | Open | Reframe experiment comparison | Optional uncertainty discussion |
 | R1-7 | 1 | Overstated model architecture conclusions | Open | Soften claims and revise narrative | No |
