@@ -2,7 +2,7 @@ PWD /Users/brian/Documents/proton-nnp-benchmark/docs/revision_round1/build/highl
 INPUT /usr/local/texlive/2025/texmf.cnf
 INPUT /usr/local/texlive/2025/texmf-dist/web2c/texmf.cnf
 INPUT /usr/local/texlive/2025/texmf-var/web2c/pdftex/pdflatex.fmt
-INPUT manuscript_highlighted.tex
+INPUT /Users/brian/Documents/proton-nnp-benchmark/docs/revision_round1/build/highlighted/manuscript_highlighted.tex
 OUTPUT manuscript_highlighted.log
 INPUT /usr/local/texlive/2025/texmf-dist/tex/latex/achemso/achemso.cls
 INPUT /usr/local/texlive/2025/texmf-dist/tex/latex/achemso/achemso.cls
