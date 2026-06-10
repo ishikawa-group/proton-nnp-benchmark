@@ -1,0 +1,5 @@
+Source manuscript TeX snapshot: docs/revision_round1/build/manuscript/manuscript.tex
+Source bibliography snapshot: docs/revision_round1/build/manuscript/references.bib
+ACS auxiliary bibliography snapshot, if used: docs/revision_round1/build/manuscript/acs-manuscript.bib
+Source figures: docs/manuscript/figures/
+Submission PDF snapshot: docs/revision_round1/submission_pdfs/manuscript_revised.pdf

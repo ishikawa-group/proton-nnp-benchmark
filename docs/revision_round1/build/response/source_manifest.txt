@@ -1,0 +1,14 @@
+Combined response TeX source: docs/revision_round1/build/response/response_to_reviewers.tex
+Combined response markdown source: docs/revision_round1/build/response/response_to_reviewers.md
+Reviewer-specific source snapshots:
+  - docs/revision_round1/build/response/response_to_reviewer_1.md
+  - docs/revision_round1/build/response/response_to_reviewer_2.md
+Generated PDFs:
+  - docs/revision_round1/build/response/response_to_reviewers.pdf
+  - docs/revision_round1/build/response/response_to_reviewer_1.pdf
+  - docs/revision_round1/build/response/response_to_reviewer_2.pdf
+Final submission PDF: docs/revision_round1/submission_pdfs/response_to_reviewers.pdf
+Generation commands used:
+  pandoc response_to_reviewers.md -s -o response_to_reviewers.tex --resource-path=.:../.. -V geometry:margin=0.8in
+  latexmk -pdf -interaction=nonstopmode -file-line-error response_to_reviewers.tex
+Referenced revision figures are stored under docs/revision_round1/figures/.

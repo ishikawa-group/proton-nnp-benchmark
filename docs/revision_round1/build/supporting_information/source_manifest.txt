@@ -1,0 +1,5 @@
+Source SI TeX snapshot: docs/revision_round1/build/supporting_information/supporting_information.tex
+Source bibliography snapshot: docs/revision_round1/build/supporting_information/references.bib
+ACS auxiliary bibliography snapshot, if used: docs/revision_round1/build/supporting_information/acs-supporting_information.bib
+Source figures: docs/manuscript/figures/ and docs/revision_round1/figures/ as referenced
+Submission PDF snapshot: docs/revision_round1/submission_pdfs/supporting_information_revised.pdf

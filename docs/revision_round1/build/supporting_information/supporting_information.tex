@@ -1,0 +1,213 @@
+\documentclass[journal=jctcce,manuscript=suppinfo]{achemso}
+
+\usepackage[version=3]{mhchem}
+\usepackage{amsmath,amssymb}
+\usepackage{siunitx}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage[section]{placeins}
+\usepackage{indentfirst}
+\usepackage{ragged2e}
+\usepackage{hyperref}
+\emergencystretch=2em
+\DeclareSIUnit\angstrom{\text{\AA}}
+\graphicspath{{figures/}{docs/manuscript/figures/}}
+
+\title{Supporting Information for: Benchmarking the Neural-Network Potentials for Proton Diffusion in Y-Doped BaZrO$_3$}
+\author{Long Yang and Atsushi Ishikawa}
+\affiliation{Department of Transdisciplinary Science and Engineering, School of Environment and Society, Institute of Science Tokyo, 2-12-1 Ookayama, Meguro-ku, Tokyo 152-8552, Japan.}
+\email{ishikawa.a.ai@m.titech.ac.jp}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\section*{Supporting Information Overview}
+This Supporting Information provides the corresponding mean-square displacement (MSD) and diffusion-regime diagnostics for the MACE and SevenNet benchmark cases discussed in the main text. The NEP representative MSD and $\alpha(t)$ analysis are described in the main manuscript, whereas the additional model-family results are collected here to document that the same regime-aware diffusion protocol was applied consistently across all three MLIPs.
+
+\section*{S1. MACE MSD Curves}
+Figure~\ref{fig:si-mace-msd} shows the temperature-dependent MSD curves for the fine-tuned MACE model at 700, 850, 1000, and 1150 K. The shaded regions denote one standard deviation across independent trajectories at each temperature.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figS1_mace-msd-2x2.png}
+  \caption{Fine-tuned MACE mean-square displacement curves at 700, 850, 1000, and 1150 K. Solid lines show temperature-specific mean MSD curves, and shaded regions denote $\pm 1$ standard deviation across independent trajectories at the same temperature.}
+  \label{fig:si-mace-msd}
+\end{figure}
+
+\section*{S2. SevenNet MSD Curves}
+Figure~\ref{fig:si-sevennet-msd} shows the temperature-dependent MSD curves for the fine-tuned SevenNet model at 700, 850, 1000, and 1150 K.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figS2_sevennet-msd-2x2.png}
+  \caption{Fine-tuned SevenNet mean-square displacement curves at 700, 850, 1000, and 1150 K. Solid lines show temperature-specific mean MSD curves, and shaded regions denote $\pm 1$ standard deviation across independent trajectories at the same temperature.}
+  \label{fig:si-sevennet-msd}
+\end{figure}
+
+\section*{S3. MACE $\alpha(t)$ Diagnostics}
+Figure~\ref{fig:si-mace-alpha} provides the diffusion-exponent profiles for the fine-tuned MACE trajectories. These profiles are used to verify that the late-time fitting windows lie close to the diffusive regime.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figS3_mace-alpha-regime.png}
+  \caption{Diffusion-exponent profiles, $\alpha(t)=d\log(\mathrm{MSD})/d\log t$, for fine-tuned MACE trajectories at 700, 850, 1000, and 1150 K. These profiles are used to identify the approach to the diffusive regime and support the regime-aware fitting procedure used for diffusion extraction.}
+  \label{fig:si-mace-alpha}
+\end{figure}
+
+\section*{S4. SevenNet $\alpha(t)$ Diagnostics}
+Figure~\ref{fig:si-sevennet-alpha} provides the corresponding diffusion-exponent profiles for fine-tuned SevenNet.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figS4_sevennet-alpha-regime.png}
+  \caption{Diffusion-exponent profiles, $\alpha(t)=d\log(\mathrm{MSD})/d\log t$, for fine-tuned SevenNet trajectories at 700, 850, 1000, and 1150 K. These profiles are used to identify the approach to the diffusive regime and support the regime-aware fitting procedure used for diffusion extraction.}
+  \label{fig:si-sevennet-alpha}
+\end{figure}
+
+
+\section*{S5. Representative Throughput and Accessible Time Scales}
+Table~\ref{tab:si-throughput} summarizes representative production-scale throughput values used to motivate the need for neural-network-potential molecular dynamics (NNP-MD) for nanosecond-scale proton transport calculations. The values are provided as representative measurements on the production hardware used in this work and are not intended as a controlled software benchmark.
+
+\begin{table}[H]
+\centering
+\caption{Representative production throughput for AIMD and NNP-MD workflows.}
+\label{tab:si-throughput}
+\begin{tabular}{llll}
+\toprule
+Workflow & Cell & Length & Throughput \\
+\midrule
+AIMD/VASP & $2\times2\times2$, 41 atoms & 10 ps/task & 0.025 ns/day \\
+NEP/GPUMD & $4\times4\times4$, 328 atoms & 1 ns/run & 37.1 ns/day \\
+MACE/LAMMPS & $4\times4\times4$, 328 atoms & 1 ns/run & 1.37 ns/day \\
+SevenNet/LAMMPS & $4\times4\times4$, 328 atoms & 1 ns/run & 3.51 ns/day \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{S6. NVE Energy Conservation and Thermostat Validation}
+NVE validation trajectories were performed to evaluate total-energy conservation, and paired NVT/NVE trajectories were analyzed to assess whether thermostatting materially changes the proton MSD on the validation time scale. Figure~\ref{fig:si-nve-energy} shows the NVE total-energy change, and Figure~\ref{fig:si-nvt-nve-msd} compares the corresponding proton MSD behavior.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.82\textwidth]{fig_R1-2_three_model_1ns_nve_energy_drift.png}
+  \caption{NVE total-energy change over 1 ns validation trajectories.}
+  \label{fig:si-nve-energy}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig_R1-2_three_model_1ns_nvt_nve_msd.png}
+  \caption{NVT/NVE proton MSD comparison at 1000 K.}
+  \label{fig:si-nvt-nve-msd}
+\end{figure}
+
+\section*{S7. Dopant/Proton Arrangement Control}
+An additional NEP-MD control was performed using an alternative $4\times4\times4$ Y/H arrangement with the same composition, cell size, temperature, and diffusion-analysis protocol as the production calculation. Figure~\ref{fig:si-dopant-control} compares the production and alternative arrangements at 1000 K.
+
+\begin{table}[H]
+\centering
+\caption{Production and alternative dopant/proton arrangement control at 1000 K.}
+\label{tab:si-dopant-control}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllll}
+\toprule
+Arrangement & Construction & Min Y--Y & Min H--H & $D_\mathrm{H}$ at 1000 K \\
+\midrule
+Production & independent $4\times4\times4$ & 5.93 \AA{} & 2.11 \AA{} & $2.34\times10^{-5}\pm1.38\times10^{-6}$ cm$^2$ s$^{-1}$ \\
+Alternative & independent $4\times4\times4$ & 5.93 \AA{} & 2.47 \AA{} & $2.46\times10^{-5}\pm3.35\times10^{-6}$ cm$^2$ s$^{-1}$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.65\textwidth]{fig_R1-3_dopant_ordering_1000K_diffusion_control.png}
+  \caption{Production and alternative dopant/proton arrangement control at 1000 K.}
+  \label{fig:si-dopant-control}
+\end{figure}
+
+\section*{S8. Local Proton-Dynamics Descriptors}
+Local proton dynamics were analyzed using persistent O--H bond switching, proton-transfer coordinate distributions, and Y-associated versus non-associated proton fractions. These descriptors were compared with short AIMD reference trajectories at 1000 K. Figure~\ref{fig:si-local-proton} summarizes the comparison.
+
+\begin{table}[H]
+\centering
+\caption{Local proton-dynamics descriptor summary at 1000 K.}
+\label{tab:si-local-proton}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllll}
+\toprule
+Reference/model & O--H switch rate (H$^{-1}$ ps$^{-1}$) & Y-associated fraction & Mean O--H (\AA{}) & Transfer coordinate (\AA{}) \\
+\midrule
+AIMD & $0.289\pm0.053$ & $0.724\pm0.103$ & $1.016\pm0.006$ & $0.810\pm0.035$ \\
+NEP & $0.227\pm0.014$ & $0.636\pm0.023$ & $0.997\pm0.003$ & $0.980\pm0.011$ \\
+MACE & $0.232\pm0.002$ & $0.518\pm0.026$ & $1.003\pm{<}0.001$ & $0.941\pm0.003$ \\
+SevenNet & $0.240\pm0.008$ & $0.589\pm0.039$ & $0.998\pm0.002$ & $0.983\pm0.003$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig_R1-5_local_proton_dynamics_1000K.png}
+  \caption{Local proton-dynamics descriptors at 1000 K compared with AIMD.}
+  \label{fig:si-local-proton}
+\end{figure}
+
+\section*{S9. Arrhenius Parameter Uncertainty}
+Arrhenius parameter uncertainties were estimated by resampling the temperature-dependent diffusion coefficients and refitting the Arrhenius relation. The resulting confidence intervals are summarized in Table~\ref{tab:si-arrhenius-uncertainty}, and the corresponding uncertainty plot is shown in Figure~\ref{fig:si-arrhenius-uncertainty}.
+
+\begin{table}[H]
+\centering
+\caption{Uncertainty propagation for fitted Arrhenius parameters.}
+\label{tab:si-arrhenius-uncertainty}
+\begin{tabular}{lllll}
+\toprule
+Model & State & $E_a \pm$ SD (eV) & 95\% CI for $E_a$ (eV) & $D_0$ 95\% CI (cm$^2$ s$^{-1}$) \\
+\midrule
+NEP & FT & $0.428\pm0.027$ & 0.377--0.484 & $1.84\times10^{-3}$--$6.59\times10^{-3}$ \\
+MACE & FT & $0.416\pm0.034$ & 0.352--0.487 & $1.38\times10^{-3}$--$6.31\times10^{-3}$ \\
+SevenNet & FT & $0.408\pm0.043$ & 0.328--0.497 & $1.09\times10^{-3}$--$7.76\times10^{-3}$ \\
+NEP & PT & $0.321\pm0.026$ & 0.270--0.372 & $7.04\times10^{-4}$--$2.57\times10^{-3}$ \\
+MACE & PT & $0.352\pm0.017$ & 0.318--0.387 & $1.17\times10^{-3}$--$2.68\times10^{-3}$ \\
+SevenNet & PT & $0.348\pm0.030$ & 0.288--0.404 & $8.15\times10^{-4}$--$4.18\times10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\textwidth]{fig_R2-3_arrhenius_parameter_uncertainty.png}
+  \caption{Uncertainty propagation for activation energy and diffusion prefactor.}
+  \label{fig:si-arrhenius-uncertainty}
+\end{figure}
+
+
+
+\section*{S10. Fine-Tuning Settings}
+Table~\ref{tab:si-finetune-settings} summarizes the model-specific fine-tuning settings used in this work. The settings are reported to document the practical workflow used for each potential rather than to define an architecture-only comparison.
+
+\begin{table}[H]
+\centering
+\caption{Summary of fine-tuning settings for the three NNP workflows.}
+\label{tab:si-finetune-settings}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+Model & Initialization & Main loss terms/settings & Training protocol \\
+\midrule
+NEP & pre-trained NEP89 & energy, force, and virial; $\lambda_E=1$, $\lambda_F=5$, $\lambda_V=0.05$ & population 50, 60000 generations \\
+MACE & MACE-MPA-0 medium & energy and force; weights 1.0 and 1.0 & learning rate 0.001, batch size 64, up to 350 epochs \\
+SevenNet & SevenNet-Omni & energy, force, and stress; force weight 0.1, stress weight $10^{-6}$ & Adam optimizer, learning rate 0.005, batch size 8, 100 epochs \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\FloatBarrier
+
+\end{document}

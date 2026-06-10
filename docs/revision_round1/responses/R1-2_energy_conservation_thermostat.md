@@ -4,22 +4,30 @@
 
 > Energy conservation should be validated with a NVE simulation and it should be shown that the thermostat does not materially affect diffusion.
 
-## Response Draft
+## Response
 
-We thank the reviewer for pointing out this important validation step. We agree that the stability of the neural-network potentials under energy-conserving dynamics should be verified, and that the influence of the thermostat on the extracted diffusion coefficients should be assessed.
+We thank the reviewer for pointing out this important validation step. To test numerical stability and the possible influence of thermostatting, we performed additional paired NVT/NVE validation trajectories at 1000 K using the same \(4\times4\times4\) BZY cell and the same 0.5 fs time step as in the production simulations. These validation calculations were performed for all three production workflows: NEP/GPUMD, MACE/LAMMPS, and SevenNet/LAMMPS. For each workflow, three independent validation trajectories were generated, resulting in a total of nine paired NVT/NVE trajectories.
 
-In the revised work, we will add representative microcanonical-ensemble control simulations for the NEP production workflow, which is the primary transport workflow discussed in detail in the manuscript. The NVE controls will be initialized from equilibrated NVT configurations using the same \(4\times4\times4\) BZY production cell and the same 0.5 fs time step as the production simulations. We will monitor the total-energy drift and report it normalized by atom number and simulation time. We will also compare the proton mean-square displacement (MSD) from NVE and NVT validation trajectories at the same nominal temperature.
+The NVE trajectories were initialized from equilibrated NVT configurations and propagated for 1 ns. Across the nine paired validation trajectories, the mean NVE total-energy drift was \(0.0076 \pm 0.0012\) meV atom\(^{-1}\) ps\(^{-1}\), and the NVE total-energy range was \(8.2 \pm 1.3\) meV atom\(^{-1}\). These values indicate stable energy-conserving dynamics over the validation timescale.
 
-The purpose of this control is not to replace the NVT production protocol, but to confirm that the representative production setup gives stable dynamics without thermostatting and that the thermostat does not materially change the short-time proton mobility on the validation timescale. The NVE energy-drift results and the NVT/NVE comparison of MSD behavior will be summarized in the Supporting Information.
+We also compared proton mean-square displacement (MSD) curves from paired NVT and NVE trajectories using the same 100 ps MSD correlation setting as in the production diffusion analysis. The fitted proton MSD slopes were \(1.59 \pm 0.22\) \(\AA^2\) ps\(^{-1}\) for NVT and \(1.82 \pm 0.24\) \(\AA^2\) ps\(^{-1}\) for NVE, corresponding to an average NVE/NVT slope difference of \(16 \pm 23\)% across the paired runs. The ensemble spread is comparable to the trajectory-to-trajectory uncertainty, indicating that the thermostat does not qualitatively change the proton mobility on this validation timescale.
 
-## Proposed Supporting Information Table
+We have added the NVE total-energy drift and NVT/NVE MSD comparison to the Supporting Information and added a short discussion in the revised manuscript. We emphasize that these validation trajectories are used as numerical controls; the production diffusion coefficients and Arrhenius analysis remain based on the production NVT protocol.
 
-| Model | Temperature | Ensemble | Length | Energy drift | MSD comparison |
-| --- | --- | --- | --- | --- | --- |
-| NEP replica 1 | 1000 K | NVE | 50 ps | to be filled | to be filled |
-| NEP replica 2 | 1000 K | NVE | 50 ps | to be filled | to be filled |
-| NEP replica 3 | 1000 K | NVE | 50 ps | to be filled | to be filled |
+## SI Figure/Table Materials
 
-## Calculation Needed
+- Energy-drift figure: `docs/revision_round1/figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_drift.png`
+- NVT/NVE MSD comparison: `docs/revision_round1/figures/R1-2/fig_R1-2_three_model_1ns_nvt_nve_msd.png`
+- Per-trajectory summary table: `docs/revision_round1/tables/R1-2_nve_1ns_grouped_validation_summary.csv`
+- Ensemble summary table: `docs/revision_round1/tables/R1-2_nve_1ns_grouped_validation_ensemble_summary.csv`
 
-This response requires new control data. The current execution plan is three independent NEP representative NVE validation trajectories at 1000 K, each paired with a 50 ps NVT control from the same equilibrated configuration. The output should report total-energy drift and compare NVE/NVT proton MSD behavior over the same validation window.
+## Numerical Summary
+
+| Quantity | Mean | Standard deviation | Number of paired trajectories |
+| --- | ---: | ---: | ---: |
+| NVE energy drift | 0.0076 meV atom\(^{-1}\) ps\(^{-1}\) | 0.0012 meV atom\(^{-1}\) ps\(^{-1}\) | 9 |
+| NVE energy range | 8.2 meV atom\(^{-1}\) | 1.3 meV atom\(^{-1}\) | 9 |
+| NVT MSD slope | 1.59 \(\AA^2\) ps\(^{-1}\) | 0.22 \(\AA^2\) ps\(^{-1}\) | 9 |
+| NVE MSD slope | 1.82 \(\AA^2\) ps\(^{-1}\) | 0.24 \(\AA^2\) ps\(^{-1}\) | 9 |
+| NVE minus NVT slope change | 16% | 23% | 9 |
+
