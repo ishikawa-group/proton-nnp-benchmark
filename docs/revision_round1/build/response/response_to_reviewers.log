@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2026.1.5)  10 JUN 2026 16:14
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2026.1.5)  10 JUN 2026 16:27
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -648,7 +648,7 @@ File: ../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_drift.png Graphic
 file (type png)
 <use ../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_drift.png>
 Package pdftex.def Info: ../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy
-_drift.png  used on input line 296.
+_drift.png  used on input line 297.
 (pdftex.def)             Requested size: 388.99168pt x 283.74881pt.
 <../../figures/R1-2/fig_R1-2_three_model_1ns_nvt_nve_msd.png, id=28, 506.3718pt
  x 159.2349pt>
@@ -656,7 +656,7 @@ File: ../../figures/R1-2/fig_R1-2_three_model_1ns_nvt_nve_msd.png Graphic file
 (type png)
 <use ../../figures/R1-2/fig_R1-2_three_model_1ns_nvt_nve_msd.png>
 Package pdftex.def Info: ../../figures/R1-2/fig_R1-2_three_model_1ns_nvt_nve_ms
-d.png  used on input line 302.
+d.png  used on input line 303.
 (pdftex.def)             Requested size: 458.79013pt x 144.27223pt.
 
 
@@ -710,7 +710,7 @@ File: ../../figures/R2-3/fig_R2-3_arrhenius_parameter_uncertainty.png Graphic f
 ile (type png)
 <use ../../figures/R2-3/fig_R2-3_arrhenius_parameter_uncertainty.png>
 Package pdftex.def Info: ../../figures/R2-3/fig_R2-3_arrhenius_parameter_uncert
-ainty.png  used on input line 1145.
+ainty.png  used on input line 1149.
 (pdftex.def)             Requested size: 428.87273pt x 216.78271pt.
 
 
@@ -743,11 +743,11 @@ L3 programming layer <2025-01-18>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 14083 strings out of 473190
- 221637 string characters out of 5715801
+ 14081 strings out of 473190
+ 221615 string characters out of 5715801
  672254 words of memory out of 5000000
  36902 multiletter control sequences out of 15000+600000
- 595860 words of font info for 129 fonts, out of 8000000 for 9000
+ 595777 words of font info for 128 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  83i,11n,93p,1018b,548s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2025/texmf-dist/fonts/type1/public/lm/lmbx10.pfb></usr/lo
@@ -757,7 +757,7 @@ mf-dist/fonts/type1/public/lm/lmmi7.pfb></usr/local/texlive/2025/texmf-dist/fon
 ts/type1/public/lm/lmr10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/pu
 blic/lm/lmr7.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/lm/lmsy
 10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/lm/lmsy7.pfb>
-Output written on response_to_reviewers.pdf (27 pages, 1384264 bytes).
+Output written on response_to_reviewers.pdf (27 pages, 1384601 bytes).
 PDF statistics:
  409 PDF objects out of 1000 (max. 8388607)
  348 compressed objects within 4 object streams

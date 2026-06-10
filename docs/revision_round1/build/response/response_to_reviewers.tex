@@ -212,13 +212,14 @@ Information, we have made the following changes:
 \textbf{Revised text added or modified:}
 
 \noindent\textcolor{red}{``MD simulations were conducted at temperatures of 700, 850, 1000, and 1150 K using a common time step of 0.5 fs. All production runs used 2,000,000 steps, corresponding to 1 ns.''}
-(revised manuscript, p.~6, lines 75--76)
+(revised manuscript, p.~6, Methods, Long-Time MD Benchmark Conditions)
 
 \noindent\textcolor{red}{``The fitting procedure for the diffusion constant was performed on the processed mean-squared displacement (MSD) analysis series used consistently across all model workflows. The 1 ns production trajectories were analyzed using a maximum MSD lag-time window of 100 ps at the common 0.5 fs integration step, providing multiple time origins for each diffusion estimate.''}
-(revised manuscript, p.~7, lines 81--88)
+(revised manuscript, p.~7, Methods, Diffusion Extraction and Statistical
+Controls)
 
 \noindent\textcolor{red}{``Representative production throughputs were 0.025 ns/day for AIMD, 37.1 ns/day for NEP/GPUMD, 1.37 ns/day for MACE/LAMMPS, and 3.51 ns/day for SevenNet/LAMMPS.''}
-(Supporting Information, Table S1, p.~S-6, lines 71--88)
+(Supporting Information, Table S1, p.~S-6)
 
 \newpage
 
@@ -322,8 +323,7 @@ Information, we have made the following changes:
 \textbf{Revised text added or modified:}
 
 \noindent\textcolor{red}{``NVE validation trajectories were performed to evaluate total-energy conservation, and paired NVT/NVE trajectories were analyzed to assess whether thermostatting materially alters the short-time proton MSD behavior within trajectory-to-trajectory uncertainty on the validation time scale.''}
-(Supporting Information, Section S6, p.~S-6--S-7, lines 90--105; Figures
-S5 and S6)
+(Supporting Information, Section S6, p.~S-6--S-7; Figures S5 and S6)
 
 \newpage
 
@@ -448,8 +448,8 @@ Information, we have made the following changes:
 \textbf{Revised text added or modified:}
 
 \noindent\textcolor{red}{``The production NNP-MD cell was generated as an independent $4\times4\times4$ BZY cell containing 64 B sites, of which 8 Zr sites were replaced by Y, together with 8 protonic defects; it was not constructed by direct replication of a smaller doped/protonated AIMD cell.''}
-(revised manuscript, p.~4, lines 46--48; Supporting Information, Table
-S2 and Figure S7)
+(revised manuscript, p.~4, Methods, Computational Model of BZY;
+Supporting Information, Table S2 and Figure S7)
 
 \newpage
 
@@ -532,11 +532,11 @@ Information, we have made the following changes:
 \textbf{Revised text added or modified:}
 
 \noindent\textcolor{red}{``NEP was fine-tuned using the GPUMD/NEP workflow with pre-trained NEP89 initialization, MACE was fine-tuned through the official MACE training interface from the MACE-MPA-0 medium foundation model, and SevenNet was fine-tuned via the SevenNet training interface from SevenNet-Omni.''}
-(revised manuscript, p.~6, lines 71--73; Supporting Information, Table
-S5, p.~S-10, lines 191--205)
+(revised manuscript, p.~6, Methods, Fine-Tuning Procedure; Supporting
+Information, Table S5, p.~S-10)
 
 \noindent\textcolor{red}{``The current benchmark specifically targets one compound, Y-doped BaZrO$_3$, and should not be seen as a general ranking for all ionic materials.''}
-(revised manuscript, p.~19, line 182)
+(revised manuscript, p.~19, Results and Discussion)
 
 \newpage
 
@@ -672,7 +672,7 @@ Information, we have made the following changes:
 
 \noindent\textcolor{red}{``Local proton dynamics were analyzed using persistent O-H bond switching, proton-transfer coordinate distributions, and Y-associated versus non-associated proton fractions. These descriptors were compared with short AIMD reference trajectories at 1000 K.''}
 (Supporting Information, Section S8, Table S3 and Figure S8,
-p.~S-8--S-9, lines 133--157)
+p.~S-8--S-9)
 
 \newpage
 
@@ -786,10 +786,11 @@ Information, we have made the following changes:
 \textbf{Revised text added or modified:}
 
 \noindent\textcolor{red}{``The comparison focuses on bulk-like activation trends, so factors such as grain boundaries, dopant ordering, and hydration-state variability are outside the scope of this work.''}
-(revised manuscript, p.~19, line 182)
+(revised manuscript, p.~19, Results and Discussion)
 
 \noindent\textcolor{red}{``The comparison with experiment is used as an external transport-level reference rather than as a direct decomposition of NNP error from DFT, finite-size, nuclear-quantum, or experimental-composition effects.''}
-(revised manuscript, p.~18, line 172)
+(revised manuscript, p.~18, Results and Discussion,
+Temperature-Dependent Diffusion and Arrhenius Analysis)
 
 \newpage
 
@@ -868,7 +869,7 @@ Information, we have made the following changes:
 \textbf{Revised text added or modified:}
 
 \noindent\textcolor{red}{``The model ordering depends on the benchmark layer considered. MACE gives the lowest static RMSE on the held-out static evaluation set, whereas the transport-level Arrhenius parameters from the three workflows are similar within propagated uncertainty and do not follow the static-RMSE ordering. Under the present fixed-cell protocol, the NEP/GPUMD activation-energy estimate lies closest to the available experimental reference, but this should be interpreted as a workflow-level observation rather than a universal architecture ranking.''}
-(revised manuscript, p.~19, lines 187--188)
+(revised manuscript, p.~19, Conclusions)
 
 \newpage
 
@@ -977,7 +978,8 @@ Information, we have made the following changes:
 \textbf{Revised text added or modified:}
 
 \noindent\textcolor{red}{``The final labeled set contains 500 configurations and was used as the common source pool for all NNP fine-tuning tasks. Held-out data were used for model selection and evaluation according to the conventions of each training workflow.''}
-(revised manuscript, p.~5, lines 61--69)
+(revised manuscript, p.~5, Methods, DFT Dataset Construction and
+Labeling)
 
 \newpage
 
@@ -1045,10 +1047,12 @@ Information, we have made the following changes:
 \textbf{Revised text added or modified:}
 
 \noindent\textcolor{red}{``These results establish the static benchmark for the workflow-level comparison; the three models do not perform identically, but all provide a workable local description of the DFT reference surface.''}
-(revised manuscript, p.~9, lines 110--112)
+(revised manuscript, p.~9, Results and Discussion, Static Prediction
+Accuracy)
 
 \noindent\textcolor{red}{``The implications of this static ranking for transport are evaluated in the following sections.''}
-(revised manuscript, p.~9, line 112)
+(revised manuscript, p.~9, Results and Discussion, Static Prediction
+Accuracy)
 
 \newpage
 
@@ -1170,8 +1174,7 @@ Information, we have made the following changes:
 \textbf{Revised text added or modified:}
 
 \noindent\textcolor{red}{``Arrhenius parameter uncertainties were estimated by resampling the temperature-dependent diffusion coefficients and refitting the Arrhenius relation.''}
-(Supporting Information, Table S4 and Figure S9, p.~S-9--S-10, lines
-161--185)
+(Supporting Information, Table S4 and Figure S9, p.~S-9--S-10)
 
 \newpage
 
@@ -1232,7 +1235,7 @@ Information, we have made the following changes:
 \textbf{Revised text added or modified:}
 
 \noindent\textcolor{red}{``These three models were selected because they represent distinct practical routes for transport simulation: NEP/GPUMD, MACE/LAMMPS, and SevenNet/LAMMPS.''}
-(revised manuscript, p.~2, line 39)
+(revised manuscript, p.~2, Introduction)
 
 \newpage
 
@@ -1314,7 +1317,7 @@ Information, we have made the following changes:
 \textbf{Revised text added or modified:}
 
 \noindent\textcolor{red}{``Table S5. Summary of fine-tuning settings for the three NNP workflows.''}
-(Supporting Information, Table S5, p.~S-10, lines 191--205)
+(Supporting Information, Table S5, p.~S-10)
 
 \newpage
 
@@ -1383,7 +1386,8 @@ Information, we have made the following changes:
 \textbf{Revised text added or modified:}
 
 \noindent\textcolor{red}{``Structural relaxations, AIMD sampling, and production NNP-MD simulations were performed under a fixed-cell protocol to keep the comparison internally consistent across model workflows.''}
-(revised manuscript, p.~5, line 59)
+(revised manuscript, p.~5, Methods, DFT Dataset Construction and
+Labeling)
 
 \newpage
 
@@ -1431,7 +1435,8 @@ Information, we have made the following changes:
 \textbf{Revised text added or modified:}
 
 \noindent\textcolor{red}{``AIMD sampling was then carried out under fixed-cell NVT conditions from these initial structures at 500--1200 K in 100 K increments using a time step of 0.5 fs, a production length of 10 ps per task, and $\Gamma$-point sampling.''}
-(revised manuscript, p.~5, line 59)
+(revised manuscript, p.~5, Methods, DFT Dataset Construction and
+Labeling)
 
 \newpage
 
@@ -1490,7 +1495,8 @@ Information, we have made the following changes:
 \textbf{Revised text added or modified:}
 
 \noindent\textcolor{red}{``The selected configurations were subsequently re-labeled by DFT single-point calculations without ionic motion.''}
-(revised manuscript, p.~5, line 59)
+(revised manuscript, p.~5, Methods, DFT Dataset Construction and
+Labeling)
 
 \newpage
 
@@ -1552,8 +1558,8 @@ Information, we have made the following changes:
 \textbf{Revised text added or modified:}
 
 \noindent\textcolor{red}{``The final labeled set contains 500 configurations and was used as the common source pool for all NNP fine-tuning tasks. Held-out data were used for model selection and evaluation according to the conventions of each training workflow.''}
-(revised manuscript, p.~5, line 69; Supporting Information, Table S5,
-p.~S-10)
+(revised manuscript, p.~5, Methods, DFT Dataset Construction and
+Labeling; Supporting Information, Table S5, p.~S-10)
 
 \newpage
 
@@ -1615,7 +1621,7 @@ Information, we have made the following changes:
 \textbf{Revised text added or modified:}
 
 \noindent\textcolor{red}{``The O--H and Y--H RDFs are treated as qualitative local-structure diagnostics; small differences in weak secondary-shell features are not used for model ranking because the AIMD references are short and remain subject to finite-trajectory noise.''}
-(revised manuscript, p.~10, lines 121--124)
+(revised manuscript, p.~10, Results and Discussion, Structural Analysis)
 
 \newpage
 
@@ -1727,7 +1733,7 @@ Information, we have made the following changes:
 \textbf{Revised text added or modified:}
 
 \noindent\textcolor{red}{``These configurations were generated by varying local Y/H placements with simple geometric constraints to avoid unphysical initial contacts; they are used to seed AIMD sampling rather than to exhaustively represent experimental dopant disorder.''}
-(revised manuscript, p.~4, line 47)
+(revised manuscript, p.~4, Methods, Computational Model of BZY)
 
 \newpage
 
@@ -1806,8 +1812,8 @@ Information, we have made the following changes:
 \textbf{Revised text added or modified:}
 
 \noindent\textcolor{red}{``NEP included a virial term, MACE used energy and force terms in the production fine-tuning workflow, and SevenNet included an additional stress term with a small weight; detailed settings are summarized in the Supporting Information.''}
-(revised manuscript, p.~6, line 72; Supporting Information, Table S5,
-p.~S-10, lines 191--205)
+(revised manuscript, p.~6, Methods, Fine-Tuning Procedure; Supporting
+Information, Table S5, p.~S-10)
 
 \newpage
 
@@ -1837,7 +1843,8 @@ Information, we have made the following changes:
 
 \textbf{Revised text added or modified:}
 
-\noindent\textcolor{red}{``RDFs''} (revised manuscript, p.~10, line 122)
+\noindent\textcolor{red}{``RDFs''} (revised manuscript, p.~10, Results
+and Discussion, Structural Analysis)
 
 \newpage
 
@@ -1896,7 +1903,7 @@ Information, we have made the following changes:
 \textbf{Revised text added or modified:}
 
 \noindent\textcolor{red}{``NEP/GPUMD, MACE/LAMMPS, and SevenNet/LAMMPS''}
-(revised manuscript, p.~2, line 39)
+(revised manuscript, p.~2, Introduction)
 
 \newpage
 
