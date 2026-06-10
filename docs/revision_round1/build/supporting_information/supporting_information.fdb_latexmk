@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1780988984.96614 "supporting_information.tex" "supporting_information.pdf" "supporting_information" 1780988990.09194 0
+["pdflatex"] 1781075334.28145 "supporting_information.tex" "supporting_information.pdf" "supporting_information" 1781075339.24974 0
   "/usr/local/texlive/2025/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2025/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1246382020 1004 54797486969f23fa377b128694d548df ""
   "/usr/local/texlive/2025/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex8.tfm" 1246382020 988 bdf658c3bfc2d96d3c8b02cfc1c94c20 ""
@@ -54,7 +54,7 @@
   "/usr/local/texlive/2025/texmf-dist/tex/generic/xkeyval/keyval.tex" 1655411236 2725 1a42bd9e7e57e25fc7763c445f4b785b ""
   "/usr/local/texlive/2025/texmf-dist/tex/generic/xkeyval/xkeyval.tex" 1655411236 19231 27205ee17aaa2902aea3e0c07a3cfc65 ""
   "/usr/local/texlive/2025/texmf-dist/tex/generic/xkeyval/xkvutils.tex" 1655411236 7677 9cb1a74d945bc9331f2181c0a59ff34a ""
-  "/usr/local/texlive/2025/texmf-dist/tex/latex/achemso/achemso-jctcce.cfg" 1738271388 2185 a50694d18ee5e4287e8f3c6aaff6a8f0 ""
+  "/usr/local/texlive/2025/texmf-dist/tex/latex/achemso/achemso-acsodf.cfg" 1738271388 2133 9ca41d94b4caa615ae5a979c53c59df2 ""
   "/usr/local/texlive/2025/texmf-dist/tex/latex/achemso/achemso.cls" 1738271388 38618 0d7efbdd5f78e60334fdc10d810e7c7e ""
   "/usr/local/texlive/2025/texmf-dist/tex/latex/achemso/natmove.sty" 1664395601 4397 1e7d8fe011adb3dca3c4a3da914fa04b ""
   "/usr/local/texlive/2025/texmf-dist/tex/latex/amsfonts/amsfonts.sty" 1359763108 5949 3f3fd50a8cc94c3d4cbf4fc66cd3df1c ""
@@ -136,9 +136,9 @@
   "figures/fig_R1-3_dopant_ordering_1000K_diffusion_control.png" 1780985963.07567 88696 6f549a42a15d40f3de71a41ab03fe81f ""
   "figures/fig_R1-5_local_proton_dynamics_1000K.png" 1780985963.07895 549295 0e7a2decf57c9a93c2c816b96c0a5b5e ""
   "figures/fig_R2-3_arrhenius_parameter_uncertainty.png" 1780985963.08191 216721 55127ebbb5fba3860a692631a57b97c2 ""
-  "supporting_information.aux" 1780988989.97889 7572 d819539f44e94fc204282da757164885 "pdflatex"
-  "supporting_information.out" 1780988989.98086 2455 84d3341decf36af10add161bf05bbcd7 "pdflatex"
-  "supporting_information.tex" 1780988920.38059 10803 0be10be8909fee7bae9f5848f26d1453 ""
+  "supporting_information.aux" 1781075339.17278 7466 ff584e1aa83b1143e48c2e6032eefe3d "pdflatex"
+  "supporting_information.out" 1781075339.17369 2505 8cf4c9abe13577d3471d087bd9e42308 "pdflatex"
+  "supporting_information.tex" 1781075322.06523 10919 edc7bc85846597a66a21087c1a290eda ""
   (generated)
   "acs-supporting_information.bib"
   "supporting_information.aux"

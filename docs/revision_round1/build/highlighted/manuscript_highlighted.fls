@@ -47,9 +47,9 @@ INPUT /usr/local/texlive/2025/texmf-dist/tex/latex/setspace/setspace.sty
 INPUT /usr/local/texlive/2025/texmf-dist/tex/latex/setspace/setspace.sty
 INPUT /usr/local/texlive/2025/texmf-dist/tex/latex/url/url.sty
 INPUT /usr/local/texlive/2025/texmf-dist/tex/latex/url/url.sty
-INPUT /usr/local/texlive/2025/texmf-dist/tex/latex/achemso/achemso-jctcce.cfg
-INPUT /usr/local/texlive/2025/texmf-dist/tex/latex/achemso/achemso-jctcce.cfg
-INPUT /usr/local/texlive/2025/texmf-dist/tex/latex/achemso/achemso-jctcce.cfg
+INPUT /usr/local/texlive/2025/texmf-dist/tex/latex/achemso/achemso-acsodf.cfg
+INPUT /usr/local/texlive/2025/texmf-dist/tex/latex/achemso/achemso-acsodf.cfg
+INPUT /usr/local/texlive/2025/texmf-dist/tex/latex/achemso/achemso-acsodf.cfg
 INPUT /usr/local/texlive/2025/texmf-dist/tex/latex/natbib/natbib.sty
 INPUT /usr/local/texlive/2025/texmf-dist/tex/latex/natbib/natbib.sty
 INPUT /usr/local/texlive/2025/texmf-dist/tex/latex/achemso/natmove.sty

@@ -118,12 +118,9 @@ Qi,~J.; Ko,~T.~W.; Wood,~B.~C.; Pham,~T.~A.; Ong,~S.~P. Robust Training of
   Xu, Liang, Ying, Xu, Zhao, Shi, Wang, Lyu, Zeng, Liang, Dong, Sun, Chen,
   Zhang, Guo, Qian, Sun, Erhart, {Ala-Nissila}, Su, and
   Fan]{songGeneralpurposeMachinelearnedPotential2024a}
-Song,~K.; Zhao,~R.; Liu,~J.; Wang,~Y.; Lindgren,~E.; Wang,~Y.; Chen,~S.;
-  Xu,~K.; Liang,~T.; Ying,~P.; Xu,~N.; Zhao,~Z.; Shi,~J.; Wang,~J.; Lyu,~S.;
-  Zeng,~Z.; Liang,~S.; Dong,~H.; Sun,~L.; Chen,~Y.; Zhang,~Z.; Guo,~W.;
-  Qian,~P.; Sun,~J.; Erhart,~P.; {Ala-Nissila},~T.; Su,~Y.; Fan,~Z.
-  General-Purpose Machine-Learned Potential for 16 Elemental Metals and Their
-  Alloys. \emph{Nature Communications} \textbf{2024}, \emph{15}, 10208\relax
+Song,~K. \latin{et~al.}  General-Purpose Machine-Learned Potential for 16
+  Elemental Metals and Their Alloys. \emph{Nature Communications}
+  \textbf{2024}, \emph{15}, 10208\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
@@ -131,11 +128,8 @@ Song,~K.; Zhao,~R.; Liu,~J.; Wang,~Y.; Lindgren,~E.; Wang,~Y.; Chen,~S.;
 \bibitem[Liang \latin{et~al.}(2025)Liang, Xu, Lindgren, Chen, Zhao, Liu,
   Berger, Tang, Zhang, Wang, Song, Ying, Xu, Dong, Chen, Erhart, Fan,
   {Ala-Nissila}, and Xu]{liangNEP89UniversalNeuroevolution2025}
-Liang,~T.; Xu,~K.; Lindgren,~E.; Chen,~Z.; Zhao,~R.; Liu,~J.; Berger,~E.;
-  Tang,~B.; Zhang,~B.; Wang,~Y.; Song,~K.; Ying,~P.; Xu,~N.; Dong,~H.;
-  Chen,~S.; Erhart,~P.; Fan,~Z.; {Ala-Nissila},~T.; Xu,~J. {{NEP89}}:
-  {{Universal}} Neuroevolution Potential for Inorganic and Organic Materials
-  across 89 Elements. 2025\relax
+Liang,~T. \latin{et~al.}  {{NEP89}}: {{Universal}} Neuroevolution Potential for
+  Inorganic and Organic Materials across 89 Elements. 2025\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
@@ -183,12 +177,10 @@ Park,~Y.; Kim,~J.; Hwang,~S.; Han,~S. Scalable {{Parallel Algorithm}} for
 \bibitem[Fan \latin{et~al.}(2022)Fan, Wang, Ying, Song, Wang, Wang, Zeng, Xu,
   Lindgren, Rahm, Gabourie, Liu, Dong, Wu, Chen, Zhong, Sun, Erhart, Su, and
   {Ala-Nissila}]{fanGPUMDPackageConstructing2022}
-Fan,~Z.; Wang,~Y.; Ying,~P.; Song,~K.; Wang,~J.; Wang,~Y.; Zeng,~Z.; Xu,~K.;
-  Lindgren,~E.; Rahm,~J.~M.; Gabourie,~A.~J.; Liu,~J.; Dong,~H.; Wu,~J.;
-  Chen,~Y.; Zhong,~Z.; Sun,~J.; Erhart,~P.; Su,~Y.; {Ala-Nissila},~T.
-  {{GPUMD}}: {{A}} Package for Constructing Accurate Machine-Learned Potentials
-  and Performing Highly Efficient Atomistic Simulations. \emph{The Journal of
-  Chemical Physics} \textbf{2022}, \emph{157}, 114801\relax
+Fan,~Z. \latin{et~al.}  {{GPUMD}}: {{A}} Package for Constructing Accurate
+  Machine-Learned Potentials and Performing Highly Efficient Atomistic
+  Simulations. \emph{The Journal of Chemical Physics} \textbf{2022},
+  \emph{157}, 114801\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
@@ -199,17 +191,10 @@ Fan,~Z.; Wang,~Y.; Ying,~P.; Song,~K.; Wang,~J.; Wang,~Y.; Zeng,~Z.; Xu,~K.;
   Wu, Jiang, Berger, Li, Chen, Gabourie, Dong, Xiong, Wei, Chen, Xu, Ding, Sun,
   Ala-Nissila, Harju, Zheng, Guan, Erhart, Sun, Ouyang, Su, and
   Fan]{xuGPUMD40Highperformance2025}
-Xu,~K.; Bu,~H.; Pan,~S.; Lindgren,~E.; Wu,~Y.; Wang,~Y.; Liu,~J.; Song,~K.;
-  Xu,~B.; Li,~Y.; Hainer,~T.; Svensson,~L.; Wiktor,~J.; Zhao,~R.; Huang,~H.;
-  Qian,~C.; Zhang,~S.; Zeng,~Z.; Zhang,~B.; Tang,~B.; Xiao,~Y.; Yan,~Z.;
-  Shi,~J.; Liang,~Z.; Wang,~J.; Liang,~T.; Cao,~S.; Wang,~Y.; Ying,~P.; Xu,~N.;
-  Chen,~C.; Zhang,~Y.; Chen,~Z.; Wu,~X.; Jiang,~W.; Berger,~E.; Li,~Y.;
-  Chen,~S.; Gabourie,~A.~J.; Dong,~H.; Xiong,~S.; Wei,~N.; Chen,~Y.; Xu,~J.;
-  Ding,~F.; Sun,~Z.; Ala-Nissila,~T.; Harju,~A.; Zheng,~J.; Guan,~P.;
-  Erhart,~P.; Sun,~J.; Ouyang,~W.; Su,~Y.; Fan,~Z. {{GPUMD}} 4.0: {{A}}
-  High-performance Molecular Dynamics Package for Versatile Materials
-  Simulations with Machine-learned Potentials. \emph{Materials Genome
-  Engineering Advances} \textbf{2025}, \emph{3}, e70028\relax
+Xu,~K. \latin{et~al.}  {{GPUMD}} 4.0: {{A}} High-performance Molecular Dynamics
+  Package for Versatile Materials Simulations with Machine-learned Potentials.
+  \emph{Materials Genome Engineering Advances} \textbf{2025}, \emph{3},
+  e70028\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
@@ -219,14 +204,9 @@ Xu,~K.; Bu,~H.; Pan,~S.; Lindgren,~E.; Wu,~Y.; Wang,~Y.; Liu,~J.; Song,~K.;
   Fu, Godwin, Honavar, Isayev, Johansson, Kozinsky, Martiniani, Ong, Poltavsky,
   Schmidt, Takamoto, Thompson, Westermayr, and
   Wood]{jacobsPracticalGuideMachine2025a}
-Jacobs,~R.; Morgan,~D.; Attarian,~S.; Meng,~J.; Shen,~C.; Wu,~Z.; Xie,~C.~Y.;
-  Yang,~J.~H.; Artrith,~N.; Blaiszik,~B.; Ceder,~G.; Choudhary,~K.; Csanyi,~G.;
-  Cubuk,~E.~D.; Deng,~B.; Drautz,~R.; Fu,~X.; Godwin,~J.; Honavar,~V.;
-  Isayev,~O.; Johansson,~A.; Kozinsky,~B.; Martiniani,~S.; Ong,~S.~P.;
-  Poltavsky,~I.; Schmidt,~K.; Takamoto,~S.; Thompson,~A.~P.; Westermayr,~J.;
-  Wood,~B.~M. A Practical Guide to Machine Learning Interatomic Potentials --
-  {{Status}} and Future. \emph{Current Opinion in Solid State and Materials
-  Science} \textbf{2025}, \emph{35}, 101214\relax
+Jacobs,~R. \latin{et~al.}  A Practical Guide to Machine Learning Interatomic
+  Potentials -- {{Status}} and Future. \emph{Current Opinion in Solid State and
+  Materials Science} \textbf{2025}, \emph{35}, 101214\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax

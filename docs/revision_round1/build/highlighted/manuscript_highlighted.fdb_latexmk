@@ -1,14 +1,14 @@
 # Fdb version 4
-["bibtex manuscript_highlighted"] 1781072366.11637 "manuscript_highlighted.aux" "manuscript_highlighted.bbl" "manuscript_highlighted" 1781072372.97491 0
-  "./acs-manuscript_highlighted.bib" 1781072372.59716 305 37ed46a5b6a5a18cb66b7b48b4072122 ""
+["bibtex manuscript_highlighted"] 1781075255.83656 "manuscript_highlighted.aux" "manuscript_highlighted.bbl" "manuscript_highlighted" 1781075262.55561 0
+  "./acs-manuscript_highlighted.bib" 1781075262.16843 306 2ec6e2c563f7f14bcefed0d36c308168 ""
   "./references.bib" 1780464682.73551 110481 0c286cc28695c3c490733ef135c7ce5c ""
   "/usr/local/texlive/2025/texmf-dist/bibtex/bst/achemso/achemso.bst" 1738271388 30297 9d03984808ea2868ccba06e93339b5fe ""
-  "manuscript_highlighted.aux" 1781072372.60098 17988 9215dd3f18ea12d9fa6b83b8ed7755df "pdflatex"
+  "manuscript_highlighted.aux" 1781075262.17273 17990 6f195adbfded087c11265ab160c9a948 "pdflatex"
   (generated)
   "manuscript_highlighted.bbl"
   "manuscript_highlighted.blg"
   (rewritten before read)
-["pdflatex"] 1781072366.3307 "manuscript_highlighted.tex" "manuscript_highlighted.pdf" "manuscript_highlighted" 1781072372.97513 0
+["pdflatex"] 1781075255.95933 "manuscript_highlighted.tex" "manuscript_highlighted.pdf" "manuscript_highlighted" 1781075262.55584 0
   "/usr/local/texlive/2025/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2025/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1246382020 1004 54797486969f23fa377b128694d548df ""
   "/usr/local/texlive/2025/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex8.tfm" 1246382020 988 bdf658c3bfc2d96d3c8b02cfc1c94c20 ""
@@ -72,7 +72,7 @@
   "/usr/local/texlive/2025/texmf-dist/tex/generic/xkeyval/keyval.tex" 1655411236 2725 1a42bd9e7e57e25fc7763c445f4b785b ""
   "/usr/local/texlive/2025/texmf-dist/tex/generic/xkeyval/xkeyval.tex" 1655411236 19231 27205ee17aaa2902aea3e0c07a3cfc65 ""
   "/usr/local/texlive/2025/texmf-dist/tex/generic/xkeyval/xkvutils.tex" 1655411236 7677 9cb1a74d945bc9331f2181c0a59ff34a ""
-  "/usr/local/texlive/2025/texmf-dist/tex/latex/achemso/achemso-jctcce.cfg" 1738271388 2185 a50694d18ee5e4287e8f3c6aaff6a8f0 ""
+  "/usr/local/texlive/2025/texmf-dist/tex/latex/achemso/achemso-acsodf.cfg" 1738271388 2133 9ca41d94b4caa615ae5a979c53c59df2 ""
   "/usr/local/texlive/2025/texmf-dist/tex/latex/achemso/achemso.cls" 1738271388 38618 0d7efbdd5f78e60334fdc10d810e7c7e ""
   "/usr/local/texlive/2025/texmf-dist/tex/latex/achemso/natmove.sty" 1664395601 4397 1e7d8fe011adb3dca3c4a3da914fa04b ""
   "/usr/local/texlive/2025/texmf-dist/tex/latex/amsfonts/amsfonts.sty" 1359763108 5949 3f3fd50a8cc94c3d4cbf4fc66cd3df1c ""
@@ -155,10 +155,10 @@
   "figures/fig5_alpha-regime-validation.png" 1775545665 432438 1b63df3c024d70b0a6ef8aacae31c3c0 ""
   "figures/fig6_diffusion-coefficient-barplot.png" 1775912366 157899 a276ab580b8f26fea4621103874f3fed ""
   "figures/fig7_arrhenius-ea-d0-comparison.png" 1775544074 783804 be5adf35321afcc96fff1e61dd910bec ""
-  "manuscript_highlighted.aux" 1781072372.60098 17988 9215dd3f18ea12d9fa6b83b8ed7755df "pdflatex"
-  "manuscript_highlighted.bbl" 1781072366.32753 22786 1d9b6a9a7f7cad43260dea89199e9040 "bibtex manuscript_highlighted"
-  "manuscript_highlighted.out" 1781072372.60234 3155 320307a1d65ad5ec631e1e493ebdc87f "pdflatex"
-  "manuscript_highlighted.tex" 1781072242.90491 32621 4284d3405dbb03b7342398ca815225f4 ""
+  "manuscript_highlighted.aux" 1781075262.17273 17990 6f195adbfded087c11265ab160c9a948 "pdflatex"
+  "manuscript_highlighted.bbl" 1781075255.95552 21228 3c4b26a31d8f8abe82d15455b7ccdc9d "bibtex manuscript_highlighted"
+  "manuscript_highlighted.out" 1781075262.17411 3155 320307a1d65ad5ec631e1e493ebdc87f "pdflatex"
+  "manuscript_highlighted.tex" 1781075145.21716 33238 5d6693b57e3801cfd64073c93011b410 ""
   (generated)
   "acs-manuscript_highlighted.bib"
   "manuscript_highlighted.aux"

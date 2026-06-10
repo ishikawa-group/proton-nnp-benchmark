@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2026.1.5)  9 JUN 2026 16:09
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2026.1.5)  10 JUN 2026 16:08
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -139,9 +139,8 @@ Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
 \acs@tocentry@height=\skip57
 \acs@tocentry@width=\skip58
 
-(/usr/local/texlive/2025/texmf-dist/tex/latex/achemso/achemso-jctcce.cfg
-File: achemso-jctcce.cfg 2025-01-29 v3.13h achemso configuration: J. Chem. Theo
-ry Comput.
+(/usr/local/texlive/2025/texmf-dist/tex/latex/achemso/achemso-acsodf.cfg
+File: achemso-acsodf.cfg 2025-01-29 v3.13h achemso configuration: ACS Omega.
 )
 (/usr/local/texlive/2025/texmf-dist/tex/latex/natbib/natbib.sty
 Package: natbib 2010/09/13 8.31b (PWD, AO)
@@ -719,18 +718,6 @@ Package pdftex.def Info: figures/figS2_sevennet-msd-2x2.png  used on input line
 
 
 [2 <./figures/figS1_mace-msd-2x2.png>]
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 50.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\alpha' on input line 50.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 50.
-
 <figures/figS3_mace-alpha-regime.png, id=74, 483.60675pt x 341.3553pt>
 File: figures/figS3_mace-alpha-regime.png Graphic file (type png)
 <use figures/figS3_mace-alpha-regime.png>
@@ -740,18 +727,6 @@ e 55.
 
 
 [3 <./figures/figS2_sevennet-msd-2x2.png>]
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 60.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\alpha' on input line 60.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 60.
-
 <figures/figS4_sevennet-alpha-regime.png, id=83, 483.60675pt x 341.3553pt>
 File: figures/figS4_sevennet-alpha-regime.png Graphic file (type png)
 <use figures/figS4_sevennet-alpha-regime.png>
@@ -771,7 +746,10 @@ png)
 Package pdftex.def Info: figures/fig_R1-2_three_model_1ns_nve_energy_drift.png 
  used on input line 95.
 (pdftex.def)             Requested size: 385.20285pt x 281.01236pt.
-<figures/fig_R1-2_three_model_1ns_nvt_nve_msd.png, id=100, 506.3718pt x 159.234
+
+
+[6]
+<figures/fig_R1-2_three_model_1ns_nvt_nve_msd.png, id=106, 506.3718pt x 159.234
 9pt>
 File: figures/fig_R1-2_three_model_1ns_nvt_nve_msd.png Graphic file (type png)
 <use figures/fig_R1-2_three_model_1ns_nvt_nve_msd.png>
@@ -780,8 +758,9 @@ Package pdftex.def Info: figures/fig_R1-2_three_model_1ns_nvt_nve_msd.png  used
 (pdftex.def)             Requested size: 446.26617pt x 140.34094pt.
 
 
-[6 <./figures/fig_R1-2_three_model_1ns_nve_energy_drift.png>]
-<figures/fig_R1-3_dopant_ordering_1000K_diffusion_control.png, id=109, 241.7431
+[7 <./figures/fig_R1-2_three_model_1ns_nve_energy_drift.png> <./figures/fig_R1-
+2_three_model_1ns_nvt_nve_msd.png>]
+<figures/fig_R1-3_dopant_ordering_1000K_diffusion_control.png, id=116, 241.7431
 5pt x 181.99995pt>
 File: figures/fig_R1-3_dopant_ordering_1000K_diffusion_control.png Graphic file
  (type png)
@@ -789,10 +768,7 @@ File: figures/fig_R1-3_dopant_ordering_1000K_diffusion_control.png Graphic file
 Package pdftex.def Info: figures/fig_R1-3_dopant_ordering_1000K_diffusion_contr
 ol.png  used on input line 128.
 (pdftex.def)             Requested size: 305.33812pt x 229.89879pt.
-
-
-[7 <./figures/fig_R1-2_three_model_1ns_nvt_nve_msd.png>]
-<figures/fig_R1-5_local_proton_dynamics_1000K.png, id=121, 506.3718pt x 312.929
+<figures/fig_R1-5_local_proton_dynamics_1000K.png, id=118, 506.3718pt x 312.929
 1pt>
 File: figures/fig_R1-5_local_proton_dynamics_1000K.png Graphic file (type png)
 <use figures/fig_R1-5_local_proton_dynamics_1000K.png>
@@ -822,16 +798,16 @@ L3 programming layer <2025-01-18>
  ***********
 Package rerunfilecheck Info: File `supporting_information.out' has not changed.
 
-(rerunfilecheck)             Checksum: 84D3341DECF36AF10ADD161BF05BBCD7;2455.
+(rerunfilecheck)             Checksum: 8CF4C9ABE13577D3471D087BD9E42308;2505.
  ) 
 Here is how much of TeX's memory you used:
- 20237 strings out of 473190
- 393130 string characters out of 5715801
- 808977 words of memory out of 5000000
+ 20235 strings out of 473190
+ 393090 string characters out of 5715801
+ 810858 words of memory out of 5000000
  43127 multiletter control sequences out of 15000+600000
- 574927 words of font info for 135 fonts, out of 8000000 for 9000
+ 574878 words of font info for 134 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 84i,11n,131p,1019b,1032s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 84i,11n,131p,1019b,1082s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb
 ></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi12.pfb>
 </usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi8.pfb></
@@ -843,7 +819,7 @@ l/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmssbx10.pfb></usr/loc
 al/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/loca
 l/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/local/
 texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb>
-Output written on supporting_information.pdf (10 pages, 2752447 bytes).
+Output written on supporting_information.pdf (10 pages, 2752299 bytes).
 PDF statistics:
  204 PDF objects out of 1000 (max. 8388607)
  150 compressed objects within 2 object streams
