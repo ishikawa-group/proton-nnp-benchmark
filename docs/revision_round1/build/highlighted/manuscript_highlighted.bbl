@@ -6,7 +6,8 @@
 \providecommand{\doi@aux}[1]{\endgroup\texttt{#1}}
 \makeatother
 \providecommand*\mcitethebibliography{\thebibliography}
-\csname @ifundefined\endcsname{endmcitethebibliography}  {\let\endmcitethebibliography\endthebibliography}{}
+\csname @ifundefined\endcsname{endmcitethebibliography}
+  {\let\endmcitethebibliography\endthebibliography}{}
 \begin{mcitethebibliography}{42}
 \providecommand*\natexlab[1]{#1}
 \providecommand*\mciteSetBstSublistMode[1]{}
@@ -25,248 +26,391 @@
   {\relax}
   {\relax}
 
-\bibitem[Duan \latin{et~al.}(2020)Duan, Huang, Sullivan, and O'Hayre]{duanProtonconductingOxidesEnergy2020a}
-Duan,~C.; Huang,~J.; Sullivan,~N.; O'Hayre,~R. Proton-Conducting Oxides for Energy Conversion and Storage. \emph{Applied Physics Reviews} \textbf{2020}, \emph{7}, 011314\relax
+\bibitem[Duan \latin{et~al.}(2020)Duan, Huang, Sullivan, and
+  O'Hayre]{duanProtonconductingOxidesEnergy2020a}
+Duan,~C.; Huang,~J.; Sullivan,~N.; O'Hayre,~R. Proton-Conducting Oxides for
+  Energy Conversion and Storage. \emph{Applied Physics Reviews} \textbf{2020},
+  \emph{7}, 011314\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Danilov \latin{et~al.}(2023)Danilov, Starostina, Starostin, Kasyanova, Medvedev, and Shao]{danilovFundamentalUnderstandingApplications2023}
-Danilov,~N.~A.; Starostina,~I.~A.; Starostin,~G.~N.; Kasyanova,~A.~V.; Medvedev,~D.~A.; Shao,~Z. Fundamental {{Understanding}} and {{Applications}} of {{Protonic Y}}- and {{Yb}}-{{Coped Ba}}({{Ce}},{{Zr}}){{O}}{\textsubscript{3}} {{Perovskites}}: {{State}}-of-the-{{Art}} and {{Perspectives}}. \emph{Advanced Energy Materials} \textbf{2023}, \emph{13}, 2302175\relax
+\bibitem[Danilov \latin{et~al.}(2023)Danilov, Starostina, Starostin, Kasyanova,
+  Medvedev, and Shao]{danilovFundamentalUnderstandingApplications2023}
+Danilov,~N.~A.; Starostina,~I.~A.; Starostin,~G.~N.; Kasyanova,~A.~V.;
+  Medvedev,~D.~A.; Shao,~Z. Fundamental {{Understanding}} and {{Applications}}
+  of {{Protonic Y}}- and {{Yb}}-{{Coped
+  Ba}}({{Ce}},{{Zr}}){{O}}{\textsubscript{3}} {{Perovskites}}:
+  {{State}}-of-the-{{Art}} and {{Perspectives}}. \emph{Advanced Energy
+  Materials} \textbf{2023}, \emph{13}, 2302175\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
 \bibitem[Zhao and Zong(2025)Zhao, and Zong]{zhaoAIDrivenDecodingMaterial2025}
-Zhao,~L.; Zong,~H. {{AI}}-{{Driven Decoding}} of {{Material Dynamics}}: {{From Machine Learning Potentials}} and {{Interpretability}} to {{Generative Prediction}}. \emph{Advanced Materials} \textbf{2025}, e14626\relax
+Zhao,~L.; Zong,~H. {{AI}}-{{Driven Decoding}} of {{Material Dynamics}}: {{From
+  Machine Learning Potentials}} and {{Interpretability}} to {{Generative
+  Prediction}}. \emph{Advanced Materials} \textbf{2025}, e14626\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Fluri \latin{et~al.}(2017)Fluri, Marcolongo, Roddatis, Wokaun, Pergolesi, Marzari, and Lippert]{fluriEnhancedProtonConductivity2017b}
-Fluri,~A.; Marcolongo,~A.; Roddatis,~V.; Wokaun,~A.; Pergolesi,~D.; Marzari,~N.; Lippert,~T. Enhanced {{Proton Conductivity}} in {{Y}}-{{Doped BaZrO}}{\textsubscript{3}} via {{Strain Engineering}}. \emph{Advanced Science} \textbf{2017}, \emph{4}, 1700467\relax
+\bibitem[Fluri \latin{et~al.}(2017)Fluri, Marcolongo, Roddatis, Wokaun,
+  Pergolesi, Marzari, and Lippert]{fluriEnhancedProtonConductivity2017b}
+Fluri,~A.; Marcolongo,~A.; Roddatis,~V.; Wokaun,~A.; Pergolesi,~D.;
+  Marzari,~N.; Lippert,~T. Enhanced {{Proton Conductivity}} in {{Y}}-{{Doped
+  BaZrO}}{\textsubscript{3}} via {{Strain Engineering}}. \emph{Advanced
+  Science} \textbf{2017}, \emph{4}, 1700467\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Torayev \latin{et~al.}(2020)Torayev, Sperrin, Gomez, Kattirtzi, Merlet, and Grey]{torayevLocalDistortionsDynamics2020}
-Torayev,~A.; Sperrin,~L.; Gomez,~M.~A.; Kattirtzi,~J.~A.; Merlet,~C.; Grey,~C.~P. Local {{Distortions}} and {{Dynamics}} in {{Hydrated Y-Doped BaZrO}}{\textsubscript{3}}. \emph{The Journal of Physical Chemistry C} \textbf{2020}, \emph{124}, 16689--16701\relax
+\bibitem[Torayev \latin{et~al.}(2020)Torayev, Sperrin, Gomez, Kattirtzi,
+  Merlet, and Grey]{torayevLocalDistortionsDynamics2020}
+Torayev,~A.; Sperrin,~L.; Gomez,~M.~A.; Kattirtzi,~J.~A.; Merlet,~C.;
+  Grey,~C.~P. Local {{Distortions}} and {{Dynamics}} in {{Hydrated Y-Doped
+  BaZrO}}{\textsubscript{3}}. \emph{The Journal of Physical Chemistry C}
+  \textbf{2020}, \emph{124}, 16689--16701\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Zakharchuk \latin{et~al.}(2022)Zakharchuk, Yaremchenko, and Kovalevsky]{zakharchukGuidelinesProcessingPorous2022}
-Zakharchuk,~K.; Yaremchenko,~A.; Kovalevsky,~A. Guidelines for Processing of Porous Barium Zirconate-Based Ceramic Electrolytes for Electrochemical Solid Oxide Cell Applications. \emph{Journal of the European Ceramic Society} \textbf{2022}, \emph{42}, 4998--5007\relax
+\bibitem[Zakharchuk \latin{et~al.}(2022)Zakharchuk, Yaremchenko, and
+  Kovalevsky]{zakharchukGuidelinesProcessingPorous2022}
+Zakharchuk,~K.; Yaremchenko,~A.; Kovalevsky,~A. Guidelines for Processing of
+  Porous Barium Zirconate-Based Ceramic Electrolytes for Electrochemical Solid
+  Oxide Cell Applications. \emph{Journal of the European Ceramic Society}
+  \textbf{2022}, \emph{42}, 4998--5007\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Batzner \latin{et~al.}(2023)Batzner, Musaelian, and Kozinsky]{batznerAdvancingMolecularSimulation2023}
-Batzner,~S.; Musaelian,~A.; Kozinsky,~B. Advancing Molecular Simulation with Equivariant Interatomic Potentials. \emph{Nature Reviews Physics} \textbf{2023}, \emph{5}, 437--438\relax
+\bibitem[Batzner \latin{et~al.}(2023)Batzner, Musaelian, and
+  Kozinsky]{batznerAdvancingMolecularSimulation2023}
+Batzner,~S.; Musaelian,~A.; Kozinsky,~B. Advancing Molecular Simulation with
+  Equivariant Interatomic Potentials. \emph{Nature Reviews Physics}
+  \textbf{2023}, \emph{5}, 437--438\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Wang \latin{et~al.}(2024)Wang, Wang, Zhang, Li, Zhou, and Sun]{wangMachineLearningInteratomic2024}
-Wang,~G.; Wang,~C.; Zhang,~X.; Li,~Z.; Zhou,~J.; Sun,~Z. Machine Learning Interatomic Potential: {{Bridge}} the Gap between Small-Scale Models and Realistic Device-Scale Simulations. \emph{iScience} \textbf{2024}, \emph{27}, 109673\relax
+\bibitem[Wang \latin{et~al.}(2024)Wang, Wang, Zhang, Li, Zhou, and
+  Sun]{wangMachineLearningInteratomic2024}
+Wang,~G.; Wang,~C.; Zhang,~X.; Li,~Z.; Zhou,~J.; Sun,~Z. Machine Learning
+  Interatomic Potential: {{Bridge}} the Gap between Small-Scale Models and
+  Realistic Device-Scale Simulations. \emph{iScience} \textbf{2024}, \emph{27},
+  109673\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Qi \latin{et~al.}(2024)Qi, Ko, Wood, Pham, and Ong]{qiRobustTrainingMachine2024}
-Qi,~J.; Ko,~T.~W.; Wood,~B.~C.; Pham,~T.~A.; Ong,~S.~P. Robust Training of Machine Learning Interatomic Potentials with Dimensionality Reduction and Stratified Sampling. \emph{npj Computational Materials} \textbf{2024}, \emph{10}, 43\relax
+\bibitem[Qi \latin{et~al.}(2024)Qi, Ko, Wood, Pham, and
+  Ong]{qiRobustTrainingMachine2024}
+Qi,~J.; Ko,~T.~W.; Wood,~B.~C.; Pham,~T.~A.; Ong,~S.~P. Robust Training of
+  Machine Learning Interatomic Potentials with Dimensionality Reduction and
+  Stratified Sampling. \emph{npj Computational Materials} \textbf{2024},
+  \emph{10}, 43\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Song \latin{et~al.}(2024)Song, Zhao, Liu, Wang, Lindgren, Wang, Chen, Xu, Liang, Ying, Xu, Zhao, Shi, Wang, Lyu, Zeng, Liang, Dong, Sun, Chen, Zhang, Guo, Qian, Sun, Erhart, {Ala-Nissila}, Su, and Fan]{songGeneralpurposeMachinelearnedPotential2024a}
-Song,~K. \latin{et~al.}  General-Purpose Machine-Learned Potential for 16 Elemental Metals and Their Alloys. \emph{Nature Communications} \textbf{2024}, \emph{15}, 10208\relax
+\bibitem[Song \latin{et~al.}(2024)Song, Zhao, Liu, Wang, Lindgren, Wang, Chen,
+  Xu, Liang, Ying, Xu, Zhao, Shi, Wang, Lyu, Zeng, Liang, Dong, Sun, Chen,
+  Zhang, Guo, Qian, Sun, Erhart, {Ala-Nissila}, Su, and
+  Fan]{songGeneralpurposeMachinelearnedPotential2024a}
+Song,~K. \latin{et~al.}  General-Purpose Machine-Learned Potential for 16
+  Elemental Metals and Their Alloys. \emph{Nature Communications}
+  \textbf{2024}, \emph{15}, 10208\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Liang \latin{et~al.}(2025)Liang, Xu, Lindgren, Chen, Zhao, Liu, Berger, Tang, Zhang, Wang, Song, Ying, Xu, Dong, Chen, Erhart, Fan, {Ala-Nissila}, and Xu]{liangNEP89UniversalNeuroevolution2025}
-Liang,~T. \latin{et~al.}  {{NEP89}}: {{Universal}} Neuroevolution Potential for Inorganic and Organic Materials across 89 Elements. 2025\relax
+\bibitem[Liang \latin{et~al.}(2025)Liang, Xu, Lindgren, Chen, Zhao, Liu,
+  Berger, Tang, Zhang, Wang, Song, Ying, Xu, Dong, Chen, Erhart, Fan,
+  {Ala-Nissila}, and Xu]{liangNEP89UniversalNeuroevolution2025}
+Liang,~T. \latin{et~al.}  {{NEP89}}: {{Universal}} Neuroevolution Potential for
+  Inorganic and Organic Materials across 89 Elements. 2025\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Batatia \latin{et~al.}()Batatia, Kov{\'a}cs, Simm, Ortner, and Cs{\'a}nyi]{batatiaMACEHigherOrdera}
-Batatia,~I.; Kov{\'a}cs,~D.~P.; Simm,~G. N.~C.; Ortner,~C.; Cs{\'a}nyi,~G. {{MACE}}: {{Higher Order Equivariant Message Passing Neural Networks}} for {{Fast}} and {{Accurate Force Fields}}. \relax
+\bibitem[Batatia \latin{et~al.}()Batatia, Kov{\'a}cs, Simm, Ortner, and
+  Cs{\'a}nyi]{batatiaMACEHigherOrdera}
+Batatia,~I.; Kov{\'a}cs,~D.~P.; Simm,~G. N.~C.; Ortner,~C.; Cs{\'a}nyi,~G.
+  {{MACE}}: {{Higher Order Equivariant Message Passing Neural Networks}} for
+  {{Fast}} and {{Accurate Force Fields}}. \relax
 \mciteBstWouldAddEndPunctfalse
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Batatia \latin{et~al.}(2025)Batatia, Batzner, Kov{\'a}cs, Musaelian, Simm, Drautz, Ortner, Kozinsky, and Cs{\'a}nyi]{batatiaDesignSpaceE3equivariant2025}
-Batatia,~I.; Batzner,~S.; Kov{\'a}cs,~D.~P.; Musaelian,~A.; Simm,~G. N.~C.; Drautz,~R.; Ortner,~C.; Kozinsky,~B.; Cs{\'a}nyi,~G. The Design Space of {{E}}(3)-Equivariant Atom-Centred Interatomic Potentials. \emph{Nature Machine Intelligence} \textbf{2025}, \emph{7}, 56--67\relax
+\bibitem[Batatia \latin{et~al.}(2025)Batatia, Batzner, Kov{\'a}cs, Musaelian,
+  Simm, Drautz, Ortner, Kozinsky, and
+  Cs{\'a}nyi]{batatiaDesignSpaceE3equivariant2025}
+Batatia,~I.; Batzner,~S.; Kov{\'a}cs,~D.~P.; Musaelian,~A.; Simm,~G. N.~C.;
+  Drautz,~R.; Ortner,~C.; Kozinsky,~B.; Cs{\'a}nyi,~G. The Design Space of
+  {{E}}(3)-Equivariant Atom-Centred Interatomic Potentials. \emph{Nature
+  Machine Intelligence} \textbf{2025}, \emph{7}, 56--67\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Kim \latin{et~al.}(2026)Kim, You, Park, Lim, Kang, Kim, Jeon, Ju, Hong, Lee, Choi, Kim, Lee, and Han]{kimOptimizingCrossdomainTransfer2026}
-Kim,~J.; You,~J.; Park,~Y.; Lim,~Y.; Kang,~Y.; Kim,~J.; Jeon,~H.; Ju,~S.; Hong,~D.; Lee,~S.~Y.; Choi,~S.; Kim,~Y.; Lee,~J.~W.; Han,~S. Optimizing Cross-Domain Transfer for Universal Machine Learning Interatomic Potentials. \emph{Nature Communications} \textbf{2026}, \relax
+\bibitem[Kim \latin{et~al.}(2026)Kim, You, Park, Lim, Kang, Kim, Jeon, Ju,
+  Hong, Lee, Choi, Kim, Lee, and Han]{kimOptimizingCrossdomainTransfer2026}
+Kim,~J.; You,~J.; Park,~Y.; Lim,~Y.; Kang,~Y.; Kim,~J.; Jeon,~H.; Ju,~S.;
+  Hong,~D.; Lee,~S.~Y.; Choi,~S.; Kim,~Y.; Lee,~J.~W.; Han,~S. Optimizing
+  Cross-Domain Transfer for Universal Machine Learning Interatomic Potentials.
+  \emph{Nature Communications} \textbf{2026}, \relax
 \mciteBstWouldAddEndPunctfalse
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Park \latin{et~al.}(2024)Park, Kim, Hwang, and Han]{parkScalableParallelAlgorithm2024}
-Park,~Y.; Kim,~J.; Hwang,~S.; Han,~S. Scalable {{Parallel Algorithm}} for {{Graph Neural Network Interatomic Potentials}} in {{Molecular Dynamics Simulations}}. \emph{Journal of Chemical Theory and Computation} \textbf{2024}, \emph{20}, 4857--4868\relax
+\bibitem[Park \latin{et~al.}(2024)Park, Kim, Hwang, and
+  Han]{parkScalableParallelAlgorithm2024}
+Park,~Y.; Kim,~J.; Hwang,~S.; Han,~S. Scalable {{Parallel Algorithm}} for
+  {{Graph Neural Network Interatomic Potentials}} in {{Molecular Dynamics
+  Simulations}}. \emph{Journal of Chemical Theory and Computation}
+  \textbf{2024}, \emph{20}, 4857--4868\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Fan \latin{et~al.}(2022)Fan, Wang, Ying, Song, Wang, Wang, Zeng, Xu, Lindgren, Rahm, Gabourie, Liu, Dong, Wu, Chen, Zhong, Sun, Erhart, Su, and {Ala-Nissila}]{fanGPUMDPackageConstructing2022}
-Fan,~Z. \latin{et~al.}  {{GPUMD}}: {{A}} Package for Constructing Accurate Machine-Learned Potentials and Performing Highly Efficient Atomistic Simulations. \emph{The Journal of Chemical Physics} \textbf{2022}, \emph{157}, 114801\relax
+\bibitem[Fan \latin{et~al.}(2022)Fan, Wang, Ying, Song, Wang, Wang, Zeng, Xu,
+  Lindgren, Rahm, Gabourie, Liu, Dong, Wu, Chen, Zhong, Sun, Erhart, Su, and
+  {Ala-Nissila}]{fanGPUMDPackageConstructing2022}
+Fan,~Z. \latin{et~al.}  {{GPUMD}}: {{A}} Package for Constructing Accurate
+  Machine-Learned Potentials and Performing Highly Efficient Atomistic
+  Simulations. \emph{The Journal of Chemical Physics} \textbf{2022},
+  \emph{157}, 114801\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Xu \latin{et~al.}(2025)Xu, Bu, Pan, Lindgren, Wu, Wang, Liu, Song, Xu, Li, Hainer, Svensson, Wiktor, Zhao, Huang, Qian, Zhang, Zeng, Zhang, Tang, Xiao, Yan, Shi, Liang, Wang, Liang, Cao, Wang, Ying, Xu, Chen, Zhang, Chen, Wu, Jiang, Berger, Li, Chen, Gabourie, Dong, Xiong, Wei, Chen, Xu, Ding, Sun, Ala-Nissila, Harju, Zheng, Guan, Erhart, Sun, Ouyang, Su, and Fan]{xuGPUMD40Highperformance2025}
-Xu,~K. \latin{et~al.}  {{GPUMD}} 4.0: {{A}} High-performance Molecular Dynamics Package for Versatile Materials Simulations with Machine-learned Potentials. \emph{Materials Genome Engineering Advances} \textbf{2025}, \emph{3}, e70028\relax
+\bibitem[Xu \latin{et~al.}(2025)Xu, Bu, Pan, Lindgren, Wu, Wang, Liu, Song, Xu,
+  Li, Hainer, Svensson, Wiktor, Zhao, Huang, Qian, Zhang, Zeng, Zhang, Tang,
+  Xiao, Yan, Shi, Liang, Wang, Liang, Cao, Wang, Ying, Xu, Chen, Zhang, Chen,
+  Wu, Jiang, Berger, Li, Chen, Gabourie, Dong, Xiong, Wei, Chen, Xu, Ding, Sun,
+  Ala-Nissila, Harju, Zheng, Guan, Erhart, Sun, Ouyang, Su, and
+  Fan]{xuGPUMD40Highperformance2025}
+Xu,~K. \latin{et~al.}  {{GPUMD}} 4.0: {{A}} High-performance Molecular Dynamics
+  Package for Versatile Materials Simulations with Machine-learned Potentials.
+  \emph{Materials Genome Engineering Advances} \textbf{2025}, \emph{3},
+  e70028\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Jacobs \latin{et~al.}(2025)Jacobs, Morgan, Attarian, Meng, Shen, Wu, Xie, Yang, Artrith, Blaiszik, Ceder, Choudhary, Csanyi, Cubuk, Deng, Drautz, Fu, Godwin, Honavar, Isayev, Johansson, Kozinsky, Martiniani, Ong, Poltavsky, Schmidt, Takamoto, Thompson, Westermayr, and Wood]{jacobsPracticalGuideMachine2025a}
-Jacobs,~R. \latin{et~al.}  A Practical Guide to Machine Learning Interatomic Potentials -- {{Status}} and Future. \emph{Current Opinion in Solid State and Materials Science} \textbf{2025}, \emph{35}, 101214\relax
+\bibitem[Jacobs \latin{et~al.}(2025)Jacobs, Morgan, Attarian, Meng, Shen, Wu,
+  Xie, Yang, Artrith, Blaiszik, Ceder, Choudhary, Csanyi, Cubuk, Deng, Drautz,
+  Fu, Godwin, Honavar, Isayev, Johansson, Kozinsky, Martiniani, Ong, Poltavsky,
+  Schmidt, Takamoto, Thompson, Westermayr, and
+  Wood]{jacobsPracticalGuideMachine2025a}
+Jacobs,~R. \latin{et~al.}  A Practical Guide to Machine Learning Interatomic
+  Potentials -- {{Status}} and Future. \emph{Current Opinion in Solid State and
+  Materials Science} \textbf{2025}, \emph{35}, 101214\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
 \bibitem[Liu and Mo(2024)Liu, and Mo]{liuAssessingAccuracyMachine2024}
-Liu,~Y.; Mo,~Y. Assessing the Accuracy of Machine Learning Interatomic Potentials in Predicting the Elemental Orderings: {{A}} Case Study of {{Li-Al}} Alloys. \emph{Acta Materialia} \textbf{2024}, \emph{268}, 119742\relax
+Liu,~Y.; Mo,~Y. Assessing the Accuracy of Machine Learning Interatomic
+  Potentials in Predicting the Elemental Orderings: {{A}} Case Study of
+  {{Li-Al}} Alloys. \emph{Acta Materialia} \textbf{2024}, \emph{268},
+  119742\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Liu \latin{et~al.}(2023)Liu, He, and Mo]{liuDiscrepanciesErrorEvaluation2023}
-Liu,~Y.; He,~X.; Mo,~Y. Discrepancies and Error Evaluation Metrics for Machine Learning Interatomic Potentials. \emph{npj Computational Materials} \textbf{2023}, \emph{9}, 174\relax
+\bibitem[Liu \latin{et~al.}(2023)Liu, He, and
+  Mo]{liuDiscrepanciesErrorEvaluation2023}
+Liu,~Y.; He,~X.; Mo,~Y. Discrepancies and Error Evaluation Metrics for Machine
+  Learning Interatomic Potentials. \emph{npj Computational Materials}
+  \textbf{2023}, \emph{9}, 174\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Von~B{\"u}low \latin{et~al.}(2020)Von~B{\"u}low, Bullerjahn, and Hummer]{vonbulowSystematicErrorsDiffusion2020}
-Von~B{\"u}low,~S.; Bullerjahn,~J.~T.; Hummer,~G. Systematic Errors in Diffusion Coefficients from Long-Time Molecular Dynamics Simulations at Constant Pressure. \emph{The Journal of Chemical Physics} \textbf{2020}, \emph{153}, 021101\relax
+\bibitem[Von~B{\"u}low \latin{et~al.}(2020)Von~B{\"u}low, Bullerjahn, and
+  Hummer]{vonbulowSystematicErrorsDiffusion2020}
+Von~B{\"u}low,~S.; Bullerjahn,~J.~T.; Hummer,~G. Systematic Errors in Diffusion
+  Coefficients from Long-Time Molecular Dynamics Simulations at Constant
+  Pressure. \emph{The Journal of Chemical Physics} \textbf{2020}, \emph{153},
+  021101\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
 \bibitem[Michalet(2010)]{michaletMeanSquareDisplacement2010}
-Michalet,~X. Mean Square Displacement Analysis of Single-Particle Trajectories with Localization Error: {{Brownian}} Motion in an Isotropic Medium. \emph{Physical Review E} \textbf{2010}, \emph{82}, 041914\relax
+Michalet,~X. Mean Square Displacement Analysis of Single-Particle Trajectories
+  with Localization Error: {{Brownian}} Motion in an Isotropic Medium.
+  \emph{Physical Review E} \textbf{2010}, \emph{82}, 041914\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Norris and Proudfoot(1981)Norris, and Proudfoot]{norrisEvaluationArrheniusIntegral1981}
-Norris,~A.; Proudfoot,~A. The Evaluation of the {{Arrhenius}} Integral with Special Reference to Small Computers. \emph{Thermochimica Acta} \textbf{1981}, \emph{44}, 313--323\relax
+\bibitem[Norris and Proudfoot(1981)Norris, and
+  Proudfoot]{norrisEvaluationArrheniusIntegral1981}
+Norris,~A.; Proudfoot,~A. The Evaluation of the {{Arrhenius}} Integral with
+  Special Reference to Small Computers. \emph{Thermochimica Acta}
+  \textbf{1981}, \emph{44}, 313--323\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Kresse and Hafner(1993)Kresse, and Hafner]{kresseInitioMolecularDynamics1993}
-Kresse,~G.; Hafner,~J. {\emph{Ab Initio}} Molecular Dynamics for Liquid Metals. \emph{Physical Review B} \textbf{1993}, \emph{47}, 558--561\relax
+\bibitem[Kresse and Hafner(1993)Kresse, and
+  Hafner]{kresseInitioMolecularDynamics1993}
+Kresse,~G.; Hafner,~J. {\emph{Ab Initio}} Molecular Dynamics for Liquid Metals.
+  \emph{Physical Review B} \textbf{1993}, \emph{47}, 558--561\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Kresse and Hafner(1994)Kresse, and Hafner]{kresseInitioMoleculardynamicsSimulation1994}
-Kresse,~G.; Hafner,~J. {\emph{Ab Initio}} Molecular-Dynamics Simulation of the Liquid-Metal--Amorphous-Semiconductor Transition in Germanium. \emph{Physical Review B} \textbf{1994}, \emph{49}, 14251--14269\relax
+\bibitem[Kresse and Hafner(1994)Kresse, and
+  Hafner]{kresseInitioMoleculardynamicsSimulation1994}
+Kresse,~G.; Hafner,~J. {\emph{Ab Initio}} Molecular-Dynamics Simulation of the
+  Liquid-Metal--Amorphous-Semiconductor Transition in Germanium. \emph{Physical
+  Review B} \textbf{1994}, \emph{49}, 14251--14269\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Kresse and Furthm{\"u}ller(1996)Kresse, and Furthm{\"u}ller]{kresseEfficientIterativeSchemes1996}
-Kresse,~G.; Furthm{\"u}ller,~J. Efficient Iterative Schemes for {\emph{Ab Initio}} Total-Energy Calculations Using a Plane-Wave Basis Set. \emph{Physical Review B} \textbf{1996}, \emph{54}, 11169--11186\relax
+\bibitem[Kresse and Furthm{\"u}ller(1996)Kresse, and
+  Furthm{\"u}ller]{kresseEfficientIterativeSchemes1996}
+Kresse,~G.; Furthm{\"u}ller,~J. Efficient Iterative Schemes for {\emph{Ab
+  Initio}} Total-Energy Calculations Using a Plane-Wave Basis Set.
+  \emph{Physical Review B} \textbf{1996}, \emph{54}, 11169--11186\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Kresse and Furthm{\"u}ller(1996)Kresse, and Furthm{\"u}ller]{kresseEfficiencyAbinitioTotal1996}
-Kresse,~G.; Furthm{\"u}ller,~J. Efficiency of Ab-Initio Total Energy Calculations for Metals and Semiconductors Using a Plane-Wave Basis Set. \emph{Computational Materials Science} \textbf{1996}, \emph{6}, 15--50\relax
+\bibitem[Kresse and Furthm{\"u}ller(1996)Kresse, and
+  Furthm{\"u}ller]{kresseEfficiencyAbinitioTotal1996}
+Kresse,~G.; Furthm{\"u}ller,~J. Efficiency of Ab-Initio Total Energy
+  Calculations for Metals and Semiconductors Using a Plane-Wave Basis Set.
+  \emph{Computational Materials Science} \textbf{1996}, \emph{6}, 15--50\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Fujii \latin{et~al.}()Fujii, Toyoura, Uda, and Kasamatsu]{fujiiTheoreticalStudyProton}
-Fujii,~T.; Toyoura,~K.; Uda,~T.; Kasamatsu,~S. Theoretical Study on Proton Diffusivity in {{Y-doped BaZrO3}} with Realistic Dopant Configurations. \relax
+\bibitem[Fujii \latin{et~al.}()Fujii, Toyoura, Uda, and
+  Kasamatsu]{fujiiTheoreticalStudyProton}
+Fujii,~T.; Toyoura,~K.; Uda,~T.; Kasamatsu,~S. Theoretical Study on Proton
+  Diffusivity in {{Y-doped BaZrO3}} with Realistic Dopant Configurations.
+  \relax
 \mciteBstWouldAddEndPunctfalse
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Perdew \latin{et~al.}(1996)Perdew, Burke, and Ernzerhof]{perdewGeneralizedGradientApproximation1996}
-Perdew,~J.~P.; Burke,~K.; Ernzerhof,~M. Generalized {{Gradient Approximation Made Simple}}. \emph{Physical Review Letters} \textbf{1996}, \emph{77}, 3865--3868\relax
+\bibitem[Perdew \latin{et~al.}(1996)Perdew, Burke, and
+  Ernzerhof]{perdewGeneralizedGradientApproximation1996}
+Perdew,~J.~P.; Burke,~K.; Ernzerhof,~M. Generalized {{Gradient Approximation
+  Made Simple}}. \emph{Physical Review Letters} \textbf{1996}, \emph{77},
+  3865--3868\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
 \bibitem[Bl{\"o}chl(1994)]{blochlProjectorAugmentedwaveMethod1994}
-Bl{\"o}chl,~P.~E. Projector Augmented-Wave Method. \emph{Physical Review B} \textbf{1994}, \emph{50}, 17953--17979\relax
+Bl{\"o}chl,~P.~E. Projector Augmented-Wave Method. \emph{Physical Review B}
+  \textbf{1994}, \emph{50}, 17953--17979\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Kresse and Joubert(1999)Kresse, and Joubert]{kresseUltrasoftPseudopotentialsProjector1999}
-Kresse,~G.; Joubert,~D. From Ultrasoft Pseudopotentials to the Projector Augmented-Wave Method. \emph{Physical Review B} \textbf{1999}, \emph{59}, 1758--1775\relax
+\bibitem[Kresse and Joubert(1999)Kresse, and
+  Joubert]{kresseUltrasoftPseudopotentialsProjector1999}
+Kresse,~G.; Joubert,~D. From Ultrasoft Pseudopotentials to the Projector
+  Augmented-Wave Method. \emph{Physical Review B} \textbf{1999}, \emph{59},
+  1758--1775\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Bart{\'o}k \latin{et~al.}(2013)Bart{\'o}k, Kondor, and Cs{\'a}nyi]{bartokRepresentingChemicalEnvironments2013}
-Bart{\'o}k,~A.~P.; Kondor,~R.; Cs{\'a}nyi,~G. On Representing Chemical Environments. \emph{Physical Review B} \textbf{2013}, \emph{87}, 184115\relax
+\bibitem[Bart{\'o}k \latin{et~al.}(2013)Bart{\'o}k, Kondor, and
+  Cs{\'a}nyi]{bartokRepresentingChemicalEnvironments2013}
+Bart{\'o}k,~A.~P.; Kondor,~R.; Cs{\'a}nyi,~G. On Representing Chemical
+  Environments. \emph{Physical Review B} \textbf{2013}, \emph{87}, 184115\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Eldar \latin{et~al.}()Eldar, Lindenbaum, and Porat]{eldarFarthestPointStrategy}
-Eldar,~Y.; Lindenbaum,~M.; Porat,~M. The {{Farthest Point Strategy}} for {{Progressive Image Sampling}}. \relax
+\bibitem[Eldar \latin{et~al.}()Eldar, Lindenbaum, and
+  Porat]{eldarFarthestPointStrategy}
+Eldar,~Y.; Lindenbaum,~M.; Porat,~M. The {{Farthest Point Strategy}} for
+  {{Progressive Image Sampling}}. \relax
 \mciteBstWouldAddEndPunctfalse
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
 \bibitem[Nos{\'e}(1984)]{noseUnifiedFormulationConstant1984}
-Nos{\'e},~S. A Unified Formulation of the Constant Temperature Molecular Dynamics Methods. \emph{The Journal of Chemical Physics} \textbf{1984}, \emph{81}, 511--519\relax
+Nos{\'e},~S. A Unified Formulation of the Constant Temperature Molecular
+  Dynamics Methods. \emph{The Journal of Chemical Physics} \textbf{1984},
+  \emph{81}, 511--519\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
 \bibitem[Hoover(1985)]{hooverCanonicalDynamicsEquilibrium1985}
-Hoover,~W.~G. Canonical Dynamics: {{Equilibrium}} Phase-Space Distributions. \emph{Physical Review A} \textbf{1985}, \emph{31}, 1695--1697\relax
+Hoover,~W.~G. Canonical Dynamics: {{Equilibrium}} Phase-Space Distributions.
+  \emph{Physical Review A} \textbf{1985}, \emph{31}, 1695--1697\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Thompson \latin{et~al.}(2022)Thompson, Aktulga, Berger, Bolintineanu, Brown, Crozier, In~'T~Veld, Kohlmeyer, Moore, Nguyen, Shan, Stevens, Tranchida, Trott, and Plimpton]{thompsonLAMMPSFlexibleSimulation2022}
-Thompson,~A.~P.; Aktulga,~H.~M.; Berger,~R.; Bolintineanu,~D.~S.; Brown,~W.~M.; Crozier,~P.~S.; In~'T~Veld,~P.~J.; Kohlmeyer,~A.; Moore,~S.~G.; Nguyen,~T.~D.; Shan,~R.; Stevens,~M.~J.; Tranchida,~J.; Trott,~C.; Plimpton,~S.~J. {{LAMMPS}} - a Flexible Simulation Tool for Particle-Based Materials Modeling at the Atomic, Meso, and Continuum Scales. \emph{Computer Physics Communications} \textbf{2022}, \emph{271}, 108171\relax
+\bibitem[Thompson \latin{et~al.}(2022)Thompson, Aktulga, Berger, Bolintineanu,
+  Brown, Crozier, In~'T~Veld, Kohlmeyer, Moore, Nguyen, Shan, Stevens,
+  Tranchida, Trott, and Plimpton]{thompsonLAMMPSFlexibleSimulation2022}
+Thompson,~A.~P.; Aktulga,~H.~M.; Berger,~R.; Bolintineanu,~D.~S.; Brown,~W.~M.;
+  Crozier,~P.~S.; In~'T~Veld,~P.~J.; Kohlmeyer,~A.; Moore,~S.~G.;
+  Nguyen,~T.~D.; Shan,~R.; Stevens,~M.~J.; Tranchida,~J.; Trott,~C.;
+  Plimpton,~S.~J. {{LAMMPS}} - a Flexible Simulation Tool for Particle-Based
+  Materials Modeling at the Atomic, Meso, and Continuum Scales. \emph{Computer
+  Physics Communications} \textbf{2022}, \emph{271}, 108171\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Gu{\'e}nol{\'e} \latin{et~al.}(2020)Gu{\'e}nol{\'e}, N{\"o}hring, Vaid, Houll{\'e}, Xie, Prakash, and Bitzek]{guenoleAssessmentOptimizationFast2020}
-Gu{\'e}nol{\'e},~J.; N{\"o}hring,~W.~G.; Vaid,~A.; Houll{\'e},~F.; Xie,~Z.; Prakash,~A.; Bitzek,~E. Assessment and Optimization of the Fast Inertial Relaxation Engine (Fire) for Energy Minimization in Atomistic Simulations and Its Implementation in Lammps. \emph{Computational Materials Science} \textbf{2020}, \emph{175}, 109584\relax
+\bibitem[Gu{\'e}nol{\'e} \latin{et~al.}(2020)Gu{\'e}nol{\'e}, N{\"o}hring,
+  Vaid, Houll{\'e}, Xie, Prakash, and
+  Bitzek]{guenoleAssessmentOptimizationFast2020}
+Gu{\'e}nol{\'e},~J.; N{\"o}hring,~W.~G.; Vaid,~A.; Houll{\'e},~F.; Xie,~Z.;
+  Prakash,~A.; Bitzek,~E. Assessment and Optimization of the Fast Inertial
+  Relaxation Engine (Fire) for Energy Minimization in Atomistic Simulations and
+  Its Implementation in Lammps. \emph{Computational Materials Science}
+  \textbf{2020}, \emph{175}, 109584\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Bitzek \latin{et~al.}(2006)Bitzek, Koskinen, G{\"a}hler, Moseler, and Gumbsch]{bitzekStructuralRelaxationMade2006a}
-Bitzek,~E.; Koskinen,~P.; G{\"a}hler,~F.; Moseler,~M.; Gumbsch,~P. Structural {{Relaxation Made Simple}}. \emph{Physical Review Letters} \textbf{2006}, \emph{97}, 170201\relax
+\bibitem[Bitzek \latin{et~al.}(2006)Bitzek, Koskinen, G{\"a}hler, Moseler, and
+  Gumbsch]{bitzekStructuralRelaxationMade2006a}
+Bitzek,~E.; Koskinen,~P.; G{\"a}hler,~F.; Moseler,~M.; Gumbsch,~P. Structural
+  {{Relaxation Made Simple}}. \emph{Physical Review Letters} \textbf{2006},
+  \emph{97}, 170201\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Shin \latin{et~al.}(2015)Shin, Cherstvy, and Metzler]{shinKineticsPolymerLooping2015}
-Shin,~J.; Cherstvy,~A.~G.; Metzler,~R. Kinetics of Polymer Looping with Macromolecular Crowding: Effects of Volume Fraction and Crowder Size. \emph{Soft Matter} \textbf{2015}, \emph{11}, 472--488\relax
+\bibitem[Shin \latin{et~al.}(2015)Shin, Cherstvy, and
+  Metzler]{shinKineticsPolymerLooping2015}
+Shin,~J.; Cherstvy,~A.~G.; Metzler,~R. Kinetics of Polymer Looping with
+  Macromolecular Crowding: Effects of Volume Fraction and Crowder Size.
+  \emph{Soft Matter} \textbf{2015}, \emph{11}, 472--488\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
-\bibitem[Niu \latin{et~al.}(2022)Niu, Jing, Sun, Guo, Aluru, Li, Yang, and Li]{niuAnomalousDiffusionProton2022a}
-Niu,~H.; Jing,~Y.; Sun,~Y.; Guo,~L.; Aluru,~N.; Li,~W.; Yang,~J.; Li,~X. On the Anomalous Diffusion of Proton in {{Y-doped BaZrO3}} Perovskite Oxide. \emph{Solid State Ionics} \textbf{2022}, \emph{376}, 115859\relax
+\bibitem[Niu \latin{et~al.}(2022)Niu, Jing, Sun, Guo, Aluru, Li, Yang, and
+  Li]{niuAnomalousDiffusionProton2022a}
+Niu,~H.; Jing,~Y.; Sun,~Y.; Guo,~L.; Aluru,~N.; Li,~W.; Yang,~J.; Li,~X. On the
+  Anomalous Diffusion of Proton in {{Y-doped BaZrO3}} Perovskite Oxide.
+  \emph{Solid State Ionics} \textbf{2022}, \emph{376}, 115859\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax
 \EndOfBibitem
 \bibitem[Kreuer(2003)]{kreuerProtonConductingOxides2003a}
-Kreuer,~K. Proton-{{Conducting Oxides}}. \emph{Annual Review of Materials Research} \textbf{2003}, \emph{33}, 333--359\relax
+Kreuer,~K. Proton-{{Conducting Oxides}}. \emph{Annual Review of Materials
+  Research} \textbf{2003}, \emph{33}, 333--359\relax
 \mciteBstWouldAddEndPuncttrue
 \mciteSetBstMidEndSepPunct{\mcitedefaultmidpunct}
 {\mcitedefaultendpunct}{\mcitedefaultseppunct}\relax

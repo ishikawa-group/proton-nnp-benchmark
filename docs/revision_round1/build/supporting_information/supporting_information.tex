@@ -25,7 +25,7 @@
 \maketitle
 
 \section*{Supporting Information Overview}
-This Supporting Information provides the corresponding mean-square displacement (MSD) and diffusion-regime diagnostics for the MACE and SevenNet benchmark cases discussed in the main text. The NEP representative MSD and $\alpha(t)$ analysis are described in the main manuscript, whereas the additional model-family results are collected here to document that the same regime-aware diffusion protocol was applied consistently across all three MLIPs.
+This Supporting Information provides the corresponding mean-square displacement (MSD) and diffusion-regime diagnostics for the MACE and SevenNet benchmark cases discussed in the main text. The NEP MSD and $\alpha(t)$ analysis shown in the main manuscript are described there, whereas the additional model-family results are collected here to document that the same regime-aware diffusion protocol was applied consistently across all three MLIPs.
 
 \section*{S1. MACE MSD Curves}
 Figure~\ref{fig:si-mace-msd} shows the temperature-dependent MSD curves for the fine-tuned MACE model at 700, 850, 1000, and 1150 K. The shaded regions denote one standard deviation across independent trajectories at each temperature.
@@ -68,12 +68,12 @@ Figure~\ref{fig:si-sevennet-alpha} provides the corresponding diffusion-exponent
 \end{figure}
 
 
-\section*{S5. Representative Throughput and Accessible Time Scales}
-Table~\ref{tab:si-throughput} summarizes representative production-scale throughput values used to motivate the need for neural-network-potential molecular dynamics (NNP-MD) for nanosecond-scale proton transport calculations. The values are provided as representative measurements on the production hardware used in this work and are not intended as a controlled software benchmark.
+\section*{S5. Throughput and Accessible Time Scales}
+Table~\ref{tab:si-throughput} summarizes simulation throughput values observed in the present runs used to motivate the need for neural-network-potential molecular dynamics (NNP-MD) for nanosecond-scale proton transport calculations. The values were obtained from the run logs on the production hardware used in this work and are not intended as a controlled software benchmark.
 
 \begin{table}[H]
 \centering
-\caption{Representative production throughput for AIMD and NNP-MD workflows.}
+\caption{Simulation throughput observed for AIMD and NNP-MD runs.}
 \label{tab:si-throughput}
 \begin{tabular}{llll}
 \toprule
@@ -88,11 +88,11 @@ SevenNet/LAMMPS & $4\times4\times4$, 328 atoms & 1 ns/run & 3.51 ns/day \\
 \end{table}
 
 \section*{S6. NVE Energy Conservation and Thermostat Validation}
-NVE validation trajectories were performed to evaluate total-energy conservation, and paired NVT/NVE trajectories were analyzed to assess whether thermostatting materially alters the short-time proton MSD behavior within trajectory-to-trajectory uncertainty on the validation time scale. Figure~\ref{fig:si-nve-energy} shows the NVE total-energy change, and Figure~\ref{fig:si-nvt-nve-msd} compares the corresponding proton MSD behavior.
+NVE validation trajectories were performed to evaluate total-energy conservation, and paired NVT/NVE trajectories were analyzed to assess whether any thermostat-induced change in the short-time proton MSD remains within trajectory-to-trajectory uncertainty on the validation time scale. Figure~\ref{fig:si-nve-energy} shows the NVE total-energy change, and Figure~\ref{fig:si-nvt-nve-msd} compares the corresponding proton MSD behavior.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.82\textwidth]{fig_R1-2_three_model_1ns_nve_energy_drift.png}
+  \includegraphics[width=0.82\textwidth]{fig_R1-2_three_model_1ns_nve_energy_residual.png}
   \caption{NVE total-energy change over 1 ns validation trajectories.}
   \label{fig:si-nve-energy}
 \end{figure}
@@ -142,9 +142,9 @@ Local proton dynamics were analyzed using persistent O--H bond switching, proton
 \toprule
 Reference/model & O--H switch rate (H$^{-1}$ ps$^{-1}$) & Y-associated fraction & Mean O--H (\AA{}) & Transfer coordinate (\AA{}) \\
 \midrule
-AIMD & $0.289\pm0.053$ & $0.724\pm0.103$ & $1.016\pm0.006$ & $0.810\pm0.035$ \\
-NEP & $0.227\pm0.014$ & $0.636\pm0.023$ & $0.997\pm0.003$ & $0.980\pm0.011$ \\
-MACE & $0.232\pm0.002$ & $0.518\pm0.026$ & $1.003\pm{<}0.001$ & $0.941\pm0.003$ \\
+AIMD & $0.342\pm0.053$ & $0.724\pm0.103$ & $1.016\pm0.006$ & $0.810\pm0.035$ \\
+NEP & $0.228\pm0.024$ & $0.612\pm0.013$ & $0.997\pm0.002$ & $0.982\pm0.008$ \\
+MACE & $0.243\pm0.009$ & $0.581\pm0.032$ & $0.998\pm0.002$ & $0.987\pm0.004$ \\
 SevenNet & $0.240\pm0.008$ & $0.589\pm0.039$ & $0.998\pm0.002$ & $0.983\pm0.003$ \\
 \bottomrule
 \end{tabular}

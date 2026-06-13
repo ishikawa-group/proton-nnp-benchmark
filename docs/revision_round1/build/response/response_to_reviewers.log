@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2026.1.5)  10 JUN 2026 16:27
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2026.1.5)  13 JUN 2026 23:47
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -634,44 +634,44 @@ File: mt-msb.cfg 2005/06/01 v1.0 microtype config. file: AMS symbols (b) (RS)
 al/texlive/2025/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc}{/usr/local/texlive/202
 5/texmf-dist/fonts/enc/dvips/lm/lm-rm.enc}{/usr/local/texlive/2025/texmf-dist/f
 onts/enc/dvips/lm/lm-mathsy.enc}]
-LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 2
-00.
+LaTeX Font Info:    Trying to load font information for TS1+lmr on input line 1
+99.
 
 (/usr/local/texlive/2025/texmf-dist/tex/latex/lm/ts1lmr.fd
 File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 )
 
 [2{/usr/local/texlive/2025/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc}]
-<../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_drift.png, id=26, 241.7
-4315pt x 176.3388pt>
-File: ../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_drift.png Graphic 
-file (type png)
-<use ../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_drift.png>
+<../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_residual.png, id=26, 48
+3.60675pt x 216.20775pt>
+File: ../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_residual.png Graph
+ic file (type png)
+<use ../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_residual.png>
 Package pdftex.def Info: ../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy
-_drift.png  used on input line 297.
-(pdftex.def)             Requested size: 388.99168pt x 283.74881pt.
+_residual.png  used on input line 296.
+(pdftex.def)             Requested size: 388.95949pt x 173.89346pt.
 <../../figures/R1-2/fig_R1-2_three_model_1ns_nvt_nve_msd.png, id=28, 506.3718pt
  x 159.2349pt>
 File: ../../figures/R1-2/fig_R1-2_three_model_1ns_nvt_nve_msd.png Graphic file 
 (type png)
 <use ../../figures/R1-2/fig_R1-2_three_model_1ns_nvt_nve_msd.png>
 Package pdftex.def Info: ../../figures/R1-2/fig_R1-2_three_model_1ns_nvt_nve_ms
-d.png  used on input line 303.
+d.png  used on input line 302.
 (pdftex.def)             Requested size: 458.79013pt x 144.27223pt.
 
 
 [3{/usr/local/texlive/2025/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc}]
 
-[4 <../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_drift.png> <../../fi
-gures/R1-2/fig_R1-2_three_model_1ns_nvt_nve_msd.png>]
+[4 <../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_residual.png> <../..
+/figures/R1-2/fig_R1-2_three_model_1ns_nvt_nve_msd.png>]
 <../../figures/R1-3/fig_R1-3_dopant_ordering_1000K_diffusion_control.png, id=45
-, 241.74315pt x 181.99995pt>
+, 215.72595pt x 162.00525pt>
 File: ../../figures/R1-3/fig_R1-3_dopant_ordering_1000K_diffusion_control.png G
 raphic file (type png)
 <use ../../figures/R1-3/fig_R1-3_dopant_ordering_1000K_diffusion_control.png>
 Package pdftex.def Info: ../../figures/R1-3/fig_R1-3_dopant_ordering_1000K_diff
-usion_control.png  used on input line 421.
-(pdftex.def)             Requested size: 289.25296pt x 217.76845pt.
+usion_control.png  used on input line 420.
+(pdftex.def)             Requested size: 289.23256pt x 217.20702pt.
 
 
 [5]
@@ -679,14 +679,14 @@ usion_control.png  used on input line 421.
 [6 <../../figures/R1-3/fig_R1-3_dopant_ordering_1000K_diffusion_control.png>]
 
 [7]
-<../../figures/R1-5/fig_R1-5_local_proton_dynamics_1000K.png, id=66, 506.3718pt
- x 312.9291pt>
+<../../figures/R1-5/fig_R1-5_local_proton_dynamics_1000K.png, id=66, 487.0998pt
+ x 304.2567pt>
 File: ../../figures/R1-5/fig_R1-5_local_proton_dynamics_1000K.png Graphic file 
 (type png)
 <use ../../figures/R1-5/fig_R1-5_local_proton_dynamics_1000K.png>
 Package pdftex.def Info: ../../figures/R1-5/fig_R1-5_local_proton_dynamics_1000
-K.png  used on input line 645.
-(pdftex.def)             Requested size: 458.79013pt x 283.52443pt.
+K.png  used on input line 644.
+(pdftex.def)             Requested size: 458.77321pt x 286.56308pt.
 
 
 [8]
@@ -710,7 +710,7 @@ File: ../../figures/R2-3/fig_R2-3_arrhenius_parameter_uncertainty.png Graphic f
 ile (type png)
 <use ../../figures/R2-3/fig_R2-3_arrhenius_parameter_uncertainty.png>
 Package pdftex.def Info: ../../figures/R2-3/fig_R2-3_arrhenius_parameter_uncert
-ainty.png  used on input line 1149.
+ainty.png  used on input line 1148.
 (pdftex.def)             Requested size: 428.87273pt x 216.78271pt.
 
 
@@ -744,7 +744,7 @@ L3 programming layer <2025-01-18>
  ) 
 Here is how much of TeX's memory you used:
  14081 strings out of 473190
- 221615 string characters out of 5715801
+ 221634 string characters out of 5715801
  672254 words of memory out of 5000000
  36902 multiletter control sequences out of 15000+600000
  595777 words of font info for 128 fonts, out of 8000000 for 9000
@@ -757,7 +757,7 @@ mf-dist/fonts/type1/public/lm/lmmi7.pfb></usr/local/texlive/2025/texmf-dist/fon
 ts/type1/public/lm/lmr10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/pu
 blic/lm/lmr7.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/lm/lmsy
 10.pfb></usr/local/texlive/2025/texmf-dist/fonts/type1/public/lm/lmsy7.pfb>
-Output written on response_to_reviewers.pdf (27 pages, 1384601 bytes).
+Output written on response_to_reviewers.pdf (27 pages, 1998637 bytes).
 PDF statistics:
  409 PDF objects out of 1000 (max. 8388607)
  348 compressed objects within 4 object streams
