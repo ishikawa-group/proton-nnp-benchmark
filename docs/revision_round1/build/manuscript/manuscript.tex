@@ -28,7 +28,7 @@
 \maketitle
 
 \begin{abstract}
-Y-doped BaZrO$_3$ is a typical proton-conducting oxide used in protonic ceramic electrochemical devices. Predicting proton transport in this system requires molecular dynamics over adequate time and system size; however, it is often challenging to perform with \textit{ab initio} molecular dynamics (AIMD). Neural-network potentials (NNPs) offer a practical alternative, but it remains uncertain whether different NNPs produce consistent long-time transport predictions when trained on comparable density functional theory (DFT) data. In this study, we compare the proton diffusion behavior of several pre-trained and fine-tuned NNPs. We used Neuroevolution Potential (NEP), Message Passing Atomic Cluster Expansion (MACE), and Scalable EquVariance-Enabled Neural Network (SevenNet) as representative NNP frameworks spanning descriptor-based and equivariant graph-neural-network approaches. Validation on static structures shows that all three NNPs accurately reproduce DFT energies and forces, with MACE showing the lowest static errors. Structural diagnostics against AIMD indicate that the protonic O--H motif remains in all NNPs. Although the three fine-tuned NNPs achieve comparable static accuracy, their transport predictions do not simply follow the static-error ranking. The fitted diffusion coefficients and Arrhenius parameters show workflow-dependent differences within the present fixed-cell benchmark. Under this protocol, the NEP/GPUMD workflow gives an activation-energy estimate closest to the available experimental reference, but the comparison is interpreted as a workflow-level transport benchmark rather than a universal architecture ranking. These findings demonstrate that static benchmark performance alone is insufficient to rank NNPs for dynamic transport properties, and MD-based validation is essential for transport-focused applications.
+Y-doped BaZrO$_3$ is a typical proton-conducting oxide used in protonic ceramic electrochemical devices. Predicting proton transport in this system requires molecular dynamics over adequate time and system size; however, it is often challenging to perform with \textit{ab initio} molecular dynamics (AIMD). Neural-network potentials (NNPs) offer a practical alternative, but it remains uncertain whether different NNPs produce consistent long-time transport predictions when trained on comparable density functional theory (DFT) data. In this study, we compare the proton diffusion behavior of several pre-trained and fine-tuned NNPs. We used Neuroevolution Potential (NEP), Message Passing Atomic Cluster Expansion (MACE), and Scalable EquVariance-Enabled Neural Network (SevenNet) as benchmark NNP frameworks spanning descriptor-based and equivariant graph-neural-network approaches. Validation on static structures shows that all three NNPs closely match DFT energies and forces, with MACE showing the lowest static errors. Structural diagnostics against AIMD indicate that the protonic O--H motif remains in all NNPs. Although the three fine-tuned NNPs achieve comparable static accuracy, their transport predictions do not simply follow the static-error ranking. The fitted diffusion coefficients and Arrhenius parameters show workflow-dependent differences within the present fixed-cell benchmark. Under this protocol, the NEP/GPUMD workflow gives an activation-energy estimate closest to the available experimental reference, but the comparison is interpreted as a workflow-level transport benchmark rather than a universal architecture ranking. These findings demonstrate that static benchmark performance alone is insufficient to rank NNPs for dynamic transport properties, and MD-based validation is essential for transport-focused applications.
 \end{abstract}
 
 \section{Introduction}
@@ -85,7 +85,7 @@ D = \frac{1}{6}\frac{d}{dt}\Bigl\langle |\Delta r(t)|^2 \Bigr\rangle
 \end{equation}
 
 \noindent
-where the brackets denote an average over time origins and proton trajectories. The fitting procedure for the diffusion constant was performed on the processed mean-squared displacement (MSD) analysis series used consistently across all model workflows. The \SI{1}{ns} production trajectories were analyzed using a maximum MSD lag-time window of \SI{100}{ps} at the common \SI{0.5}{fs} integration step, providing multiple time origins for each diffusion estimate. Late-time linear windows in this MSD series were used for fitting. The diffusion exponent was used as a consistency check on representative trajectories.
+where the brackets denote an average over time origins and proton trajectories. The fitting procedure for the diffusion constant was performed on the processed mean-squared displacement (MSD) analysis series used consistently across all model workflows. The \SI{1}{ns} production trajectories were analyzed using a maximum MSD lag-time window of \SI{100}{ps} at the common \SI{0.5}{fs} integration step, providing multiple time origins for each diffusion estimate. Late-time linear windows in this MSD series were used for fitting. The diffusion exponent was used as a consistency check on the analyzed trajectories.
 
 \begin{equation}
 \alpha(t)=\frac{d\log(\mathrm{MSD}(t))}{d\log t}
@@ -139,7 +139,7 @@ Figure~\ref{fig:yh-rdf} provides the complementary dopant-centered comparison to
 
 
 \subsection{MSD Behavior and Diffusive-Regime Validation}
-To understand the temperature dependence of proton diffusion, we analyzed MSD curves across temperatures. Here, we choose fine-tuned NEP as a representative case to illustrate the regime-aware diffusion workflow once in detail, while the corresponding MACE and SevenNet MSD and $\alpha(t)$ diagnostics are provided in the Supporting Information (Figures~S1--S4). The same analysis protocol is applied to all three model families in the later transport comparison. The MSD curves from 700 to 1150 K are shown in Figure~\ref{fig:gpumd-msd}. The MSD curves become progressively steeper and more nearly linear from 700 to 1150 K, whereas the 700 K trajectory remains the most weakly diffusive over the accessible simulation window. Figure~\ref{fig:alpha-regime} provides the corresponding $\alpha(t)$ diagnostics and shows that the accepted fitting windows approach the diffusive limit most closely at 1000 and 1150 K, while 700 K remains the most weakly converged case.
+To understand the temperature dependence of proton diffusion, we analyzed MSD curves across temperatures. Here, we choose fine-tuned NEP as a case to illustrate the regime-aware diffusion workflow once in detail, while the corresponding MACE and SevenNet MSD and $\alpha(t)$ diagnostics are provided in the Supporting Information (Figures~S1--S4). The same analysis protocol is applied to all three model families in the later transport comparison. The MSD curves from 700 to 1150 K are shown in Figure~\ref{fig:gpumd-msd}. The MSD curves become progressively steeper and more nearly linear from 700 to 1150 K, whereas the 700 K trajectory remains the most weakly diffusive over the accessible simulation window. Figure~\ref{fig:alpha-regime} provides the corresponding $\alpha(t)$ diagnostics and shows that the accepted fitting windows approach the diffusive limit most closely at 1000 and 1150 K, while 700 K remains the most weakly converged case.
 
 \begin{figure}[H]
   \centering
@@ -152,7 +152,7 @@ To understand the temperature dependence of proton diffusion, we analyzed MSD cu
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{fig5_alpha-regime-validation.png}
-  \caption{Diffusion-exponent profiles, $\alpha(t)=d\log(\mathrm{MSD})/d\log t$, for representative fine-tuned NEP trajectories at 700, 850, 1000, and 1150 K. These profiles are used to identify the approach to the diffusive regime and support the regime-aware fitting procedure used for diffusion extraction.}
+  \caption{Diffusion-exponent profiles, $\alpha(t)=d\log(\mathrm{MSD})/d\log t$, for fine-tuned NEP trajectories at 700, 850, 1000, and 1150 K. These profiles are used to identify the approach to the diffusive regime and support the regime-aware fitting procedure used for diffusion extraction.}
   \label{fig:alpha-regime}
 \end{figure}
 
@@ -190,7 +190,7 @@ The principal methodological conclusion is thus clear: agreement at the static D
 
 
 \section{Supporting Information}
-The Supporting Information provides mean-square displacement (MSD) and diffusion-regime diagnostics for MACE and SevenNet, together with the representative NEP MSD and $\alpha(t)$ analysis.
+The Supporting Information provides mean-square displacement (MSD) and diffusion-regime diagnostics for MACE and SevenNet, together with the NEP MSD and $\alpha(t)$ analysis shown in the main text.
 
 
 \section{Acknowledgements}

@@ -1,9 +1,9 @@
 # Fdb version 4
-["pdflatex"] 1781076438.08147 "response_to_reviewers.tex" "response_to_reviewers.pdf" "response_to_reviewers" 1781076440.59461 0
-  "../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_drift.png" 1780405926.16025 265916 145303f5951cffc8d9046d02e403375b ""
+["pdflatex"] 1781362034.34609 "response_to_reviewers.tex" "response_to_reviewers.pdf" "response_to_reviewers" 1781362037.33729 0
+  "../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_residual.png" 1781317564.34173 862120 42b795730ca231e386c28b7c0e5cdddf ""
   "../../figures/R1-2/fig_R1-2_three_model_1ns_nvt_nve_msd.png" 1780405926.63111 277481 5099bf0ab2f1b8007a2cf7b864b472b3 ""
-  "../../figures/R1-3/fig_R1-3_dopant_ordering_1000K_diffusion_control.png" 1780423436.64148 88696 6f549a42a15d40f3de71a41ab03fe81f ""
-  "../../figures/R1-5/fig_R1-5_local_proton_dynamics_1000K.png" 1780420827.51106 549295 0e7a2decf57c9a93c2c816b96c0a5b5e ""
+  "../../figures/R1-3/fig_R1-3_dopant_ordering_1000K_diffusion_control.png" 1781340349.97738 67499 9b4510d8ebf0931eb1245712afd2a42b ""
+  "../../figures/R1-5/fig_R1-5_local_proton_dynamics_1000K.png" 1781359560.35618 529255 d9d470cf88a845abd0a844e077b74427 ""
   "../../figures/R2-3/fig_R2-3_arrhenius_parameter_uncertainty.png" 1780424511.7882 216721 55127ebbb5fba3860a692631a57b97c2 ""
   "/usr/local/texlive/2025/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc" 1254269338 2375 baa924870cfb487815765f9094cf3728 ""
   "/usr/local/texlive/2025/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc" 1202520719 2405 5dcf2c1b967ee25cc46c58cd52244aed ""
@@ -127,8 +127,8 @@
   "/usr/local/texlive/2025/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1767619023 5467155 19efa205003f9ecad95fbbaa6ff24da1 ""
   "/usr/local/texlive/2025/texmf-var/web2c/pdftex/pdflatex.fmt" 1767618933 3345741 40578c801d89c9bf8572740b3f334d69 ""
   "/usr/local/texlive/2025/texmf.cnf" 1741450484 577 418a7058ec8e006d8704f60ecd22c938 ""
-  "response_to_reviewers.aux" 1781076440.51166 17520 5afcee4cd39e519baa5ca0d358332275 "pdflatex"
-  "response_to_reviewers.tex" 1781076435.47285 79395 5304b7ebd039e50322f962783df760c9 ""
+  "response_to_reviewers.aux" 1781362037.25745 17520 dd97eac78f7056fe0a345aa0ae68e93e "pdflatex"
+  "response_to_reviewers.tex" 1781361997.46364 79414 1d47610ec7e09269cc5c8b240790985e ""
   (generated)
   "response_to_reviewers.aux"
   "response_to_reviewers.log"

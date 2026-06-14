@@ -275,10 +275,10 @@ INPUT ./figures/figS4_sevennet-alpha-regime.png
 INPUT ./figures/figS4_sevennet-alpha-regime.png
 INPUT ./figures/figS4_sevennet-alpha-regime.png
 INPUT ./figures/figS4_sevennet-alpha-regime.png
-INPUT ./figures/fig_R1-2_three_model_1ns_nve_energy_drift.png
-INPUT ./figures/fig_R1-2_three_model_1ns_nve_energy_drift.png
-INPUT ./figures/fig_R1-2_three_model_1ns_nve_energy_drift.png
-INPUT ./figures/fig_R1-2_three_model_1ns_nve_energy_drift.png
+INPUT ./figures/fig_R1-2_three_model_1ns_nve_energy_residual.png
+INPUT ./figures/fig_R1-2_three_model_1ns_nve_energy_residual.png
+INPUT ./figures/fig_R1-2_three_model_1ns_nve_energy_residual.png
+INPUT ./figures/fig_R1-2_three_model_1ns_nve_energy_residual.png
 INPUT ./figures/fig_R1-2_three_model_1ns_nvt_nve_msd.png
 INPUT ./figures/fig_R1-2_three_model_1ns_nvt_nve_msd.png
 INPUT ./figures/fig_R1-2_three_model_1ns_nvt_nve_msd.png

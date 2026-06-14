@@ -150,17 +150,16 @@ trajectories provide multiple time origins for the 100 ps lag-time
 window.
 
 To address the reviewer's request for a hardware-based comparison, we
-have added a Supporting Information table summarizing representative
-throughput values measured on the production hardware used in this work.
-For a representative 1000 K case, the measured throughput was
+have added a Supporting Information table summarizing throughput values observed
+in the present runs measured on the production hardware used in this work.
+For a 1000 K production case, the observed simulation throughput was
 approximately 0.025 ns/day for AIMD, 37.1 ns/day for NEP/GPUMD, 1.37
 ns/day for MACE/LAMMPS, and 3.51 ns/day for SevenNet/LAMMPS. These
 values demonstrate that NNP-MD extends accessible simulation time scales
 by more than one to three orders of magnitude relative to AIMD, enabling
 the nanosecond-scale sampling required for transport analysis.
 
-The throughput values are provided as representative production-scale
-measurements and should not be interpreted as a controlled benchmark of
+The throughput values are reported as run-log-derived estimates and should not be interpreted as a controlled benchmark of
 software implementations or model architectures.
 
 \textbf{Throughput summary included in the Supporting Information:}
@@ -200,7 +199,7 @@ Information, we have made the following changes:
   Added a throughput and accessible-time-scale comparison between AIMD
   and NNP-MD.
 \item
-  Added representative production throughput values in the Supporting
+  Added run-log-derived throughput values in the Supporting
   Information.
 \item
   Clarified that 1 ns production trajectories were used to generate 100
@@ -218,7 +217,7 @@ Information, we have made the following changes:
 (revised manuscript, p.~7, Methods, Diffusion Extraction and Statistical
 Controls)
 
-\noindent\textcolor{red}{``Representative production throughputs were 0.025 ns/day for AIMD, 37.1 ns/day for NEP/GPUMD, 1.37 ns/day for MACE/LAMMPS, and 3.51 ns/day for SevenNet/LAMMPS.''}
+\noindent\textcolor{red}{``Run-log-derived throughputs were 0.025 ns/day for AIMD, 37.1 ns/day for NEP/GPUMD, 1.37 ns/day for MACE/LAMMPS, and 3.51 ns/day for SevenNet/LAMMPS.''}
 (Supporting Information, Table S1, p.~S-6)
 
 \newpage
@@ -248,8 +247,8 @@ configurations and propagated for 1 ns. Across the nine paired
 validation trajectories, the mean NVE total-energy drift was
 \(0.0076 \pm 0.0012\) meV atom\(^{-1}\) ps\(^{-1}\), and the NVE
 total-energy range was \(8.2 \pm 1.3\) meV atom\(^{-1}\). These values
-indicate that the total-energy drift remains small on the validation
-timescale.
+indicate bounded total-energy behavior on the 1 ns validation timescale,
+with no evident numerical instability.
 
 We also compared proton mean-square displacement (MSD) curves from
 paired NVT and NVE trajectories using the same 100 ps maximum MSD
@@ -259,7 +258,7 @@ for NVT and \(1.82 \pm 0.24\) \(\text{\AA}^2\) ps\(^{-1}\) for NVE,
 corresponding to an average NVE/NVT slope difference of \(16 \pm 23\)\%
 across the paired runs. The ensemble spread is comparable to the
 trajectory-to-trajectory uncertainty, indicating that thermostatting
-does not materially alter the short-time proton MSD behavior within
+does not show a thermostat-induced change beyond
 uncertainty on this validation timescale.
 
 We have added the NVE total-energy drift and NVT/NVE MSD comparison to
@@ -294,7 +293,7 @@ NVE minus NVT slope change & $16 \pm 23$\% & 9 \\
 
 \begin{figure}
 \centering
-\includegraphics[width=0.78\linewidth,height=\textheight,keepaspectratio]{../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_drift.png}
+\includegraphics[width=0.78\linewidth,height=\textheight,keepaspectratio]{../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_residual.png}
 \caption{NVE total-energy change over 1 ns validation trajectories.}
 \end{figure}
 
@@ -315,14 +314,14 @@ Information, we have made the following changes:
   Added paired NVT/NVE proton MSD comparison.
 \item
   Added a short manuscript discussion clarifying that the thermostat
-  does not materially alter proton mobility on the validation timescale.
+  does not show a thermostat-induced mobility change beyond the validation uncertainty.
 \end{itemize}
 
 \medskip
 
 \textbf{Revised text added or modified:}
 
-\noindent\textcolor{red}{``NVE validation trajectories were performed to evaluate total-energy conservation, and paired NVT/NVE trajectories were analyzed to assess whether thermostatting materially alters the short-time proton MSD behavior within trajectory-to-trajectory uncertainty on the validation time scale.''}
+\noindent\textcolor{red}{``NVE validation trajectories were performed to evaluate total-energy conservation, and paired NVT/NVE trajectories were analyzed to assess whether any thermostat-induced change in the short-time proton MSD remains within trajectory-to-trajectory uncertainty on the validation time scale.''}
 (Supporting Information, Section S6, p.~S-6--S-7; Figures S5 and S6)
 
 \newpage
@@ -621,12 +620,12 @@ Transfer coordinate (\(\text{\AA}\))
 \endhead
 \bottomrule\noalign{}
 \endlastfoot
-AIMD & \(0.289 \pm 0.053\) & \(0.724 \pm 0.103\) & \(1.016 \pm 0.006\)
+AIMD & \(0.342 \pm 0.053\) & \(0.724 \pm 0.103\) & \(1.016 \pm 0.006\)
 \(\text{\AA}\) & \(0.810 \pm 0.035\) \(\text{\AA}\) \\
-NEP & \(0.227 \pm 0.014\) & \(0.636 \pm 0.023\) & \(0.997 \pm 0.003\)
-\(\text{\AA}\) & \(0.980 \pm 0.011\) \(\text{\AA}\) \\
-MACE & \(0.232 \pm 0.002\) & \(0.518 \pm 0.026\) & \(1.003 \pm{<}0.001\)
-\(\text{\AA}\) & \(0.941 \pm 0.003\) \(\text{\AA}\) \\
+NEP & \(0.228 \pm 0.024\) & \(0.612 \pm 0.013\) & \(0.997 \pm 0.002\)
+\(\text{\AA}\) & \(0.982 \pm 0.008\) \(\text{\AA}\) \\
+MACE & \(0.243 \pm 0.009\) & \(0.581 \pm 0.032\) & \(0.998 \pm 0.002\)
+\(\text{\AA}\) & \(0.987 \pm 0.004\) \(\text{\AA}\) \\
 SevenNet & \(0.240 \pm 0.008\) & \(0.589 \pm 0.039\) &
 \(0.998 \pm 0.002\) \(\text{\AA}\) & \(0.983 \pm 0.003\)
 \(\text{\AA}\) \\
@@ -721,7 +720,7 @@ AIMD-based local proton descriptors before making the comparison to
 experiment. These include persistent O-H bond-switching statistics,
 proton-transfer coordinate distributions, and Y-associated versus
 non-associated proton fractions at 1000 K. This additional comparison
-tests whether the NNP trajectories reproduce the local proton chemistry
+tests whether the NNP trajectories retain key local proton-chemistry descriptors
 sampled by AIMD, rather than relying only on bulk diffusion
 coefficients.
 

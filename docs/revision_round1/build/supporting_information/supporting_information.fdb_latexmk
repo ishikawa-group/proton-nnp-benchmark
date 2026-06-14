@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1781075334.28145 "supporting_information.tex" "supporting_information.pdf" "supporting_information" 1781075339.24974 0
+["pdflatex"] 1781362013.98445 "supporting_information.tex" "supporting_information.pdf" "supporting_information" 1781362020.21835 0
   "/usr/local/texlive/2025/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2025/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1246382020 1004 54797486969f23fa377b128694d548df ""
   "/usr/local/texlive/2025/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex8.tfm" 1246382020 988 bdf658c3bfc2d96d3c8b02cfc1c94c20 ""
@@ -131,14 +131,14 @@
   "figures/figS2_sevennet-msd-2x2.png" 1780985963.06686 404249 7dd827b1ae028240682cff17c9d2210f ""
   "figures/figS3_mace-alpha-regime.png" 1780985963.06754 499189 b56b186e4edb11f49d07c121e64b391d ""
   "figures/figS4_sevennet-alpha-regime.png" 1780985963.06818 496365 66ed9d1010121348247b18b843a389e9 ""
-  "figures/fig_R1-2_three_model_1ns_nve_energy_drift.png" 1780985963.07161 265916 145303f5951cffc8d9046d02e403375b ""
+  "figures/fig_R1-2_three_model_1ns_nve_energy_residual.png" 1781317565.29379 862120 42b795730ca231e386c28b7c0e5cdddf ""
   "figures/fig_R1-2_three_model_1ns_nvt_nve_msd.png" 1780985963.07218 277481 5099bf0ab2f1b8007a2cf7b864b472b3 ""
-  "figures/fig_R1-3_dopant_ordering_1000K_diffusion_control.png" 1780985963.07567 88696 6f549a42a15d40f3de71a41ab03fe81f ""
-  "figures/fig_R1-5_local_proton_dynamics_1000K.png" 1780985963.07895 549295 0e7a2decf57c9a93c2c816b96c0a5b5e ""
+  "figures/fig_R1-3_dopant_ordering_1000K_diffusion_control.png" 1781340350.108 67499 9b4510d8ebf0931eb1245712afd2a42b ""
+  "figures/fig_R1-5_local_proton_dynamics_1000K.png" 1781359560.84146 529255 d9d470cf88a845abd0a844e077b74427 ""
   "figures/fig_R2-3_arrhenius_parameter_uncertainty.png" 1780985963.08191 216721 55127ebbb5fba3860a692631a57b97c2 ""
-  "supporting_information.aux" 1781075339.17278 7466 ff584e1aa83b1143e48c2e6032eefe3d "pdflatex"
-  "supporting_information.out" 1781075339.17369 2505 8cf4c9abe13577d3471d087bd9e42308 "pdflatex"
-  "supporting_information.tex" 1781075322.06523 10919 edc7bc85846597a66a21087c1a290eda ""
+  "supporting_information.aux" 1781362020.12409 7429 babbfe8badee0ab3b7fcde2edb5efb76 "pdflatex"
+  "supporting_information.out" 1781362020.12613 2427 3fb68df8d9d3cce9c77117fb9c17e43d "pdflatex"
+  "supporting_information.tex" 1781361985.39402 10885 8f6b216ce58462189695732820c4b470 ""
   (generated)
   "acs-supporting_information.bib"
   "supporting_information.aux"

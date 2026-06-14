@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2026.1.5)  10 JUN 2026 16:07
+This is pdfTeX, Version 3.141592653-2.6-1.40.27 (TeX Live 2025) (preloaded format=pdflatex 2026.1.5)  13 JUN 2026 23:17
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -814,13 +814,13 @@ Package rerunfilecheck Info: File `manuscript.out' has not changed.
 (rerunfilecheck)             Checksum: 320307A1D65AD5EC631E1E493EBDC87F;3155.
  ) 
 Here is how much of TeX's memory you used:
- 20638 strings out of 473190
- 403756 string characters out of 5715801
- 813292 words of memory out of 5000000
+ 20646 strings out of 473190
+ 403814 string characters out of 5715801
+ 814277 words of memory out of 5000000
  43342 multiletter control sequences out of 15000+600000
- 580563 words of font info for 199 fonts, out of 8000000 for 9000
+ 580767 words of font info for 203 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 84i,8n,131p,1930b,1340s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 84i,8n,131p,1918b,1340s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx10.pfb
 ></usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmbx12.pfb>
 </usr/local/texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmex10.pfb><
@@ -835,7 +835,7 @@ texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmssbx10.pfb></usr/local
 texlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy8.pfb></usr/local/te
 xlive/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmti10.pfb></usr/local/tex
 live/2025/texmf-dist/fonts/type1/public/amsfonts/cm/cmti12.pfb>
-Output written on manuscript.pdf (24 pages, 6437240 bytes).
+Output written on manuscript.pdf (24 pages, 6437203 bytes).
 PDF statistics:
  383 PDF objects out of 1000 (max. 8388607)
  311 compressed objects within 4 object streams

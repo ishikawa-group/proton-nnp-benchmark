@@ -226,11 +226,11 @@ INPUT /usr/local/texlive/2025/texmf-dist/fonts/tfm/public/lm/ts1-lmr10.tfm
 INPUT /usr/local/texlive/2025/texmf-dist/fonts/enc/dvips/lm/lm-ts1.enc
 INPUT /usr/local/texlive/2025/texmf-dist/fonts/tfm/public/lm/ec-lmr7.tfm
 INPUT /usr/local/texlive/2025/texmf-dist/fonts/tfm/public/lm/ec-lmr5.tfm
-INPUT ../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_drift.png
-INPUT ../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_drift.png
-INPUT ../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_drift.png
-INPUT ../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_drift.png
-INPUT ../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_drift.png
+INPUT ../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_residual.png
+INPUT ../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_residual.png
+INPUT ../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_residual.png
+INPUT ../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_residual.png
+INPUT ../../figures/R1-2/fig_R1-2_three_model_1ns_nve_energy_residual.png
 INPUT ../../figures/R1-2/fig_R1-2_three_model_1ns_nvt_nve_msd.png
 INPUT ../../figures/R1-2/fig_R1-2_three_model_1ns_nvt_nve_msd.png
 INPUT ../../figures/R1-2/fig_R1-2_three_model_1ns_nvt_nve_msd.png
