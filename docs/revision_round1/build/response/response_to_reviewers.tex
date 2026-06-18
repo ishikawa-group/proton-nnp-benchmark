@@ -199,7 +199,7 @@ These validation calculations were performed for all three production workflows:
 The NVE trajectories were initialized from equilibrated NVT
 configurations and propagated for 1 ns. Across the trajectories, the mean NVE total-energy drift was \(0.0076 \pm 0.0012\) $\mathrm{meV}\cdot\mathrm{atom}^{-1}\cdot\mathrm{ps}^{-1}$, and the NVE total-energy range was \(8.2 \pm 1.3\) $\mathrm{meV}\cdot\mathrm{atom}^{-1}\cdot\mathrm{ps}^{-1}$.
 These values indicate bounded total-energy behavior on the 1 ns validation timescale, with no evident numerical instability. We also compared MSD curves from paired NVT and NVE trajectories using the same 100 ps maximum MSD lag-time window as in the production diffusion analysis. The fitted proton MSD slopes were \(1.59 \pm 0.22\) $\text{\AA}^2\cdot\mathrm{ps}^{-1}$ for NVT and \(1.82 \pm 0.24\) $\text{\AA}^2\cdot\mathrm{ps}^{-1}$ for NVE, corresponding to an average NVE/NVT slope difference of \(16 \pm 23\)\% across the paired runs. The ensemble spread is comparable to the trajectory-to-trajectory uncertainty, indicating that thermostatting does not show a thermostat-induced change beyond uncertainty on this validation timescale. The numerical results were summarized in the following Table.
-Thee energy convservation results were added in Supporting Information (Figures S5 and S6), and we also added a short discussion in the revised manuscript.
+The energy conservation results were added in Supporting Information (Figures S5 and S6), and we also added a short discussion in the revised manuscript.
 
 \begin{table}[htbp]
 \centering
@@ -243,7 +243,7 @@ NVE minus NVT slope change & $16 \pm 23$\% & 9 \\
 \caption*{\textcolor{red}{Figure S5. NVE total-energy change over 1 ns validation trajectories.}}
 \end{figure}
 \noindent\textbf{TODO: Please add the meaning of the shaded area (maybe SD) in the figure caption.}\\
-\noindent\textbf{TODO: Replace to 50 ps trajectory? If so, also replace the Table.}\\
+\noindent\textbf{TODO: Replace with 50 ps trajectory? If so, also replace the Table.}\\
 
 \begin{figure}[H]
 \centering
@@ -320,7 +320,7 @@ Alternative & independent $4\times4\times4$ & 5.93 & 2.47 & $2.46\times10^{-5}\p
 \includegraphics[width=0.50\linewidth,height=\textheight,keepaspectratio]{../../figures/R1-3/fig_R1-3_dopant_ordering_1000K_diffusion_control.png}
 \caption*{\textcolor{red}{Figure S7. Production and alternative dopant/proton arrangement control at 1000 K.} (Supporting Information, p.~8)}
 \end{figure}
-\noindent\textbf{TODO: Please add what white dots and error bar, and bar itself mean. The figure caption is completely same with the Table S2, so adding these information to caption would be better. Also change the corresponding Supporting Information figure.}
+\noindent\textbf{TODO: Please add what white dots, error bar, and bar itself mean. The figure caption is identical to Table S2, so adding this information to the caption would be better. Also, change the corresponding Supporting Information figure.}
 
 \vspace{3em}
 \subsection{Comment \#4}\label{comment-4}
@@ -394,7 +394,7 @@ proton residence times near Y versus Zr-rich regions; O--H reorientation correla
 
 \subsubsection{Reply}\label{reply-5}
 
-We thank the reviewer for this important suggestion. We agree that radial distribution functions alone do not fully validate the local proton dynamics underlying the bulk diffusion coefficients. According to the comment, we added three local proton-dynamics analyses at 1000 K and compared the NNP-MD trajectories with short AIMD reference trajectories: (i) O--H bond-switching statistics, (ii) proton-transfer coordinate distributions, and (iii) Y-associated versus non-associated proton fractions based on the nearest Y--H distance; these were newly added as the Table S5 and Figure S8.
+We thank the reviewer for this important suggestion. We agree that radial distribution functions alone do not fully validate the local proton dynamics underlying the bulk diffusion coefficients. According to the comment, we added three local proton-dynamics analyses at 1000 K and compared the NNP-MD trajectories with short AIMD reference trajectories: (i) O--H bond-switching statistics, (ii) proton-transfer coordinate distributions, and (iii) Y-associated versus non-associated proton fractions based on the nearest Y--H distance; these were newly added as Table S5 and Figure S8.
 The O--H bond switching was evaluated by assigning each proton to its nearest O and counting persistent changes in the nearest-O identity; a reassignment was counted only when the new nearest-O identity persisted for at least 1 ps.
 This filters transient nearest-neighbor flickering and focuses on O--H reassignment events.
 The proton-transfer coordinate was defined as the difference between the second-nearest and nearest O--H distances, which measures whether the proton is localized on one O atom or approaches a shared-transfer geometry.
@@ -418,7 +418,7 @@ local structural and dynamic validation.\\
 
 \subsubsection{Revised text added or modified}
 
-\noindent\textcolor{red}{``Local proton dynamics were analyzed using persistent O--H bond switching, proton-transfer coordinate distributions, and Y-associated versus non-associated proton fractions. These descriptors were compared with short AIMD reference trajectories at 1000 K. The proton-transfer coordinate is defined as the difference in the O--H bond lengths of nearest and second-nearest O atoms. Its broader distribution means the proton is more loosely bound to the nearest O atom and thus tend to hop to the next-nearest O atom. Table S3 and Figure S8 summarizes the comparison.``}
+\noindent\textcolor{red}{``Local proton dynamics were analyzed using persistent O--H bond switching, proton-transfer coordinate distributions, and Y-associated versus non-associated proton fractions. These descriptors were compared with short AIMD reference trajectories at 1000 K. The proton-transfer coordinate is defined as the difference in the O--H bond lengths of the nearest and second-nearest O atoms. Its broader distribution means the proton is more loosely bound to the nearest O atom and thus tends to hop to the next-nearest O atom. Table S3 and Figure S8 summarizes the comparison.``}
 (Supporting Information, p.~9) \\
 \noindent\textbf{TODO: I've changed the sentence (also the corresponding Supporting Information part). Please check the validity.} \\
 
@@ -461,7 +461,7 @@ not a failure of MACE. Comparing the fine-tuned data to the unrefined NNP helps 
 
 \subsubsection{Reply}\label{reply-6}
 
-We thank the reviewer for pointing out this. We agree that agreement or disagreement with experiment cannot be assigned solely to the NNP architecture. In the revised manuscript, we have reframed the experimental comparison as an external transport-level reference rather than as a direct measure of NNP correctness. We now avoid statements implying that a model is intrinsically superior or inferior only because its Arrhenius parameters are closer to experiment. Instead, we describe the comparison of AIMD-level local structural and proton-dynamics checks, diffusion-regime diagnostics, pre-trained to fine-tuned changes, and experimental transport trends.
+We thank the reviewer for pointing out this. We agree that agreement or disagreement with the experiment cannot be assigned solely to the NNP architecture. In the revised manuscript, we have reframed the experimental comparison as an external transport-level reference rather than as a direct measure of NNP correctness. We now avoid statements implying that a model is intrinsically superior or inferior only because its Arrhenius parameters are closer to experiment. Instead, we describe the comparison of AIMD-level local structural and proton-dynamics checks, diffusion-regime diagnostics, pre-trained to fine-tuned changes, and experimental transport trends.
 
 To provide a DFT-level interpretation between NNP and experiment, we have added AIMD-based local proton descriptors; this is summarized in the Reply to Comment \#5. We have also performed additional NVE and paired NVT/NVE control simulations to check energy conservation and thermostat influence (see the Reply to Comment \#2). Also, an alternative dopant/proton arrangement control was added to assess whether the 1000 K diffusion coefficient remains in the same range under a different local arrangement (see the Reply to Comment \#3). 
 
@@ -474,7 +474,7 @@ decomposition of NNP error or as an architecture-only ranking. \\
 \begin{itemize}
 \tightlist
 \item
-  The comparison with experiment is now described as an external
+  The comparison with the experiment is now described as an external
   transport-level reference.
 \item
   The manuscript now uses AIMD-based local proton descriptors as an intermediate validation layer between DFT-labeled training data and experimental transport comparison.
@@ -497,16 +497,14 @@ Temperature-Dependent Diffusion and Arrhenius Analysis)
 
 \begin{quote}
 The differences between the three NNPs on diffusion are all within sampling error of each other, and the NNP comparison is potentially confounded by MD engine differences and differences in the fine tuning setup.
-As such, conclusions about diffusion behavior differences
-motivated by NNP model architecture are not justified by the provided data.
+As such, conclusions about diffusion behavior differences motivated by NNP model architecture are not justified by the provided data.
 \end{quote}
 
 \subsubsection{Reply}\label{reply-7}
 
 We thank the reviewer for this important clarification. We agree that the diffusion results should not be interpreted as a clean architecture-only comparison. The three NNP models were evaluated through practical production workflows, and the comparison can be influenced by finite sampling, fine-tuning details, MD engines, thermostat implementations, and numerical settings. Therefore, we have revised the manuscript to avoid attributing the observed diffusion differences solely to NNP architecture.
 Also, we now describe the study as a benchmark of fine-tuned NNPs for BZY proton transport.
-We have softened model-ranking language and removed
-statements implying that one architecture is intrinsically superior based only on the Arrhenius comparison. Where the diffusion coefficients overlap within uncertainty, we now state this explicitly and interpret the differences cautiously. \\
+We have softened model-ranking language and removed statements implying that one architecture is intrinsically superior based only on the Arrhenius comparison. Where the diffusion coefficients overlap within uncertainty, we now state this explicitly and interpret the differences cautiously. \\
 
 \medskip
 
@@ -531,10 +529,9 @@ insufficient to predict errors in transport properties. While the exercise of fi
 
 \subsubsection{Reply}\label{reply-8}
 
-We sincerely thank the reviewer for the careful assessment of our manuscript. We agree that the original manuscript required additional methodological detail, uncertainty analysis. In the revised manuscript, we have expanded the description of the static evaluation set, clarified dataset
+We sincerely thank the reviewer for the careful assessment of our manuscript. We agree that the original manuscript required additional methodological detail and uncertainty analysis. In the revised manuscript, we have expanded the description of the static evaluation set, clarified dataset
 construction and split usage, added propagated Arrhenius uncertainties for both \(E_a\) and \(D_0\), provided detailed fine-tuning settings for all three workflows, clarified the AIMD and NNP-MD ensembles and fixed-cell protocol, added additional local proton-dynamics descriptors
-benchmarked against AIMD, and revised the discussion to avoid
-overinterpreting model differences as architecture-only effects. Our point-by-point responses to the individual comments are provided below.
+benchmarked against AIMD, and revised the discussion to avoid overinterpreting model differences as architecture-only effects. Our point-by-point responses to the individual comments are provided below.
 
 
 \vspace{3em}
@@ -547,8 +544,8 @@ The manuscript does not contain an adequate description of this test set. How ma
 \subsubsection{Reply}\label{reply-9}
 
 We thank the reviewer for pointing out that the static evaluation set was not described sufficiently. In the revised manuscript, we have added the number of structures and the selection protocol for the held-out static benchmark;
-the final DFT-labeled dataset contains 500 configurations selected from the merged AIMD-derived pool using SOAP/FPS diversity selection. From this common source pool, 50 configurations were reserved as a held-out static evaluation set and were not used for parameter updates.
-The remaining configurations were used for model training and, where required by a specific training workflow, internal validation/model selection. This setup was commonly used for the fine-tuned NEP, MACE, and SevenNet models in the static benchmark. The held-out configurations are independent from the training configurations for parameter updates. They were selected from the same AIMD-derived BZY proton-containing configuration pool and therefore test interpolation/generalization within the sampled target domain. We have clarified these points in the revised manuscript, as follows.
+The final DFT-labeled dataset contains 500 configurations selected from the merged AIMD-derived pool using SOAP/FPS diversity selection. From this common source pool, 50 configurations were reserved as a held-out static evaluation set and were not used for parameter updates.
+The remaining configurations were used for model training and, where required by a specific training workflow, internal validation/model selection. This setup was commonly used for the fine-tuned NEP, MACE, and SevenNet models in the static benchmark. The held-out configurations are independent of the training configurations for parameter updates. They were selected from the same AIMD-derived BZY proton-containing configuration pool and therefore test interpolation/generalization within the sampled target domain. We have clarified these points in the revised manuscript, as follows.
 
 \medskip
 
@@ -572,7 +569,7 @@ We thank the reviewer for this clarification. We agree that the meaning of a sta
 It should not be interpreted as a complete kinetic validation of all possible proton-transfer pathways or transition states.
 
 The held-out static evaluation set contains AIMD-derived and thermally perturbed BZY configurations selected from the same target-domain data pool used for fine-tuning.
-It therefore probes model consistency for local environments represented in the sampled dataset. However, it does not constitute an explicit minimum-energy-path or transition-state benchmark for proton transfer and hydroxide reorientation. We have added this distinction to avoid overgeneralizing the static RMSE results. To address this point in the revised manuscript, we have made the following changes.
+It therefore probes model consistency for local environments represented in the sampled dataset. However, it does not constitute an explicit minimum-energy path or transition-state benchmark for proton transfer and hydroxide reorientation. We have added this distinction to avoid overgeneralizing the static RMSE results. To address this point in the revised manuscript, we have made the following changes.
 
 \medskip
 
@@ -613,7 +610,7 @@ behavior. \\
 \item
   State in the main text that the fine-tuned \(E_a\) confidence intervals overlap.
 \item
-  Remove or soften any language implying statistically precise ranking among fine-tuned models.
+  Remove or soften any language implying a statistically precise ranking among fine-tuned models.
 \item
   Retain the broader conclusion that static accuracy does not by itself guarantee transport validation.
 \end{itemize}
@@ -631,7 +628,7 @@ behavior. \\
 
 \begin{table}[H]
 \centering
-\caption*{\textcolor{red}{Table S4. Uncertainty propagation for fitted Arrhenius parameters. SD and CI stands for the standard deviation and confidence interval, respectively.}}
+\caption*{\textcolor{red}{Table S4. Uncertainty propagation for fitted Arrhenius parameters. SD and CI stand for the standard deviation and confidence interval, respectively.}}
 \begin{tabular}{ccccc}
 \toprule
 Model & State & $E_a \pm$ SD (eV) & 95\% CI for $E_a$ (eV) & 95\% CI for $D_0$ ($\mathrm{cm}^2\cdot\mathrm{s}^{-1}$) \\
@@ -686,7 +683,7 @@ methodology, including loss function, number of epochs trained, learning rate, w
 \subsubsection{Reply}\label{reply-13}
 
 We agree with the reviewer that the fine-tuning settings must be reported explicitly. In the revised manuscript, we have added a model-specific fine-tuning table summarizing the initialization, supervision targets, loss weights, training length, learning rate, batch size, validation/checkpoint selection, and task/head choices where applicable.
-We have also clarified that these settings are workflow-specific rather than identical across models. Therefore, the revised manuscript avoids interpreting the comparison as an architecture-only result and instead treats fine-tuning protocol as part of each practical workflow. \\
+We have also clarified that these settings are workflow-specific rather than identical across models. Therefore, the revised manuscript avoids interpreting the comparison as an architecture-only result and instead treats the fine-tuning protocol as part of each practical workflow. \\
 
 \medskip
 
@@ -716,7 +713,7 @@ SevenNet & SevenNet-Omni & energy, force, and stress; force weight 0.1, stress w
 \noindent\textcolor{red}{``The current benchmark specifically targets one compound, Y-doped BaZrO$_3$, and should not be seen as a general ranking for all ionic materials.``}
 (revised manuscript, p.~19, Results and Discussion)
 
-\noindent\textbf{NOTE: Since this is the (almost) same question with Review 1 comment \#4, I've just copied the contents here.}
+\noindent\textbf{NOTE: Since this is the (almost) same question as Review 1 comment \#4, I've just copied the contents here.}
 
 
 \vspace{3em}
@@ -752,7 +749,7 @@ Similarly, what ensemble was the AIMD sampling run using?
 
 \subsubsection{Reply}\label{reply-15}
 
-We thank the reviewer for noting that the AIMD ensemble was not stated explicitly. In the revised manuscript, we have clarified the AIMD sampling protocol. The AIMD trajectories used for dataset generation were run under fixed-cell NVT conditions. The temperature was controlled with the thermostat available in VASP for molecular dynamics, using constant target temperature for each trajectory.
+We thank the reviewer for noting that the AIMD ensemble was not stated explicitly. In the revised manuscript, we have clarified the AIMD sampling protocol. The AIMD trajectories used for dataset generation were run under fixed-cell NVT conditions. The temperature was controlled with the thermostat available in VASP for molecular dynamics, using a constant target temperature for each trajectory.
 
 \medskip
 
@@ -760,7 +757,7 @@ We thank the reviewer for noting that the AIMD ensemble was not stated explicitl
 
 \noindent\textcolor{red}{``AIMD sampling was then carried out under fixed-cell NVT conditions from these initial structures at 500--1200 K in 100 K increments using a time step of 0.5 fs, a production length of 10 ps per task, and $\Gamma$-point sampling.``}
 (revised manuscript, p.~5, Methods, DFT Dataset Construction and Labeling) \\
-\noindent\textbf{TODO: Is Nose-Hoover thermostat is used? If so, please mention explicitly.}
+\noindent\textbf{TODO: Is Nose-Hoover thermostat used? If so, please mention explicitly.}
 
 
 \vspace{3em}
@@ -792,8 +789,8 @@ How were the training/validation sets distributed during training?
 \subsubsection{Reply}\label{reply-17}
 
 We thank the reviewer for requesting clarification. In the revised manuscript, we have added the split counts and explained how each workflow used training, validation/checkpoint-selection, and evaluation data.
-The final DFT-labeled pool contained 500 configurations. A
-50-configuration held-out set used for evaluation/validation, and the remaining 450 configurations were used for training. The same 50 held-out configurations were used to evaluate the energy and force for all NNP models. We have therefore revised the wording to describe a held-out target-domain evaluation/validation set, rather than implying a package-independent blind test in all workflows.
+The final DFT-labeled pool contained 500 configurations.
+A 50-configuration held-out set was used for evaluation/validation, and the remaining 450 configurations were used for training. The same 50 held-out configurations were used to evaluate the energy and force for all NNP models. We have therefore revised the wording to describe a held-out target-domain evaluation/validation set, rather than implying a package-independent blind test in all workflows.
 
 \medskip
 
@@ -811,10 +808,7 @@ The RDFs in figures 3 and 4 seem noisy, and I wouldn't trust that RDFs from 10ps
 
 \subsubsection{Reply}\label{reply-18}
 
-We thank the reviewer for this comment. We agree that short AIMD
-trajectories do not provide fully converged RDFs and that small
-differences between RDF curves should not be interpreted as
-statistically significant without additional convergence analysis.
+We thank the reviewer for this comment. We agree that short AIMD trajectories do not provide fully converged RDFs, and that small differences between RDF curves should not be interpreted as statistically significant without additional convergence analysis.
 In the revised manuscript, we have softened the interpretation of the O--H and Y--H RDFs. The RDFs are now described as qualitative local-structure diagnostics used to check whether the main proton-associated coordination motifs are retained by the NNP trajectories.
 We no longer use small peak-height or weak shoulder differences to support model ranking. Instead, the discussion focuses only on robust qualitative features, such as the presence and
 approximate location of the O--H bonded peak and the Y--H association region. We have also added a statement in the revised manuscript noting that RDF differences in weakly sampled regions may reflect finite-trajectory noise.
@@ -843,7 +837,7 @@ approximately 0.98 \(\text{\AA}\) and minimum H--cation distances to avoid sever
 We have clarified that the four initial configurations are not intended to represent an exhaustive sampling of the experimentally disordered dopant/proton configurational ensemble. Rather, they provide several distinct local Y/H arrangements for generating a diverse AIMD-derived configuration pool. The subsequent AIMD sampling over multiple temperatures and SOAP/FPS selection were used to broaden the sampled local environments before final DFT single-point labeling. Below is the table summarizing nearest-neighbor distances in the four starting configurations. The initial Y--H distances span 1.39--2.82 Å, while the initial O--H distances are fixed near 0.98 Å by construction.
 This table documents that the four starting structures sample different local Y/H arrangements before relaxation and AIMD sampling.
 
-Considering these analysis, however, we revised the sentence to avoid claiming that the four starting structures fully represent experimental disorder. \\
+Considering these analyses, however, we revised the sentence to avoid claiming that the four starting structures fully represent experimental disorder. \\
 
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.20}}
@@ -932,7 +926,6 @@ SevenNet & Stress term included with weight \(10^{-6}\) \\
 (revised manuscript, p.~6, Methods, Fine-Tuning Procedure) \\
 
 
-
 \vspace{3em}
 \subsection{Comment \#13}\label{comment-13}
 
@@ -959,9 +952,9 @@ Please elaborate what is meant by distinct workflow-level routes for transport s
 
 \subsubsection{Reply}\label{reply-22}
 
-We thank the reviewer for pointing out that these phrases were unclear. In the revised manuscript, we have removed vague terminology such as ``workflow-level routes'' and ``deployed equivariant workflow'' and replaced it with explicit descriptions of the simulation pathways used in this study.
+We thank the reviewer for pointing out that these phrases were unclear. In the revised manuscript, we have removed vague terminology such as ``workflow-level routes'' and ``deployed equivariant workflow'' and replaced them with explicit descriptions of the simulation pathways used in this study.
 Specifically, NEP was propagated using the GPUMD implementation, whereas MACE and SevenNet were propagated using their LAMMPS deployment interfaces. These choices reflect practical production workflows for each potential rather than a controlled architecture-only comparison.
-We have clarified that MD engine, deployment interface, fine-tuning protocol, and numerical settings can all contribute to the observed transport behavior.
+We have clarified that the MD engine, deployment interface, fine-tuning protocol, and numerical settings can all contribute to the observed transport behavior.
 The revised manuscript therefore describes the benchmark as a comparison of practical end-to-end fine-tuning and MD workflows for BZY proton transport. \\
 
 \medskip
