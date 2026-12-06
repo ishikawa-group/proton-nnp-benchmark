@@ -1,0 +1,35 @@
+# NNP molecular dynamics in LAMMPS. Variables are set on the
+# command line by run.sh (written by `src/04_md/01_prepare_md.py`).
+units           metal
+atom_style      atomic
+boundary        p p p
+atom_modify     map yes
+read_data       structure.data
+include         ${pair}
+neighbor        2.0 bin
+neigh_modify    every 1 delay 0 check yes
+timestep        ${dt}
+
+# FIRE pre-optimization at fixed cell
+min_style       fire
+minimize        0.0 ${fmax} ${maxiter} 100000
+reset_timestep  0
+
+# Velocities at T with zero net momentum (no later centre-of-mass correction)
+velocity        all create ${T} ${seed} mom yes rot yes dist gaussian
+
+if "${ensemble} == nvt" then &
+  "fix integ all nvt temp ${T} ${T} ${tdamp} tchain ${tchain}" &
+else &
+  "fix integ all nve"
+
+thermo_style    custom step time temp pe ke etotal press
+thermo          ${everythermo}
+
+group           H type 5
+dump            hpos H custom ${every50fs} h_unwrapped.lammpstrj id type xu yu zu
+dump            all all custom ${everyfull} traj.lammpstrj id type x y z
+dump_modify     hpos sort id
+dump_modify     all sort id
+
+run             ${steps}

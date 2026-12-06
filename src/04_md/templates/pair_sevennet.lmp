@@ -1,0 +1,2 @@
+pair_style      e3gnn
+pair_coeff      * * ${model} Ba Zr Y O H

@@ -1,0 +1,13 @@
+# Core: structures, MD inputs, analysis and figures
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7
+ase>=3.23
+
+# SOAP descriptors (src/02_dft_dataset/04_soap_fps.py)
+dscribe>=2.1
+
+# NNP back ends (fine-tuning, static errors, NNP NEB); install the ones you need
+# calorine>=3.0        # NEP
+# mace-torch>=0.3.10   # MACE
+# sevenn>=0.11         # SevenNet

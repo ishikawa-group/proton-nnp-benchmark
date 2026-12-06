@@ -1,0 +1,27 @@
+# Workflow outputs and model weights (generated locally)
+runs/
+models/
+
+# VASP inputs/outputs that must not be redistributed or are large
+POTCAR
+WAVECAR
+CHGCAR
+CHG
+vasprun.xml
+OUTCAR
+XDATCAR
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

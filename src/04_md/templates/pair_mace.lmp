@@ -1,0 +1,2 @@
+pair_style      mace no_domain_decomposition
+pair_coeff      * * ${model} Ba Zr Y O H

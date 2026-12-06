@@ -1,0 +1,3 @@
+# NEP_CPU LAMMPS interface (same-potential engine control)
+pair_style      nep
+pair_coeff      * * ${model} Ba Zr Y O H
