@@ -4,6 +4,9 @@ scipy>=1.10
 matplotlib>=3.7
 ase>=3.23
 
+# Structures (src/01_structures); fixed version, so that --new gives the same structures again
+atomosaic @ git+https://github.com/ishikawa-group/atomosaic@ab18d83445f5d2444c562899a199ce6c6d23a02b
+
 # SOAP descriptors (src/02_dft_dataset/04_soap_fps.py)
 dscribe>=2.1
 

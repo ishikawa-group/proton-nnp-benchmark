@@ -11,6 +11,18 @@ neural-network potentials (NEP, MACE, SevenNet) against DFT and experiment.
 > Diffusion in Y-Doped BaZrO3", *ACS Omega* (2026).
 > DOI: [10.1021/acsomega.6c04355](https://doi.org/10.1021/acsomega.6c04355)
 
+## Structures
+
+The model cells are built with [AtoMosaic](https://github.com/ishikawa-group/atomosaic), which `pip install -r requirements.txt` installs.
+
+```bash
+python src/01_structures/01_build_structures.py                  # the structures of the article
+python src/01_structures/01_build_structures.py --new --seed 1   # other Y/H arrangements with the same composition
+```
+
+The Y and H positions of the article are in `src/00_common/parameters.py`. They were first drawn with the script in
+[v1.0.0](https://github.com/ishikawa-group/proton-nnp-benchmark/tree/v1.0.0), the code as published with the article.
+
 ## Citation
 
 ```bibtex

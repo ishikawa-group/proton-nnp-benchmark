@@ -15,4 +15,4 @@ ignore = [
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["parameters", "trajectory_io", "vasp_files", "calculators", "constants", "plot_style", "doping", "md_jobs", "gpumd_input", "lammps_input", "rdf_panels"]
+known-first-party = ["parameters", "trajectory_io", "vasp_files", "calculators", "constants", "plot_style", "md_jobs", "gpumd_input", "lammps_input", "rdf_panels"]

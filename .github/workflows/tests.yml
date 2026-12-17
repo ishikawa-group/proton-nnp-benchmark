@@ -15,6 +15,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install numpy scipy matplotlib "ase>=3.23" pytest ruff
+      - run: pip install numpy scipy matplotlib "ase>=3.23" pytest ruff "atomosaic @ git+https://github.com/ishikawa-group/atomosaic@ab18d83445f5d2444c562899a199ce6c6d23a02b"
       - run: ruff check src tests
       - run: pytest -q
